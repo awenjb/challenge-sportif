@@ -226,13 +226,78 @@ footer{letter-spacing:.015em}
 @media(max-width:640px){.section-title{padding:9px 10px;gap:8px;margin-bottom:14px}.section-title>svg{width:18px;height:18px}.intensity-cards{grid-template-columns:1fr}.profile-table-heading,.profile-bonus .section-heading{padding:9px}}
 
 /* Compact weekly bonus details in team cards. */
-.member-bonuses{margin-top:8px;padding:6px 9px;background:var(--reward-bg);border:1px solid var(--reward-line);border-radius:9px;color:var(--reward);font-size:.75rem;line-height:1.4}
-.member-bonus-heading{display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:.75rem;font-weight:750;margin-bottom:3px}
-.member-bonus-heading>span{display:flex;align-items:center;gap:4px}
-.member-bonus-heading svg{flex:none}
-.member-bonus-heading>strong,.member-bonus-row>strong{white-space:nowrap;font-variant-numeric:tabular-nums}
-.member-bonus-row{display:flex;justify-content:space-between;align-items:baseline;gap:8px;padding:2px 0;font-size:.75rem}
-.member-bonus-row>div{display:flex;align-items:baseline;flex-wrap:wrap;column-gap:6px;min-width:0;overflow-wrap:anywhere}
-.member-bonus-row small{color:var(--reward);font-size:.7rem}
-.member-no-bonus{display:block;margin:5px 0 0 46px;font-size:.72rem}
-@media(max-width:640px){.member-bonuses{padding:5px 8px}.member-no-bonus{margin-left:0}}
+.member-bonuses {
+  margin-top: 8px;
+  padding: 6px 9px;
+  background: var(--reward-bg);
+  border: 1px solid var(--reward-line);
+  border-radius: 9px;
+  color: var(--reward);
+  font-size: .75rem;
+  line-height: 1.4;
+}
+
+.member-bonus-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  font-size: .75rem;
+  font-weight: 750;
+  margin-bottom: 3px;
+}
+
+.member-bonus-heading > span {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.member-bonus-heading svg {
+  flex: none;
+}
+
+.member-bonus-heading > strong,
+.member-bonus-row > strong {
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.member-bonus-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+  padding: 2px 0;
+  font-size: .75rem;
+}
+
+.member-bonus-row > div {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  column-gap: 6px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.member-bonus-row small {
+  color: var(--reward);
+  font-size: .7rem;
+}
+
+.member-no-bonus {
+  display: block;
+  margin: 5px 0 0 46px;
+  font-size: .72rem;
+}
+
+@media (max-width: 640px) {
+  .member-bonuses {
+    padding: 5px 8px;
+  }
+
+  .member-no-bonus {
+    margin-left: 0;
+  }
+}

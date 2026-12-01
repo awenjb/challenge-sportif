@@ -111,3 +111,6 @@ Voir [la checklist de publication](DEPLOY_V0.5.md). Les activités et classement
 
 ## V0.5.1 — activités bonus et équipe (DEV)
 Appliquer 020_team_bonus_details.sql après 019. Les libellés « Activités bonus QR » deviennent « Activités bonus » ; les actions de génération et scan QR restent explicites. Dans chaque carte membre, les bonus réellement obtenus pendant la semaine sélectionnée sont affichés avec nom, date, type, points et total, même si les détails sportifs sont repliés. Les scores et droits d’accès restent inchangés ; aucun jeton QR n’est transmis par le RPC d’équipe. PROD reste en V0.5 jusqu’à validation et migration.
+
+### V0.5.1 — lisibilité et vérification
+Le composant équipe sépare désormais résumé, carte membre, activités et bonus. La migration 020 et les styles des bonus sont indentés et commentés. Les anciennes réponses de my_team_details restent compatibles : avant 020, seuls les totaux des bonus sont disponibles. Appliquer 020 sur PROD avant fusion pour obtenir les noms. Le reste des modules historiques n’est pas reformatté dans ce correctif afin de limiter les changements sans rapport.

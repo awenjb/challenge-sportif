@@ -79,10 +79,209 @@ const sportPaths:Record<string,ReactNode>={
  activity:paths.activity
 }
 export function SportIcon({label}:{label:string}){return <svg className="sport-icon" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{sportPaths[sportKey(label)]}</svg>}
-type TeamMember={id:string;name:string;points:number;weekly_points:number;group_bonus?:number;qr_bonus?:number;automatic_bonus?:number;bonus_rows?:{id:string;label:string;activity_date:string;points:number;kind:'group'|'qr'|'automatic'}[];activities:{rule_id:string;label:string;unit:string;quantity:number;points:number}[]}
-export type TeamDetails={team_id:string;mode:string;max_team_size:number|null;points:number;weekly_points:number;members:TeamMember[]}
-function initials(name:string){return name.trim().split(/\s+/).slice(0,2).map(s=>s[0]??'').join('').toUpperCase()||'?'}
-export function TeamOverview({details,userId,chart,onProfile}:{details:TeamDetails;userId:string;chart?:ReactNode;onProfile?:(id:string)=>void}){
- const [expanded,Expand]=useState(false)
- return <div className="team-overview"><div className="team-summary"><div><small>{details.mode==='average'?'MOYENNE DE L’ÉQUIPE':'TOTAL DE L’ÉQUIPE'}</small><strong>{fmt(Number(details.points))} pts</strong><p>{fmt(Number(details.weekly_points))} pts cette semaine</p></div><div><small>MEMBRES</small><strong>{details.members.length}{details.max_team_size!=null?' / '+details.max_team_size:''}</strong></div></div>{chart}<h3 className="team-members-title">Membres de l’équipe</h3><div className="team-avatars">{details.members.map(m=><span key={m.id} className="team-avatar" title={m.name}>{initials(m.name)}</span>)}</div><div className="section-heading"><small>Points de la semaine et cumul de l’édition</small><button type="button" className="link" onClick={()=>Expand(v=>!v)}>{expanded?'Masquer les activités':'Afficher les activités'}</button></div>{details.members.map(m=><article className="team-member" key={m.id}><div className="member-heading"><span className="team-avatar">{initials(m.name)}</span><div className="member-name">{onProfile?<button type="button" className="link profile-link" onClick={()=>onProfile(m.id)}>{m.name}{m.id===userId?' (toi)':''}</button>:<strong>{m.name}{m.id===userId?' (toi)':''}</strong>}<small>{fmt(Number(m.points))} pts au total</small></div><div className="member-points"><strong>{fmt(Number(m.weekly_points))} pts</strong><small>cette semaine</small></div></div>{expanded&&<div className="member-activities">{m.activities.length?orderSports(m.activities).map(a=><div className="member-activity" key={a.rule_id}><span className="sport-name"><SportIcon label={a.label}/>{a.label} : {fmt(Number(a.quantity))} {a.unit}</span><strong>{fmt(Number(a.points))} pts</strong></div>):<p>Aucune activité cette semaine.</p>}</div>}{m.bonus_rows?.length?<div className="member-bonuses"><div className="member-bonus-heading"><span><Glyph name="bolt" size={13}/> Bonus de la semaine</span><strong>+{fmt(m.bonus_rows.reduce((n,b)=>n+Number(b.points),0))} pts</strong></div>{m.bonus_rows.map(b=><div className="member-bonus-row" key={b.kind+'|'+b.id}><div><strong>{b.label}</strong><small>{b.activity_date} · {b.kind==='group'?'Groupe':b.kind==='automatic'?'Automatique':'Activité bonus'}</small></div><strong>+{fmt(Number(b.points))} pts</strong></div>)}</div>:!m.bonus_rows&&Number(m.group_bonus??0)+Number(m.qr_bonus??0)+Number(m.automatic_bonus??0)>0?<div className="member-bonuses"><small>Bonus de la semaine</small><strong> +{fmt(Number(m.group_bonus??0)+Number(m.qr_bonus??0)+Number(m.automatic_bonus??0))} pts</strong></div>:<small className="member-no-bonus">Aucun bonus cette semaine.</small>}</article>)}</div>
+type TeamBonus = {
+  id: string
+  label: string
+  activity_date: string
+  points: number
+  kind: 'group' | 'qr' | 'automatic'
+}
+
+type TeamSport = {
+  rule_id: string
+  label: string
+  unit: string
+  quantity: number
+  points: number
+}
+
+type TeamMember = {
+  id: string
+  name: string
+  points: number
+  weekly_points: number
+  group_bonus?: number
+  qr_bonus?: number
+  automatic_bonus?: number
+  bonus_rows?: TeamBonus[]
+  activities: TeamSport[]
+}
+
+export type TeamDetails = {
+  team_id: string
+  mode: string
+  max_team_size: number | null
+  points: number
+  weekly_points: number
+  members: TeamMember[]
+}
+
+function initials(name: string) {
+  return name.trim().split(/\s+/).slice(0, 2)
+    .map(word => word[0] ?? '').join('').toUpperCase() || '?'
+}
+
+const bonusKindLabels: Record<TeamBonus['kind'], string> = {
+  group: 'Groupe',
+  qr: 'Activité bonus',
+  automatic: 'Automatique',
+}
+
+function MemberBonuses({ member }: { member: TeamMember }) {
+  const bonuses = member.bonus_rows
+
+  // Compatibility with V0.5 while migration 020 is being rolled out.
+  if (!bonuses) {
+    const total = Number(member.group_bonus ?? 0)
+      + Number(member.qr_bonus ?? 0)
+      + Number(member.automatic_bonus ?? 0)
+
+    if (total > 0) {
+      return (
+        <div className="member-bonuses">
+          <small>Bonus de la semaine</small>
+          <strong> +{fmt(total)} pts</strong>
+        </div>
+      )
+    }
+  }
+
+  if (!bonuses?.length) {
+    return <small className="member-no-bonus">Aucun bonus cette semaine.</small>
+  }
+
+  const total = bonuses.reduce((sum, bonus) => sum + Number(bonus.points), 0)
+
+  return (
+    <div className="member-bonuses">
+      <div className="member-bonus-heading">
+        <span><Glyph name="bolt" size={13}/> Bonus de la semaine</span>
+        <strong>+{fmt(total)} pts</strong>
+      </div>
+      {bonuses.map(bonus => (
+        <div className="member-bonus-row" key={bonus.kind + '|' + bonus.id}>
+          <div>
+            <strong>{bonus.label}</strong>
+            <small>{bonus.activity_date} · {bonusKindLabels[bonus.kind]}</small>
+          </div>
+          <strong>+{fmt(Number(bonus.points))} pts</strong>
+        </div>
+      ))}
+    </div>
+  )
+}
+
+function MemberActivities({ activities }: { activities: TeamSport[] }) {
+  return (
+    <div className="member-activities">
+      {activities.length ? orderSports(activities).map(activity => (
+        <div className="member-activity" key={activity.rule_id}>
+          <span className="sport-name">
+            <SportIcon label={activity.label}/>
+            {activity.label} : {fmt(Number(activity.quantity))} {activity.unit}
+          </span>
+          <strong>{fmt(Number(activity.points))} pts</strong>
+        </div>
+      )) : <p>Aucune activité sportive cette semaine.</p>}
+    </div>
+  )
+}
+
+type MemberCardProps = {
+  member: TeamMember
+  own: boolean
+  expanded: boolean
+  onProfile?: (id: string) => void
+}
+
+function MemberCard({ member, own, expanded, onProfile }: MemberCardProps) {
+  const name = member.name + (own ? ' (toi)' : '')
+
+  return (
+    <article className="team-member">
+      <div className="member-heading">
+        <span className="team-avatar">{initials(member.name)}</span>
+        <div className="member-name">
+          {onProfile ? (
+            <button
+              type="button"
+              className="link profile-link"
+              onClick={() => onProfile(member.id)}
+            >
+              {name}
+            </button>
+          ) : <strong>{name}</strong>}
+          <small>{fmt(Number(member.points))} pts au total</small>
+        </div>
+        <div className="member-points">
+          <strong>{fmt(Number(member.weekly_points))} pts</strong>
+          <small>cette semaine</small>
+        </div>
+      </div>
+      {expanded && <MemberActivities activities={member.activities}/>}
+      <MemberBonuses member={member}/>
+    </article>
+  )
+}
+
+type TeamOverviewProps = {
+  details: TeamDetails
+  userId: string
+  chart?: ReactNode
+  onProfile?: (id: string) => void
+}
+
+export function TeamOverview({ details, userId, chart, onProfile }: TeamOverviewProps) {
+  const [expanded, setExpanded] = useState(false)
+  const teamLabel = details.mode === 'average' ? 'MOYENNE DE L’ÉQUIPE' : 'TOTAL DE L’ÉQUIPE'
+
+  return (
+    <div className="team-overview">
+      <div className="team-summary">
+        <div>
+          <small>{teamLabel}</small>
+          <strong>{fmt(Number(details.points))} pts</strong>
+          <p>{fmt(Number(details.weekly_points))} pts cette semaine</p>
+        </div>
+        <div>
+          <small>MEMBRES</small>
+          <strong>
+            {details.members.length}
+            {details.max_team_size != null ? ' / ' + details.max_team_size : ''}
+          </strong>
+        </div>
+      </div>
+
+      {chart}
+
+      <h3 className="team-members-title">Membres de l’équipe</h3>
+      <div className="team-avatars">
+        {details.members.map(member => (
+          <span key={member.id} className="team-avatar" title={member.name}>
+            {initials(member.name)}
+          </span>
+        ))}
+      </div>
+      <div className="section-heading">
+        <small>Points de la semaine et cumul de l’édition</small>
+        <button
+          type="button"
+          className="link"
+          aria-expanded={expanded}
+          onClick={() => setExpanded(value => !value)}
+        >
+          {expanded ? 'Masquer les activités' : 'Afficher les activités'}
+        </button>
+      </div>
+      {details.members.map(member => (
+        <MemberCard
+          key={member.id}
+          member={member}
+          own={member.id === userId}
+          expanded={expanded}
+          onProfile={onProfile}
+        />
+      ))}
+    </div>
+  )
 }
