@@ -1,6 +1,6 @@
 # Challenge sportif
 
-Application React / TypeScript / Vite + Supabase PostgreSQL. Version 0.1, en français.
+Application React / TypeScript / Vite + Supabase PostgreSQL, en français. Version en préparation : 0.5.
 
 ## Local
 Node.js 22. Copier .env.example vers .env.local, remplir les variables, puis npm install, npm test, npm run dev et npm run build. Sans configuration Supabase, une page de prévisualisation affiche les barèmes uniquement.
@@ -22,7 +22,7 @@ Settings > Pages > Build and deployment > GitHub Actions. Fusionner la PR une fo
 Semaine lundi–dimanche, fuseau America/Toronto, points fractionnaires, aucun arrondi intermédiaire. Au-delà du quota hebdomadaire, taux par défaut 0%; les activités d'intensité n'ont pas de limite connue. Ces paramètres doivent être confirmés avant publication. Pas de détection de cumul entre activité et intensité. Équipe définitive par édition, classement par somme, sans taille maximale. Les règles sont verrouillées à la publication. Les classements sont accessibles aux comptes authentifiés; les courriels et codes d'invitation ne sont pas publics. Les scores sont calculés en SQL à partir des quantités, jamais acceptés du navigateur. Les activités restent déclaratives. Les exports, modération avancée, édition de profil et suppression de compte restent à développer. Avant ouverture réelle, tester l'authentification, les politiques RLS et les calculs SQL dans un projet de test; prévoir sauvegardes et politique de confidentialité.
 
 ## Tests
-npm test : tests unitaires du calcul local. npm run build : TypeScript et bundle. Le workflow CI n'utilise pas de clé privée. Aucun test SQL d'intégration n'est exécuté par ce workflow.
+npm test : tests unitaires du calcul local. npm run build : TypeScript et bundle. Le workflow CI n'utilise pas de clé privée. Le workflow exécute aussi les migrations et les tests d’intégration SQL sur PostgreSQL 17 avec Auth simulé.
 
 ## Version 0.2 (branche de développement)
 Sur le projet Supabase DEV déjà initialisé avec schema.sql, exécuter une seule fois supabase/migrations/002_admin.sql dans SQL Editor. Ne pas relancer schema.sql. Migration transactionnelle et additive; elle conserve les données et le rôle admin. Vérifier le projet et sauvegarder avant migration. Puis git switch dev/version-0.2, git pull, npm install, npm run dev. Le fichier .env.local doit viser DEV uniquement. Ne pas fusionner avant validation SQL/UX et migration de production planifiée.
@@ -105,3 +105,6 @@ Clés React distinctes pour les formulaires Challenges. Les onglets Challenges e
 
 ### V0.5 — accents de couleur par page
 Libellé du sélecteur et du bandeau admin : « Édition ». Titres et navigation colorés par fonction : vert activités/progression, marine équipe/barèmes/administration, doré classements/bonus. Cartes hebdomadaires et équipe teintées, titres et tableaux du profil différenciés, cartes d’intensité vert/doré/corail. Palette adaptée au thème sombre, sans changement de données.
+
+### Préparation du déploiement V0.5
+Voir [la checklist de publication](DEPLOY_V0.5.md). Les activités et classements sont lus par pages pour éviter la troncature des résultats Supabase. Les mutations réussies restent signalées comme telles même si l’actualisation échoue ; les bonus QR déclenchent aussi une actualisation des données. Aucune migration après 019.

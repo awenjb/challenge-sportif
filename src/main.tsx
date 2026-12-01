@@ -3,6 +3,7 @@ import {createRoot} from 'react-dom/client'
 import type {Session} from '@supabase/supabase-js'
 import {db,redirectTo} from './supabase'
 import {scoreBreakdown,weekStart} from './scoring.mjs'
+import {fetchAllRows} from './pagination.mjs'
 import './style.css'
 import {orderSports} from './sports-order.mjs'
 import {visibleEditions,showEditionStatus,editionOptionLabel} from './edition-visibility.mjs'
@@ -94,7 +95,7 @@ function App(){
   if(scope.current!==k)return
   const seq=++rankRequest.current
   try{
-   const [ii,gg,dd]=await Promise.all([db.rpc('leaderboard_with_quotas',{p_challenge:id,p_week:week,p_teams:false}),db.rpc('leaderboard_with_quotas',{p_challenge:id,p_week:week,p_teams:true}),db.rpc('my_team_details',{p_challenge:id,p_week:week})])
+   const [ii,gg,dd]=await Promise.all([fetchAllRows((from,to)=>db!.rpc('leaderboard_with_quotas',{p_challenge:id,p_week:week,p_teams:false}).order('points',{ascending:false}).order('name').order('id').range(from,to),250,()=>scope.current===k&&rankRequest.current===seq),fetchAllRows((from,to)=>db!.rpc('leaderboard_with_quotas',{p_challenge:id,p_week:week,p_teams:true}).order('points',{ascending:false}).order('name').order('id').range(from,to),250,()=>scope.current===k&&rankRequest.current===seq),db.rpc('my_team_details',{p_challenge:id,p_week:week})])
    const individual=must(ii) as Rank[],teams=must(gg) as Rank[],details=must(dd) as TeamDetails|null
    if(scope.current===k&&rankRequest.current===seq){I(individual);TR(teams);TD(details);RefreshError('');void refreshTimeline(id)}
   }catch(e){if(scope.current===k&&rankRequest.current===seq)RefreshError('Classements : '+(e instanceof Error?e.message:typeof e==='object'&&e&&'message' in e?String(e.message):String(e)));throw e}
@@ -106,7 +107,7 @@ function App(){
   const seq=++request.current
   Loading(true)
   try{
-   const [rr,aa,mm,tt,bb,ab,aw,qo]=await Promise.all([db.from('rules').select('*').eq('challenge_id',id).order('sort_order'),db.from('activities').select('id,rule_id,activity_date,quantity,group_member_ids').eq('challenge_id',id).eq('user_id',session.user.id).order('activity_date',{ascending:false}),db.from('memberships').select('team_id').eq('challenge_id',id).eq('user_id',session.user.id).maybeSingle(),db.rpc('my_team',{p_challenge:id}),db.rpc('my_bonus_activities',{p_challenge:id}),db.rpc('automatic_bonus_rules',{p_challenge:id}),db.rpc('my_activity_bonus_awards',{p_challenge:id}),db.rpc('qr_bonus_catalog',{p_challenge:id})])
+   const [rr,aa,mm,tt,bb,ab,aw,qo]=await Promise.all([db.from('rules').select('*').eq('challenge_id',id).order('sort_order'),fetchAllRows((from,to)=>db!.from('activities').select('id,rule_id,activity_date,quantity,group_member_ids').eq('challenge_id',id).eq('user_id',session.user.id).order('activity_date',{ascending:false}).order('id').range(from,to),250,()=>scope.current===k&&request.current===seq),db.from('memberships').select('team_id').eq('challenge_id',id).eq('user_id',session.user.id).maybeSingle(),db.rpc('my_team',{p_challenge:id}),db.rpc('my_bonus_activities',{p_challenge:id}),db.rpc('automatic_bonus_rules',{p_challenge:id}),db.rpc('my_activity_bonus_awards',{p_challenge:id}),db.rpc('qr_bonus_catalog',{p_challenge:id})])
    const rs=must(rr) as Rule[],as=must(aa) as Activity[],m=must(mm),t=(must(tt) as Team[])[0]??null
    if(scope.current!==k||request.current!==seq)return
    Rules(orderSports(rs));RI(old=>rs.some(r=>r.id===old)?old:rs[0]?.id??'');A(as);BonusActivities(must(bb) as BonusActivity[]);AutomaticRules(must(ab) as AutomaticBonusRule[]);ActivityAwards(must(aw) as ActivityBonusAward[]);QROffers(must(qo) as QRBonusOffer[]);Member(m);T(t);LoadedId(k)
@@ -144,7 +145,7 @@ function App(){
  const weeklyDetails=dataReady?scoreBreakdown(weekActivities,rules):[]
  const weeklyRows=rules.map(r=>({rule:r,quantity:weeklyDetails.find(b=>b.rule_id===r.id)?.quantity??0,points:weeklyDetails.find(b=>b.rule_id===r.id)?.points??0}))
 
- const mutate=(fn:()=>Promise<unknown>,message:string)=>run(async()=>{await fn();await refresh(cid);Msg(message)})
+ const mutate=(fn:()=>Promise<unknown>,message:string)=>run(async()=>{await fn();Msg(message);try{await refresh(cid)}catch(e){Msg(message+' Actualisation incomplète : '+(e instanceof Error?e.message:typeof e==='object'&&e&&'message' in e?String(e.message):String(e))+' Réactualise la page avant de recommencer.')}})
  async function save(e:React.FormEvent){e.preventDefault();if(!db||!session||!dataReady||!member||!(edit?canEdit:canAdd)||!validQuantity||!date||!groupValid)return;await mutate(async()=>{const data={challenge_id:cid,user_id:session.user.id,rule_id:ruleId,activity_date:date,quantity:Number(quantity),group_member_ids:groupOn?groupIds:[]};must(edit?await db!.from('activities').update(data).eq('id',edit).eq('challenge_id',cid).eq('user_id',session.user.id).select('id').single():await db!.from('activities').insert(data).select('id').single());Edit('');Q('');clearGroup()},'Activité enregistrée.')}
  const [rankMode,RankMode]=useState('total'); const ranking=(list:Rank[],personal=false)=><Ranking rows={list} mode={rankMode} onProfile={personal?openProfile:undefined}/>
  const ruleTable=(rs:Rule[])=><div className="scroll"><table><thead><tr><th>Activité</th><th>1 point /</th><th>Quota hebdomadaire</th><th>Au-delà</th></tr></thead><tbody>{orderSports(rs).map(r=><tr key={r.id}><td><span className="sport-name"><SportIcon label={r.label}/>{r.label}</span></td><td>{fmt(r.units_per_point)} {r.unit}</td><td>{r.full_rate_limit===null?'Non défini':fmt(r.full_rate_limit)+' '+r.unit}</td><td>{r.full_rate_limit===null?'—':fmt(r.excess_rate*100)+' %'}</td></tr>)}</tbody></table></div>
