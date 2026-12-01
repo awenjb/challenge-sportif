@@ -102,3 +102,6 @@ Migration 019 après 018. Activité favorite : sport ayant rapporté le plus de 
 
 ### V0.5 — stabilité de l'administration
 Clés React distinctes pour les formulaires Challenges. Les onglets Challenges et Bonus QR chargent uniquement les métadonnées de l'édition (RLS existante), indépendamment du recalcul des classements. Annulation des requêtes obsolètes, délais de chargement bornés, erreurs persistantes avec réessai et distinction entre mutation réussie et actualisation incomplète. Pas de migration.
+
+### V0.5 — accents de couleur par page
+Libellé du sélecteur et du bandeau admin : « Édition ». Titres et navigation colorés par fonction : vert activités/progression, marine équipe/barèmes/administration, doré classements/bonus. Cartes hebdomadaires et équipe teintées, titres et tableaux du profil différenciés, cartes d’intensité vert/doré/corail. Palette adaptée au thème sombre, sans changement de données.
