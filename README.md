@@ -1,6 +1,6 @@
 # Challenge sportif
 
-Application React / TypeScript / Vite + Supabase PostgreSQL. Version 0.1, en français.
+Application React / TypeScript / Vite + Supabase PostgreSQL, en français. Version en préparation : 0.5.
 
 ## Local
 Node.js 22. Copier .env.example vers .env.local, remplir les variables, puis npm install, npm test, npm run dev et npm run build. Sans configuration Supabase, une page de prévisualisation affiche les barèmes uniquement.
@@ -19,10 +19,10 @@ Node.js 22. Copier .env.example vers .env.local, remplir les variables, puis npm
 Settings > Pages > Build and deployment > GitHub Actions. Fusionner la PR une fois validée. Le workflow teste, compile et déploie sur main. Pour redéployer après modification des variables, utiliser Actions > workflow > Run workflow.
 
 ## Décisions provisoires
-Semaine lundi–dimanche, fuseau America/Toronto, points fractionnaires, aucun arrondi intermédiaire. Au-delà du plein taux, taux par défaut 0%; les activités d'intensité n'ont pas de limite connue. Ces paramètres doivent être confirmés avant publication. Pas de détection de cumul entre activité et intensité. Équipe définitive par édition, classement par somme, sans taille maximale. Les règles sont verrouillées à la publication. Les classements sont accessibles aux comptes authentifiés; les courriels et codes d'invitation ne sont pas publics. Les scores sont calculés en SQL à partir des quantités, jamais acceptés du navigateur. Les activités restent déclaratives. Les exports, modération avancée, édition de profil et suppression de compte restent à développer. Avant ouverture réelle, tester l'authentification, les politiques RLS et les calculs SQL dans un projet de test; prévoir sauvegardes et politique de confidentialité.
+Semaine lundi–dimanche, fuseau America/Toronto, points fractionnaires, aucun arrondi intermédiaire. Au-delà du quota hebdomadaire, taux par défaut 0%; les activités d'intensité n'ont pas de limite connue. Ces paramètres doivent être confirmés avant publication. Pas de détection de cumul entre activité et intensité. Équipe définitive par édition, classement par somme, sans taille maximale. Les règles sont verrouillées à la publication. Les classements sont accessibles aux comptes authentifiés; les courriels et codes d'invitation ne sont pas publics. Les scores sont calculés en SQL à partir des quantités, jamais acceptés du navigateur. Les activités restent déclaratives. Les exports, modération avancée, édition de profil et suppression de compte restent à développer. Avant ouverture réelle, tester l'authentification, les politiques RLS et les calculs SQL dans un projet de test; prévoir sauvegardes et politique de confidentialité.
 
 ## Tests
-npm test : tests unitaires du calcul local. npm run build : TypeScript et bundle. Le workflow CI n'utilise pas de clé privée. Aucun test SQL d'intégration n'est exécuté par ce workflow.
+npm test : tests unitaires du calcul local. npm run build : TypeScript et bundle. Le workflow CI n'utilise pas de clé privée. Le workflow exécute aussi les migrations et les tests d’intégration SQL sur PostgreSQL 17 avec Auth simulé.
 
 ## Version 0.2 (branche de développement)
 Sur le projet Supabase DEV déjà initialisé avec schema.sql, exécuter une seule fois supabase/migrations/002_admin.sql dans SQL Editor. Ne pas relancer schema.sql. Migration transactionnelle et additive; elle conserve les données et le rôle admin. Vérifier le projet et sauvegarder avant migration. Puis git switch dev/version-0.2, git pull, npm install, npm run dev. Le fichier .env.local doit viser DEV uniquement. Ne pas fusionner avant validation SQL/UX et migration de production planifiée.
@@ -56,10 +56,55 @@ Appliquer 006_default_thresholds.sql après 005. Pour toute nouvelle édition vi
 Appliquer 007_landing_timeline.sql après 006. Le logo ouvre la page générale publique. Administration > Page générale : titre, texte (texte brut, retours à la ligne) et URL YouTube facultative. Vidéo chargée sur clic, uniquement via YouTube-nocookie. Retour au challenge conserve la sélection. Le sélecteur est à droite du logo. La colonne Règles avancées est masquée côté participant, les calculs et l’administration restent inchangés. Équipe : graphique cumulé journalier des membres actuels, jusqu'à aujourd'hui ou la fin de l'édition ; les scores sont recalculés selon les règles officielles, les corrections changent rétroactivement la courbe. Les membres sans activité restent à zéro. Les courbes longues sont échantillonnées au-delà de 1000 jours. Accès aux courbes limité à l'équipe du demandeur.
 
 ### V0.4 — aviron en kilomètres et identité sportive
-Appliquer 008_rowing_defaults.sql après 007. Pour les futures éditions vierges, l’aviron devient 1 pt/2 km, seuil proposé de 100 km par semaine (50 pts à plein taux, cohérent avec le seuil de l’aviron précédent). Tous les autres seuils de 006 sont conservés, notamment 300 min par catégorie chronométrée. Les éditions existantes et leurs unités ne sont pas modifiées. Graphique de progression entre le résumé collectif et la liste des membres. Quatre pictogrammes monochromes sous le logo (course, vélo, aviron, natation).
+Appliquer 008_rowing_defaults.sql après 007. Pour les futures éditions vierges, l’aviron devient 1 pt/2 km, seuil proposé de 100 km par semaine (50 pts au quota, cohérent avec le seuil de l’aviron précédent). Tous les autres seuils de 006 sont conservés, notamment 300 min par catégorie chronométrée. Les éditions existantes et leurs unités ne sont pas modifiées. Graphique de progression entre le résumé collectif et la liste des membres. Quatre pictogrammes monochromes sous le logo (course, vélo, aviron, natation).
 
 ### V0.4 — visibilité des éditions
 Les brouillons restent protégés par les politiques RLS existantes et sont aussi filtrés côté requête/interface pour les non-admins. Le statut Publié est masqué dans le sélecteur et le bandeau pour les participants ; les mentions Clôturé et Archivé sont conservées pour expliquer les éditions historiques. Les admins voient tous les statuts. Aucune migration supplémentaire.
 
 ### V0.4 — photo de couverture
 La page générale utilise une mise en page responsive à deux colonnes (texte et bouton à gauche, photo à droite ; empilés sur mobile), puis la vidéo YouTube en dessous si configurée. Déposer la photographie fournie sous `public/accueil-aviron.webp` (WebP 4:3). Le chemin tient compte du BASE_URL de GitHub Pages. En l’absence du fichier, le texte occupe toute la largeur et aucun cadre d’image cassé n’est affiché. Aucune migration supplémentaire.
+
+## V0.5 — profils et bonus de groupe (DEV)
+Migration 009 après 008. Profils privés à l’équipe et au participant, ouverts depuis Mon profil ou les noms des membres, activités paginées. Bonus groupe : nouveaux brouillons 10 pts/semaine, 3 autres coéquipiers, existants désactivés jusqu'à activation explicite dans Administration > Challenges. Paramètres verrouillés après première déclaration (tant qu'il en existe). Déclaration personnelle, sans confirmation ni attribution automatique aux autres. Les coéquipiers sont validés à la déclaration ; les transferts ne suppriment pas les bonus historiques. Le bonus entre dans les scores, courbes et aperçu, sans plafond sportif. Tri alphabétique hors intensités (faible/modérée/élevée en fin). Guide d'intensité, bouton de saisie à droite du bonjour. Aucun déploiement avant tests et migration PROD.
+
+### V0.5 — profils et classement enrichis
+Appliquer 010_profile_rankings.sql après 009. Les utilisateurs connectés actifs peuvent consulter les profils des participants de toute édition à laquelle ils ont accès, même hors de leur équipe. Aucun courriel ni identifiant de coéquipier déclaré dans une activité de groupe n’est exposé. Les brouillons restent réservés aux administrateurs. Les noms sont cliquables dans le podium individuel, le tableau individuel et la liste d’équipe. Le bouton Retour du profil est supprimé au profit de la navigation principale. Les nombres d’activités (total ou semaine choisie) sont des comptes de déclarations, non de points ou de bonus ; le nombre collectif est toujours la somme des activités des membres actuels, même en mode moyenne des points. Le RPC leaderboard historique est conservé.
+
+### V0.5 — activités bonus QR
+Migration 011 après 010. Administration > Bonus QR : nom, description, points fixes, dates inclusives Toronto dans l’édition, QR PNG généré localement, lien copiable, compteur, activation/désactivation. Chaque compte inscrit actif peut confirmer une seule fois par bonus; une contrainte unique en base empêche les doubles réclamations concurrentes. Les QR sont transmissibles, ils ne prouvent pas la présence physique. Les points restent acquis après désactivation; bonus non modifiables par le participant, inclus dans scores, courbes, profils et classement (1 activité par validation), distincts des barèmes et bonus groupe. Les exports historiques d’activités sportives n’incluent pas les réclamations QR, visibles dans l’onglet bonus par compteur. Générer le QR sur l’URL de production pour diffusion réelle. npm install requis pour qrcode. Vérifier la redirection Auth si création de compte via courriel avec le paramètre bonus.
+
+### V0.5 — historique des bonus dans les profils
+Migration 012 après 011. La table d’activités sportives est paginée indépendamment de la table des bonus, qui contient tous les bonus QR réclamés et les bonus groupe réellement obtenus (une fois par semaine). Total des bonus déjà inclus dans le score. Le compteur du classement reste inchangé (sport + QR, sans double comptage des bonus groupe).
+
+### V0.5 — points par activité dans le profil
+Migration 013 après 012. Le score sportif hebdomadaire est ventilé par activité selon la date croissante puis l’identifiant (ordre déterministe pour une même journée). Chaque ligne représente la différence du barème officiel avant/après sa quantité cumulée, avec taux, arrondis et plafonds. Le calcul couvre toute l’édition avant pagination. Les bonus restent séparés et les totaux sont inchangés. Les deux tableaux partagent leurs largeurs de colonnes et leurs alignements numériques.
+
+### V0.5 — bonus automatiques et nom de profil
+014 : bonus par sport (ou tous), dates inclusives, jours de semaine, seuil journalier cumulé, une fois par période ou par jour. Pas d'heures. Recalcul rétroactif, désactivation retire les points, suppression/modification d'activité recalcule le bonus. Bonus cumulables et distincts du nombre d'activités. 015 : modification du nom affiché sur son propre profil uniquement (RPC authentifié sans paramètre utilisateur, 1–60 caractères), sans modification de courriel ou des identifiants.
+
+### V0.5 — surbrillance et catalogue des bonus
+Migration 016 après 015. Le bonus groupe est rattaché à la première activité admissible de la semaine ; le bonus automatique à l’activité qui atteint le seuil quotidien, avec ordre déterministe par identifiant pour une même date. Les points sportifs restent séparés. Catalogue en bas des barèmes : bonus groupe, automatiques actifs non expirés et QR actifs non expirés, sans révéler les jetons QR. Les QR déjà obtenus sont signalés.
+
+### V0.5 — classement des quotas
+Migration 017 après 016. Un quota est compté par participant, sport et semaine (lundi), quand le quota hebdomadaire ou le plafond de points est atteint, sans double comptage si les deux le sont. Le nombre est cumulatif sur l’édition, indépendant de la semaine affichée. Le classement par quotas départage les égalités par points cumulés puis nom/identifiant. Équipes : somme des quotas des membres actuels, indépendamment du mode de score. Les bonus ne constituent pas des quotas. Le RPC historique leaderboard_details reste compatible.
+
+### V0.5 — terminologie des quotas
+Les libellés participants et administrateurs emploient « quota hebdomadaire », « quota atteint » et « avant le quota ». Le plafond de points reste distinct. Aucun changement de calcul ni de schéma SQL ; les identifiants techniques existants (full_rate_limit notamment) sont conservés.
+
+### V0.5 — quotas dans le profil
+Migration 018 après 017. Le compteur cumulatif des quotas apparaît dans le profil de chaque participant. Il utilise le même calcul que le classement et reste indépendant de la semaine sélectionnée et de la pagination.
+
+### V0.5 — direction artistique Sport & esprit d'équipe
+Fond crème, identité marine/vert, accent jaune soleil pour récompenses et bouton principal du bloc score. Dégradé sportif et motifs diagonaux, cartes de quotas et bonus cumulés sur l’accueil, surbrillances bonus dorées et quotas vertes. Styles partagés sur profils, classement, équipe, barèmes, administration et page générale; photo existante et préférences clair/sombre conservées. Aucun changement de calcul ni migration supplémentaire.
+
+### V0.5 — activité favorite et édition discrète
+Migration 019 après 018. Activité favorite : sport ayant rapporté le plus de points sportifs sur toute l’édition, après quotas, arrondis et plafonds, hors bonus. En cas d’égalité : ordre alphabétique puis identifiant. Aucun point sportif : « À découvrir ». Le bandeau détaillé reste visible pour les admins ; les participants voient une ligne discrète sur l’accueil (description repliable) et les statuts non publiés si nécessaires.
+
+### V0.5 — stabilité de l'administration
+Clés React distinctes pour les formulaires Challenges. Les onglets Challenges et Bonus QR chargent uniquement les métadonnées de l'édition (RLS existante), indépendamment du recalcul des classements. Annulation des requêtes obsolètes, délais de chargement bornés, erreurs persistantes avec réessai et distinction entre mutation réussie et actualisation incomplète. Pas de migration.
+
+### V0.5 — accents de couleur par page
+Libellé du sélecteur et du bandeau admin : « Édition ». Titres et navigation colorés par fonction : vert activités/progression, marine équipe/barèmes/administration, doré classements/bonus. Cartes hebdomadaires et équipe teintées, titres et tableaux du profil différenciés, cartes d’intensité vert/doré/corail. Palette adaptée au thème sombre, sans changement de données.
+
+### Préparation du déploiement V0.5
+Voir [la checklist de publication](DEPLOY_V0.5.md). Les activités et classements sont lus par pages pour éviter la troncature des résultats Supabase. Les mutations réussies restent signalées comme telles même si l’actualisation échoue ; les bonus QR déclenchent aussi une actualisation des données. Aucune migration après 019.

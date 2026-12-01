@@ -1,4 +1,4 @@
-// Keep the configured order for sports; intensity categories always come last.
+// Alphabetical French sport labels; generic intensity categories remain last.
 function intensityRank(label){
  const name=label.normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim().toLowerCase().replace(/\s+/g,' ');
  if(name==='intensite faible')return 1;
@@ -6,7 +6,7 @@ function intensityRank(label){
  if(name==='intensite elevee')return 3;
  return 0;
 }
-export function orderSports(rows){return [...rows].sort((a,b)=>intensityRank(a.label)-intensityRank(b.label))}
+export function orderSports(rows){return [...rows].sort((a,b)=>intensityRank(a.label)-intensityRank(b.label)||(!intensityRank(a.label)?a.label.localeCompare(b.label,'fr',{sensitivity:'base'}):0))}
 
 export function sportKey(label){
  const s=label.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
