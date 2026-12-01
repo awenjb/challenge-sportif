@@ -26,50 +26,64 @@ returns void language sql volatile security definer set search_path = '' as $$
     set revision = public.ranking_revisions.revision + 1;
 $$;
 
-create function public.ranking_source_changed()
+-- Transition tables collect changed rows so a bulk statement advances each
+-- affected edition once, rather than updating the same revision for every row.
+create function public.ranking_sources_changed()
 returns trigger language plpgsql security definer set search_path = '' as $$
-declare old_id uuid; new_id uuid;
+declare edition_id uuid;
 begin
-  if tg_table_name = 'challenges' then
-    -- Only scoring configuration affects cached member metrics.
-    if new.group_bonus_points is distinct from old.group_bonus_points
-       or new.group_bonus_min_members is distinct from old.group_bonus_min_members then
-      perform public.invalidate_ranking_cache(new.id);
-    end if;
-    return new;
-  end if;
-
-  if tg_op <> 'INSERT' then old_id := old.challenge_id; end if;
-  if tg_op <> 'DELETE' then new_id := new.challenge_id; end if;
-  -- Consistent ordering if a privileged operation moves a row between editions.
-  if old_id is not null and new_id is not null and old_id <> new_id then
-    perform public.invalidate_ranking_cache(least(old_id, new_id));
-    perform public.invalidate_ranking_cache(greatest(old_id, new_id));
+  if tg_op = 'INSERT' then
+    for edition_id in select distinct challenge_id from new_rows order by challenge_id loop
+      perform public.invalidate_ranking_cache(edition_id);
+    end loop;
+  elsif tg_op = 'DELETE' then
+    for edition_id in select distinct challenge_id from old_rows order by challenge_id loop
+      perform public.invalidate_ranking_cache(edition_id);
+    end loop;
   else
-    perform public.invalidate_ranking_cache(coalesce(new_id, old_id));
+    for edition_id in
+      select challenge_id from old_rows union select challenge_id from new_rows order by 1
+    loop
+      perform public.invalidate_ranking_cache(edition_id);
+    end loop;
   end if;
   return null;
 end;
 $$;
 
-create trigger ranking_activity_changed
-after insert or update or delete on public.activities
-for each row execute function public.ranking_source_changed();
-create trigger ranking_membership_changed
-after insert or update or delete on public.memberships
-for each row execute function public.ranking_source_changed();
-create trigger ranking_rule_changed
-after insert or update or delete on public.rules
-for each row execute function public.ranking_source_changed();
-create trigger ranking_claim_changed
-after insert or update or delete on public.bonus_claims
-for each row execute function public.ranking_source_changed();
-create trigger ranking_automatic_changed
-after insert or update or delete on public.automatic_bonuses
-for each row execute function public.ranking_source_changed();
+do $$
+declare source_table text;
+begin
+  foreach source_table in array array['activities','memberships','rules','bonus_claims','automatic_bonuses'] loop
+    execute format(
+      'create trigger ranking_inserted after insert on public.%I referencing new table as new_rows for each statement execute function public.ranking_sources_changed()',
+      source_table
+    );
+    execute format(
+      'create trigger ranking_updated after update on public.%I referencing old table as old_rows new table as new_rows for each statement execute function public.ranking_sources_changed()',
+      source_table
+    );
+    execute format(
+      'create trigger ranking_deleted after delete on public.%I referencing old table as old_rows for each statement execute function public.ranking_sources_changed()',
+      source_table
+    );
+  end loop;
+end;
+$$;
+
+create function public.ranking_group_config_changed()
+returns trigger language plpgsql security definer set search_path = '' as $$
+begin
+  if new.group_bonus_points is distinct from old.group_bonus_points
+     or new.group_bonus_min_members is distinct from old.group_bonus_min_members then
+    perform public.invalidate_ranking_cache(new.id);
+  end if;
+  return new;
+end;
+$$;
 create trigger ranking_group_config_changed
 after update of group_bonus_points, group_bonus_min_members on public.challenges
-for each row execute function public.ranking_source_changed();
+for each row execute function public.ranking_group_config_changed();
 
 -- Useful for the weekly/date queries and automatic bonus joins.
 create index if not exists activities_challenge_rule_day
@@ -123,7 +137,7 @@ begin
   left join public.ranking_revisions r on r.challenge_id = c.challenge_id
   where c.challenge_id = p_challenge and c.week_start = wk
     and c.revision = coalesce(r.revision, 0)
-    and c.computed_at > clock_timestamp() - interval '5 minutes';
+    and c.computed_at > clock_timestamp() - interval '30 minutes';
   if found then return result; end if;
 
   perform pg_advisory_xact_lock(hashtextextended('zechallenge-ranking:' || p_challenge::text, 0));
@@ -132,7 +146,7 @@ begin
   left join public.ranking_revisions r on r.challenge_id = c.challenge_id
   where c.challenge_id = p_challenge and c.week_start = wk
     and c.revision = coalesce(r.revision, 0)
-    and c.computed_at > clock_timestamp() - interval '5 minutes';
+    and c.computed_at > clock_timestamp() - interval '30 minutes';
   if found then return result; end if;
 
   select coalesce((select revision from public.ranking_revisions where challenge_id = p_challenge), 0) into rev;
@@ -148,7 +162,7 @@ end;
 $$;
 
 revoke execute on function public.invalidate_ranking_cache(uuid),
-  public.ranking_source_changed(),
+  public.ranking_sources_changed(), public.ranking_group_config_changed(),
   public.compute_ranking_members(uuid,date),
   public.cached_ranking_members(uuid,date) from public, anon, authenticated;
 

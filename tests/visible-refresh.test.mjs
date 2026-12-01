@@ -31,3 +31,30 @@ test('no hidden refresh; focus and visibility events do not duplicate a request'
   document.dispatchEvent(new Event('visibilitychange'))
   assert.equal(calls,1)
 })
+
+test('first scheduled tick refreshes after five minutes even if the response took time', async () => {
+  const document = new EventTarget()
+  document.visibilityState = 'visible'
+  const window = new EventTarget()
+  let timer
+  window.setInterval = fn => { timer = fn; return 1 }
+  window.clearInterval = () => {}
+  const originalNow = Date.now
+  let now = 1000
+  Date.now = () => now
+  let calls = 0
+  let stop
+  try {
+    stop = startVisibleRefresh({document,window,refresh:async()=>{
+      calls++
+      now += 300
+    }})
+    await Promise.resolve()
+    now = 301000
+    timer()
+    assert.equal(calls,2)
+  } finally {
+    stop?.()
+    Date.now = originalNow
+  }
+})
