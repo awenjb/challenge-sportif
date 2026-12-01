@@ -1,9 +1,9 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import {orderSports} from '../src/sports-order.mjs'
-test('intensities at end, low to high, non-intensity configured order unchanged',()=>{
+test('intensities at end, low to high, sports alphabetically ordered',()=>{
  const input=['Intensité élevée','Vélo','Intensité modérée','Aviron','Intensité faible','Ski'].map(label=>({label}))
- assert.deepEqual(orderSports(input).map(x=>x.label),['Vélo','Aviron','Ski','Intensité faible','Intensité modérée','Intensité élevée'])
+ assert.deepEqual(orderSports(input).map(x=>x.label),['Aviron','Ski','Vélo','Intensité faible','Intensité modérée','Intensité élevée'])
  assert.equal(input[0].label,'Intensité élevée')
 })
 test('accent and case tolerant, other labels unchanged',()=>{
