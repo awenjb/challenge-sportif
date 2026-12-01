@@ -7,3 +7,24 @@ function intensityRank(label){
  return 0;
 }
 export function orderSports(rows){return [...rows].sort((a,b)=>intensityRank(a.label)-intensityRank(b.label))}
+
+export function sportKey(label){
+ const s=label.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+ if(/velo|cycl|bike/.test(s))return 'bike'
+ if(/patinage|patin|skating/.test(s))return 'skate'
+ if(/natation|\bnage\b|swim|plongeon/.test(s))return 'swim'
+ if(/aviron|rameur|rowing/.test(s))return 'row'
+ if(/randonnee|hike|trek/.test(s))return 'hike'
+ if(/marche|walk/.test(s))return 'walk'
+ if(/course|running|jog/.test(s))return 'run'
+ if(/planche|plank|push.up|pompe/.test(s))return 'plank'
+ if(/squat|fente|burpee|lunge/.test(s))return 'squat'
+ if(/escalade|climb/.test(s))return 'climb'
+ if(/yoga/.test(s))return 'yoga'
+ if(/etirement|stretch/.test(s))return 'stretch'
+ if(/circuit/.test(s))return 'circuit'
+ if(/\bski|skiing/.test(s))return 'ski'
+ if(/muscu|force|halter|strength/.test(s))return 'strength'
+ if(/intensite|cardio/.test(s))return 'bolt'
+ return 'activity'
+}

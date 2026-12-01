@@ -1,6 +1,6 @@
 import {useEffect,useState} from 'react'
 import type {ReactNode} from 'react'
-import {orderSports} from './sports-order.mjs'
+import {orderSports,sportKey} from './sports-order.mjs'
 type IconName='home'|'activity'|'trophy'|'team'|'rules'|'settings'|'sun'|'moon'|'plus'|'refresh'|'copy'|'bolt'|'calendar'|'logout'|'check'
 const paths:Record<IconName,ReactNode>={
  home:<><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></>,
@@ -70,30 +70,10 @@ const sportPaths:Record<string,ReactNode>={
  climb:<><circle cx="10" cy="4" r="1.8"/><path d="m10 6-2 5 5 4-1 5m-4-9-4 6m6-9 5-4 3 1m-3 5 4 2 3-2M20 2v4m0 9v6M3 4h2M3 21h4"/></>,
  yoga:<><circle cx="12" cy="4" r="2"/><path d="M12 7v6m0-5-5 5-4 1m9-6 5 5 4 1m-9-1-5 4-3 3h16l-3-3-5-4"/></>,
  circuit:<><path d="M20 10a8 8 0 0 0-13-5L4 8m0-5v5h5M4 14a8 8 0 0 0 13 5l3-3m0 5v-5h-5"/><path d="m13 7-4 6h4l-1 4 4-6h-4z"/></>,
- skate:<><path d="M7 3h7v7l5 3a3 3 0 0 1 2 3H5V7l2-4zm0 5h5m-5 3h5m-5 5v4m11-4v4M2 20h18q2 0 2-2"/></>,
+ skate:<><path d="M6 3h8v6l3 3 3 1c1.3.5 2 1.4 2 3v1H4V9l2-6Z"/><path d="M7 8h6M6 11h7M7 17v4m11-4v4M2 21h18q2 0 2-2"/></>,
  ski:<><circle cx="15" cy="4" r="1.8"/><path d="m14 7-5 5 5 3-4 5m-1-8-4 4m9-9 4 4h3m-2-1-3 10M2 19l16 3m-13-1 14 2"/></>,
  bolt:paths.bolt,
  activity:paths.activity
-}
-function sportKey(label:string){
- const s=label.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
- if(/velo|cycl|bike/.test(s))return 'bike'
- if(/natation|nage|swim|plongeon/.test(s))return 'swim'
- if(/aviron|rameur|rowing/.test(s))return 'row'
- if(/randonnee|hike|trek/.test(s))return 'hike'
- if(/marche|walk/.test(s))return 'walk'
- if(/course|running|jog/.test(s))return 'run'
- if(/planche|plank|push.up|pompe/.test(s))return 'plank'
- if(/squat|fente|burpee|lunge/.test(s))return 'squat'
- if(/escalade|climb/.test(s))return 'climb'
- if(/yoga/.test(s))return 'yoga'
- if(/etirement|stretch/.test(s))return 'stretch'
- if(/circuit/.test(s))return 'circuit'
- if(/patinage|patin|skating/.test(s))return 'skate'
- if(/\bski|skiing/.test(s))return 'ski'
- if(/muscu|force|halter|strength/.test(s))return 'strength'
- if(/intensite|cardio/.test(s))return 'bolt'
- return 'activity'
 }
 export function SportIcon({label}:{label:string}){return <svg className="sport-icon" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{sportPaths[sportKey(label)]}</svg>}
 type TeamMember={id:string;name:string;points:number;weekly_points:number;activities:{rule_id:string;label:string;unit:string;quantity:number;points:number}[]}
