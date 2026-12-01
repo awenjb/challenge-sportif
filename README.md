@@ -93,3 +93,6 @@ Les libellés participants et administrateurs emploient « quota hebdomadaire »
 
 ### V0.5 — quotas dans le profil
 Migration 018 après 017. Le compteur cumulatif des quotas apparaît dans le profil de chaque participant. Il utilise le même calcul que le classement et reste indépendant de la semaine sélectionnée et de la pagination.
+
+### V0.5 — direction artistique Sport & esprit d'équipe
+Fond crème, identité marine/vert, accent jaune soleil pour récompenses et bouton principal du bloc score. Dégradé sportif et motifs diagonaux, cartes de quotas et bonus cumulés sur l’accueil, surbrillances bonus dorées et quotas vertes. Styles partagés sur profils, classement, équipe, barèmes, administration et page générale; photo existante et préférences clair/sombre conservées. Aucun changement de calcul ni migration supplémentaire.

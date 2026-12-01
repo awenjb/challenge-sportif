@@ -28,7 +28,7 @@ function initialTheme():Theme{
 }
 export function useTheme(){
  const [theme,setTheme]=useState<Theme>(initialTheme)
- useEffect(()=>{document.documentElement.dataset.theme=theme;try{localStorage.setItem('challenge-theme',theme)}catch{};document.querySelector('meta[name="theme-color"]')?.setAttribute('content',theme==='dark'?'#101d29':'#f3f6f8')},[theme])
+ useEffect(()=>{document.documentElement.dataset.theme=theme;try{localStorage.setItem('challenge-theme',theme)}catch{};document.querySelector('meta[name="theme-color"]')?.setAttribute('content',theme==='dark'?'#101d29':'#f5f3ee')},[theme])
  return {theme,toggle:()=>setTheme(t=>t==='dark'?'light':'dark')}
 }
 export function MainNav({tab,isAdmin,onChange}:{tab:string;isAdmin:boolean;onChange:(name:string)=>void}){
