@@ -84,3 +84,6 @@ Migration 013 après 012. Le score sportif hebdomadaire est ventilé par activit
 
 ### V0.5 — surbrillance et catalogue des bonus
 Migration 016 après 015. Le bonus groupe est rattaché à la première activité admissible de la semaine ; le bonus automatique à l’activité qui atteint le seuil quotidien, avec ordre déterministe par identifiant pour une même date. Les points sportifs restent séparés. Catalogue en bas des barèmes : bonus groupe, automatiques actifs non expirés et QR actifs non expirés, sans révéler les jetons QR. Les QR déjà obtenus sont signalés.
+
+### V0.5 — classement des quotas
+Migration 017 après 016. Un quota est compté par participant, sport et semaine (lundi), quand le seuil plein taux ou le plafond de points est atteint, sans double comptage si les deux le sont. Le nombre est cumulatif sur l’édition, indépendant de la semaine affichée. Le classement par quotas départage les égalités par points cumulés puis nom/identifiant. Équipes : somme des quotas des membres actuels, indépendamment du mode de score. Les bonus ne constituent pas des quotas. Le RPC historique leaderboard_details reste compatible.
