@@ -10,3 +10,13 @@ export function weekStart(date) {
   d.setUTCDate(d.getUTCDate() - (d.getUTCDay()+6)%7);
   return d.toISOString().slice(0,10);
 }
+
+// Weekly aggregate, identical ordering to SQL: tiers, rounding, points cap.
+export function rulePoints(q,r){
+ const u=Number(r.units_per_point), l=r.full_rate_limit==null?null:Number(r.full_rate_limit), x=Number(r.excess_rate??0), l2=r.second_rate_limit==null?null:Number(r.second_rate_limit), x2=Number(r.final_rate??0), cap=r.weekly_points_cap==null?null:Number(r.weekly_points_cap), mode=r.rounding??'none';
+ if(!Number.isFinite(q)||q<0||!Number.isFinite(u)||u<=0||!Number.isFinite(x)||x<0||x>1||!Number.isFinite(x2)||x2<0||x2>1||(l!==null&&(!Number.isFinite(l)||l<0))||(l2!==null&&(!Number.isFinite(l2)||l===null||l2<=l))||(cap!==null&&(!Number.isFinite(cap)||cap<0))||!['none','floor','nearest'].includes(mode))throw new RangeError('Barème invalide');
+ const p=(Math.min(q,l??q)+Math.max(Math.min(q,l2??q)-(l??q),0)*x+(l2===null?0:Math.max(q-l2,0)*x2))/u;
+ const adjusted=p+Number.EPSILON*Math.max(1,p)*4;
+ const rounded=mode==='floor'?Math.floor(adjusted):mode==='nearest'?Math.floor(adjusted+0.5):p;
+ return Math.min(rounded,cap??rounded);
+}
