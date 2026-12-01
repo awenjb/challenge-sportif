@@ -45,14 +45,16 @@ export function Progress({value,limit,label}:{value:number;limit:number;label:st
  const percent=limit>0?Math.min(100,Math.max(0,value/limit*100)):100
  return <div className="progress-track" role="progressbar" aria-label={label} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(percent)}><div className={percent>=100?'progress-fill complete':'progress-fill'} style={{width:percent+'%'}}/></div>
 }
-type Rank={name:string;points:number;weekly_points:number}
+type Rank={id:string;name:string;points:number;weekly_points:number;activity_count:number;weekly_activity_count:number}
 const fmt=(n:number)=>new Intl.NumberFormat('fr-CA',{maximumFractionDigits:2}).format(n)
-export function Ranking({rows,mode}:{rows:Rank[];mode:string}){
+export function Ranking({rows,mode,onProfile}:{rows:Rank[];mode:string;onProfile?:(id:string)=>void}){
  const score=(r:Rank)=>Number(mode==='week'?r.weekly_points:r.points)
  const sorted=[...rows].sort((a,b)=>score(b)-score(a)||a.name.localeCompare(b.name,'fr'))
  if(!sorted.length)return <Empty title="Aucun résultat pour le moment" description="Les participants apparaîtront ici après leur inscription."/>
  const top=sorted.slice(0,3)
- return <><div className="podium" aria-label="Les trois premiers du classement">{top.map((r,i)=><div key={i} className={'podium-card podium-'+(i+1)}><span className="podium-position">{i+1}</span><span className="podium-name">{r.name}</span><strong>{fmt(score(r))}</strong><small>pts</small></div>)}</div><div className="scroll"><table className="ranking-table"><thead><tr><th>Rang</th><th>Nom</th><th className={mode==='week'?'active-score':''}>Semaine</th><th className={mode==='total'?'active-score':''}>Total</th></tr></thead><tbody>{sorted.map((r,i)=><tr key={i} className={i<3?'medal-row medal-row-'+(i+1):undefined}><td><span className={'rank-num rank-'+(i+1)}>{i+1}</span></td><td>{r.name}</td><td className={mode==='week'?'active-score':''}>{fmt(Number(r.weekly_points))}</td><td className={mode==='total'?'active-score':''}>{fmt(Number(r.points))}</td></tr>)}</tbody></table></div></>
+ const count=(r:Rank)=>Number(mode==='week'?r.weekly_activity_count:r.activity_count)
+ const name=(r:Rank)=>onProfile?<button type="button" className="link profile-link ranking-name" onClick={()=>onProfile(r.id)}>{r.name}</button>:r.name
+ return <><div className="podium" aria-label="Les trois premiers du classement">{top.map((r,i)=><div key={r.id} className={'podium-card podium-'+(i+1)}><span className="podium-position">{i+1}</span><span className="podium-name">{name(r)}</span><strong>{fmt(score(r))}</strong><small>pts · {fmt(count(r))} activité(s)</small></div>)}</div><div className="scroll"><table className="ranking-table"><thead><tr><th>Rang</th><th>Nom</th><th>{mode==='week'?'Activités (sem.)':'Activités (total)'}</th><th className={mode==='week'?'active-score':''}>Semaine</th><th className={mode==='total'?'active-score':''}>Total</th></tr></thead><tbody>{sorted.map((r,i)=><tr key={r.id} className={i<3?'medal-row medal-row-'+(i+1):undefined}><td><span className={'rank-num rank-'+(i+1)}>{i+1}</span></td><td>{name(r)}</td><td className="rank-count">{fmt(count(r))}</td><td className={mode==='week'?'active-score':''}>{fmt(Number(r.weekly_points))}</td><td className={mode==='total'?'active-score':''}>{fmt(Number(r.points))}</td></tr>)}</tbody></table></div></>
 }
 
 // Vector sport pictograms with automatic matching and a generic fallback for custom sports.
