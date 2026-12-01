@@ -6,11 +6,11 @@ alter table public.profiles add column suspended boolean not null default false;
 insert into public.profiles(id,display_name)
 select id,left(coalesce(nullif(trim(raw_user_meta_data->>'display_name'),''),'Participant'),60)
 from auth.users on conflict(id) do nothing;
-create or replace function public.new_profile() returns trigger language plpgsql security definer set search_path='' as $
+create or replace function public.new_profile() returns trigger language plpgsql security definer set search_path='' as $$
 begin
  insert into public.profiles(id,display_name) values(new.id,left(coalesce(nullif(trim(new.raw_user_meta_data->>'display_name'),''),'Participant'),60)) on conflict(id) do nothing;
  return new;
-end$;
+end$$;
 alter table public.challenges add column archived boolean not null default false,
  add column max_team_size integer check(max_team_size between 1 and 10000),
  add column team_scoring text not null default 'sum' check(team_scoring in ('sum','average'));
