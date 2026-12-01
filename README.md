@@ -99,3 +99,6 @@ Fond crème, identité marine/vert, accent jaune soleil pour récompenses et bou
 
 ### V0.5 — activité favorite et édition discrète
 Migration 019 après 018. Activité favorite : sport ayant rapporté le plus de points sportifs sur toute l’édition, après quotas, arrondis et plafonds, hors bonus. En cas d’égalité : ordre alphabétique puis identifiant. Aucun point sportif : « À découvrir ». Le bandeau détaillé reste visible pour les admins ; les participants voient une ligne discrète sur l’accueil (description repliable) et les statuts non publiés si nécessaires.
+
+### V0.5 — stabilité de l'administration
+Clés React distinctes pour les formulaires Challenges. Les onglets Challenges et Bonus QR chargent uniquement les métadonnées de l'édition (RLS existante), indépendamment du recalcul des classements. Annulation des requêtes obsolètes, délais de chargement bornés, erreurs persistantes avec réessai et distinction entre mutation réussie et actualisation incomplète. Pas de migration.
