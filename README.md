@@ -60,3 +60,6 @@ Appliquer 008_rowing_defaults.sql après 007. Pour les futures éditions vierges
 
 ### V0.4 — visibilité des éditions
 Les brouillons restent protégés par les politiques RLS existantes et sont aussi filtrés côté requête/interface pour les non-admins. Le statut Publié est masqué dans le sélecteur et le bandeau pour les participants ; les mentions Clôturé et Archivé sont conservées pour expliquer les éditions historiques. Les admins voient tous les statuts. Aucune migration supplémentaire.
+
+### V0.4 — photo de couverture
+La page générale utilise une mise en page responsive à deux colonnes (texte et bouton à gauche, photo à droite ; empilés sur mobile), puis la vidéo YouTube en dessous si configurée. Déposer la photographie fournie sous `public/accueil-aviron.webp` (WebP 4:3). Le chemin tient compte du BASE_URL de GitHub Pages. En l’absence du fichier, le texte occupe toute la largeur et aucun cadre d’image cassé n’est affiché. Aucune migration supplémentaire.

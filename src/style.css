@@ -44,3 +44,11 @@ textarea{width:100%;resize:vertical;min-height:90px;padding:11px 12px;border:1px
 
 /* Decorative sports strip below the wordmark; inherits the theme. */
 .brand-sports{display:flex;align-items:center;gap:10px;margin-top:7px}.brand-sports .sport-icon{width:18px;height:18px;flex:none;color:var(--brand)}.team-overview .team-chart{margin-top:16px;margin-bottom:22px}.team-members-title{margin-top:18px}@media(max-width:360px){.brand-sports{gap:7px}.brand-sports .sport-icon{width:15px;height:15px}}
+
+/* Split landing hero. A single locally hosted photograph, no remote dependency. */
+.landing .landing-split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.14fr);align-items:center;gap:clamp(24px,4vw,54px);padding:clamp(24px,4vw,48px);min-height:400px;background:radial-gradient(ellipse at 8% 12%,#19776855,transparent 60%),var(--hero);overflow:hidden}
+.landing .landing-split.landing-no-photo{grid-template-columns:minmax(0,1fr);min-height:320px}
+.landing-copy{min-width:0;overflow-wrap:anywhere}.landing-copy>small{font-weight:750;letter-spacing:.13em}.landing-copy h1{font-size:clamp(2.3rem,4.5vw,3.9rem);line-height:1.06;margin:17px 0}.landing-copy .landing-body{font-size:clamp(1rem,1.4vw,1.13rem);line-height:1.7;margin-bottom:24px}.landing-copy .hero-action{border-radius:999px;padding:13px 22px}
+.landing-photo{margin:0;min-width:0;aspect-ratio:4/3;border-radius:22px;overflow:hidden;background:#173f50;box-shadow:0 16px 40px #0003}.landing-photo img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 57%}
+.landing-video{margin-top:28px;padding:clamp(20px,4vw,38px)}.landing-video>h2{text-align:center;font-size:clamp(1.35rem,3vw,2rem);margin-bottom:24px}.landing-video .video-frame,.landing-video>p{max-width:850px;margin-left:auto;margin-right:auto}
+@media(max-width:760px){.landing .landing-split{grid-template-columns:minmax(0,1fr);min-height:0;gap:24px;padding:24px}.landing-photo{border-radius:15px;aspect-ratio:4/3}.landing-copy h1{font-size:clamp(2rem,8vw,3rem)}.landing-copy .landing-body{margin-bottom:14px}}
