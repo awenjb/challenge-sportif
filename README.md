@@ -90,3 +90,6 @@ Migration 017 après 016. Un quota est compté par participant, sport et semaine
 
 ### V0.5 — terminologie des quotas
 Les libellés participants et administrateurs emploient « quota hebdomadaire », « quota atteint » et « avant le quota ». Le plafond de points reste distinct. Aucun changement de calcul ni de schéma SQL ; les identifiants techniques existants (full_rate_limit notamment) sont conservés.
+
+### V0.5 — quotas dans le profil
+Migration 018 après 017. Le compteur cumulatif des quotas apparaît dans le profil de chaque participant. Il utilise le même calcul que le classement et reste indépendant de la semaine sélectionnée et de la pagination.

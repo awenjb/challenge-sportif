@@ -73,3 +73,5 @@ tr.bonus-earned-row>td{background:var(--brand-soft)}tr.bonus-earned-row>td:first
 .sport-progress.sport-quota-complete{background:var(--brand-soft);border-color:var(--brand);box-shadow:inset 3px 0 var(--brand)}.sport-quota-complete .progress-track{background:var(--surface)}.sport-progress .quota-reached-label{display:flex;align-items:center;gap:5px;color:var(--brand);font-weight:750}.quota-reached-label svg{flex:none}
 
 .ranking-table{min-width:580px}.ranking-table th.rank-number{white-space:normal}.ranking-table td.rank-number{white-space:nowrap}.ranking-table td:nth-child(2){overflow-wrap:anywhere}
+
+.profile-scores{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr));gap:16px}.profile-scores>div{min-width:0}.profile-scores strong{font-variant-numeric:tabular-nums}
