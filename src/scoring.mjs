@@ -20,3 +20,22 @@ export function rulePoints(q,r){
  const rounded=mode==='floor'?Math.floor(adjusted):mode==='nearest'?Math.floor(adjusted+0.5):p;
  return Math.min(rounded,cap??rounded);
 }
+
+// Aggregate across category and Monday-based week; do not mix units.
+export function scoreBreakdown(activities,rules){
+ const byId=new Map(rules.map(r=>[r.id,r])),groups=new Map();
+ for(const a of activities){
+  const r=byId.get(a.rule_id);if(!r)continue;
+  const week=weekStart(a.activity_date),key=a.rule_id+'|'+week;
+  const row=groups.get(key)??{rule_id:a.rule_id,week,quantity:0,points:0};
+  row.quantity+=Number(a.quantity);groups.set(key,row);
+ }
+ return [...groups.values()].map(row=>({...row,points:rulePoints(row.quantity,byId.get(row.rule_id))}));
+}
+// Compare entire score before/after: handles changes of sport or week, including caps.
+export function activityImpact(activities,rules,replacement){
+ const total=rows=>scoreBreakdown(rows,rules).reduce((s,r)=>s+r.points,0);
+ const before=total(activities);
+ const after=total([...activities.filter(a=>a.id!==replacement.id),replacement]);
+ return {before,after,delta:after-before};
+}

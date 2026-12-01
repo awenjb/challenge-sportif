@@ -33,3 +33,6 @@ La migration 002 répare également les profils absents des comptes déjà inscr
 
 ## Version 0.3 — moteur avancé (DEV)
 Appliquer 003_scoring.sql après 002_admin.sql. Les règles existantes restent inchangées par défaut. En brouillon, les catégories peuvent avoir un second seuil, un troisième taux, un plafond hebdomadaire de points et un arrondi par catégorie/semaine. Le simulateur est dans Administration > Barèmes. L'ordre est paliers, arrondi, plafond. Le cumul d'une même séance entre catégories n'est pas contrôlé. Le règlement officiel Kinovember reste à confirmer.
+
+### V0.3 — suivi des points et ergonomie
+Les correctifs de la branche V0.2.1 sont intégrés : statut français, message d'inscription fermé, actions conditionnelles, actualisation des classements et vérification des mutations. Accueil : détail du cumul hebdomadaire par catégorie. L'aperçu compare le score avant et après ajout/modification, même si le sport ou la semaine change. Les tests SQL vérifient les scores officiels avec plafonds, semaines distinctes et moyenne d'équipe. Aucun nouveau script SQL après 003. Les séances déclarées plusieurs fois ne sont pas automatiquement dédupliquées (règle de cumul à définir).
