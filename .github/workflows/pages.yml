@@ -25,9 +25,31 @@ jobs:
         if: github.ref == 'refs/heads/main'
         with:
           path: dist
+  database:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: test
+          POSTGRES_DB: challenge_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    env:
+      PGPASSWORD: test
+    steps:
+      - uses: actions/checkout@v4
+      - name: Test schema, populated migration and access controls
+        run: |
+          psql -h localhost -U postgres -d challenge_test -v ON_ERROR_STOP=1 -f tests/sql/bootstrap.sql -f supabase/schema.sql -f tests/sql/fixture.sql -f supabase/migrations/002_admin.sql -f tests/sql/admin.sql
   deploy:
     if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
-    needs: build
+    needs: [build, database]
     runs-on: ubuntu-latest
     permissions:
       pages: write
