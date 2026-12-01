@@ -84,7 +84,19 @@ function sportKey(label:string){
  if(/intensite|cardio/.test(s))return 'bolt'
  return 'activity'
 }
-export function SportIcon({label}:{label:string}){return <svg className="sport-icon" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{sportPaths[sportKey(label)]}</svg>}
+function sportEmoji(label:string){
+ const s=label.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+ if(/aviron|rameur|rowing/.test(s))return '🚣';
+ if(/escalade|climb/.test(s))return '🧗';
+ if(/etirement|stretch/.test(s))return '🤸';
+ if(/yoga/.test(s))return '🧘';
+ if(/circuit/.test(s))return '🔄';
+ if(/muscu|halter|strength/.test(s))return '🏋️';
+ if(/patinage|patin|skating/.test(s))return '⛸️';
+ if(/\bski|skiing/.test(s))return '⛷️';
+ return null;
+}
+export function SportIcon({label}:{label:string}){const emoji=sportEmoji(label);if(emoji)return <span className="sport-emoji" aria-hidden="true">{emoji}</span>;return <svg className="sport-icon" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{sportPaths[sportKey(label)]}</svg>}
 type TeamMember={id:string;name:string;points:number;weekly_points:number;activities:{rule_id:string;label:string;unit:string;quantity:number;points:number}[]}
 export type TeamDetails={team_id:string;mode:string;max_team_size:number|null;points:number;weekly_points:number;members:TeamMember[]}
 function initials(name:string){return name.trim().split(/\s+/).slice(0,2).map(s=>s[0]??'').join('').toUpperCase()||'?'}
