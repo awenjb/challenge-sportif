@@ -143,7 +143,7 @@ function MemberBonuses({ member, expanded }: { member: TeamMember; expanded: boo
   return (
     <div className="member-bonuses">
       <div className="member-bonus-heading">
-        <span><Glyph name="bolt" size={13}/> Total des bonus de la semaine</span>
+        <span className="member-bonus-caption"><Glyph name="bolt" size={13}/><span>Total des bonus de la semaine</span></span>
         <strong className="member-bonus-total">+{fmt(total)} pts</strong>
       </div>
       {expanded && !!bonuses?.length && (

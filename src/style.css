@@ -238,26 +238,39 @@ footer{letter-spacing:.015em}
 }
 
 .member-bonus-heading {
-  display: flex;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
-  justify-content: space-between;
-  gap: 6px;
+  column-gap: 10px;
+  margin: 0;
   font-size: .75rem;
   font-weight: 700;
+  line-height: 1.4;
 }
 
-.member-bonus-heading > span {
+.member-bonus-caption {
   display: flex;
   align-items: center;
-  gap: 4px;
+  gap: 5px;
   min-width: 0;
+  text-align: left;
 }
 
-.member-bonus-heading svg {
+.member-bonus-caption > span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.member-bonus-caption svg {
   flex: none;
+  display: block;
 }
 
 .member-bonus-total {
+  justify-self: end;
+  text-align: right;
+  margin: 0;
+  line-height: 1.4;
   white-space: nowrap;
   font-size: .9rem;
   font-weight: 850;
@@ -271,10 +284,10 @@ footer{letter-spacing:.015em}
 }
 
 .member-bonus-row {
-  display: flex;
-  justify-content: space-between;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
   align-items: baseline;
-  gap: 8px;
+  column-gap: 10px;
   padding: 3px 0;
   font-size: .75rem;
 }
@@ -293,6 +306,8 @@ footer{letter-spacing:.015em}
 }
 
 .member-bonus-points {
+  justify-self: end;
+  text-align: right;
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
   font-size: .72rem;
