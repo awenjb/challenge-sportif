@@ -96,3 +96,6 @@ Migration 018 après 017. Le compteur cumulatif des quotas apparaît dans le pro
 
 ### V0.5 — direction artistique Sport & esprit d'équipe
 Fond crème, identité marine/vert, accent jaune soleil pour récompenses et bouton principal du bloc score. Dégradé sportif et motifs diagonaux, cartes de quotas et bonus cumulés sur l’accueil, surbrillances bonus dorées et quotas vertes. Styles partagés sur profils, classement, équipe, barèmes, administration et page générale; photo existante et préférences clair/sombre conservées. Aucun changement de calcul ni migration supplémentaire.
+
+### V0.5 — activité favorite et édition discrète
+Migration 019 après 018. Activité favorite : sport ayant rapporté le plus de points sportifs sur toute l’édition, après quotas, arrondis et plafonds, hors bonus. En cas d’égalité : ordre alphabétique puis identifiant. Aucun point sportif : « À découvrir ». Le bandeau détaillé reste visible pour les admins ; les participants voient une ligne discrète sur l’accueil (description repliable) et les statuts non publiés si nécessaires.

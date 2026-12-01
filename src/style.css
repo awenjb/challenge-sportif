@@ -155,3 +155,28 @@ tr.bonus-earned-row>td:first-child{box-shadow:inset 3px 0 var(--reward-line)}
 footer{letter-spacing:.015em}
 @media(max-width:640px){.dashboard-achievements{gap:9px;margin:10px 0 16px}.dashboard-achievement{padding:12px;gap:8px;align-items:flex-start}.dashboard-achievement .achievement-icon{padding:6px;width:18px;height:18px}.dashboard-achievement small{font-size:.65rem;letter-spacing:0}.dashboard-achievement p{font-size:.72rem}.profile-scores>div{padding:10px 12px}.sport-top .sport-icon{padding:4px}.main-nav{padding:4px}}
 @media(max-width:360px){.dashboard-achievement .achievement-icon{display:none}.dashboard-achievements{gap:7px}}
+
+/* Compact participant edition context and a celebratory favorite-sport card. */
+.edition-compact{margin:0 0 12px;padding:2px 4px;color:var(--muted);font-size:.82rem}
+.edition-compact-row{display:flex;align-items:center;gap:7px 10px;flex-wrap:wrap}
+.edition-compact-row>svg{color:var(--brand);flex:none}
+.edition-compact-row>strong{color:var(--ink);font-weight:750;overflow-wrap:anywhere}
+.edition-compact-row>span:not(.status-chip){font-variant-numeric:tabular-nums}
+.edition-compact details{margin:5px 0 0 26px}
+.edition-compact summary{color:var(--brand);cursor:pointer;font-weight:650}
+.edition-compact details p{margin:8px 0;white-space:pre-wrap;overflow-wrap:anywhere}
+.profile-identity{display:grid;grid-template-columns:minmax(0,1fr) minmax(220px,320px);align-items:start;gap:18px;margin-bottom:18px}
+.profile-identity-main{min-width:0}
+.profile-identity-main h2{font-size:clamp(1.5rem,3vw,2rem);overflow-wrap:anywhere}
+.profile-identity-main>p{margin:4px 0;color:var(--muted)}
+.profile-identity .profile-name-heading{justify-content:flex-start;align-items:center;gap:6px 12px;margin-bottom:5px}
+.profile-identity .profile-name-heading .outline{margin-left:0;font-size:.8rem}
+.profile-favorite{display:flex;gap:12px;align-items:center;min-width:0;padding:15px;border-radius:16px;background:var(--reward-bg);border:1px solid var(--reward-line);color:var(--reward)}
+.favorite-sport-icon{display:grid;place-items:center;width:48px;height:48px;flex:none;border-radius:14px;background:var(--surface)}
+.favorite-sport-icon .sport-icon{width:30px;height:30px;color:var(--reward)}
+.profile-favorite>div{min-width:0;flex:1}
+.profile-favorite small{display:block;color:var(--reward);font-size:.7rem;font-weight:800;text-transform:uppercase;letter-spacing:.06em}
+.profile-favorite strong{display:block;font-size:1.35rem;line-height:1.25;font-weight:850;overflow-wrap:anywhere}
+.profile-favorite div>span{display:block;font-size:.8rem;font-weight:650;font-variant-numeric:tabular-nums}
+.profile-favorite>svg{flex:none}
+@media(max-width:640px){.profile-identity{grid-template-columns:minmax(0,1fr);gap:10px}.profile-favorite{padding:12px}.edition-compact{font-size:.76rem}.edition-compact details{margin-left:0}}
