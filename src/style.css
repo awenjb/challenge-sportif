@@ -225,7 +225,7 @@ footer{letter-spacing:.015em}
 .admin-nav button.selected,.admin-nav button.selected:hover{background:var(--blue-soft);color:var(--blue-accent)}
 @media(max-width:640px){.section-title{padding:9px 10px;gap:8px;margin-bottom:14px}.section-title>svg{width:18px;height:18px}.intensity-cards{grid-template-columns:1fr}.profile-table-heading,.profile-bonus .section-heading{padding:9px}}
 
-/* Compact weekly bonus details in team cards. */
+/* Weekly bonus summary; individual entries follow the activity toggle. */
 .member-bonuses {
   margin-top: 8px;
   padding: 6px 9px;
@@ -243,24 +243,31 @@ footer{letter-spacing:.015em}
   justify-content: space-between;
   gap: 6px;
   font-size: .75rem;
-  font-weight: 750;
-  margin-bottom: 3px;
+  font-weight: 700;
 }
 
 .member-bonus-heading > span {
   display: flex;
   align-items: center;
   gap: 4px;
+  min-width: 0;
 }
 
 .member-bonus-heading svg {
   flex: none;
 }
 
-.member-bonus-heading > strong,
-.member-bonus-row > strong {
+.member-bonus-total {
   white-space: nowrap;
+  font-size: .9rem;
+  font-weight: 850;
   font-variant-numeric: tabular-nums;
+}
+
+.member-bonus-details {
+  margin-top: 6px;
+  padding: 4px 0 0;
+  border-top: 1px solid var(--reward-line);
 }
 
 .member-bonus-row {
@@ -268,7 +275,7 @@ footer{letter-spacing:.015em}
   justify-content: space-between;
   align-items: baseline;
   gap: 8px;
-  padding: 2px 0;
+  padding: 3px 0;
   font-size: .75rem;
 }
 
@@ -279,6 +286,17 @@ footer{letter-spacing:.015em}
   column-gap: 6px;
   min-width: 0;
   overflow-wrap: anywhere;
+}
+
+.member-bonus-label {
+  font-weight: 550;
+}
+
+.member-bonus-points {
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  font-size: .72rem;
+  font-weight: 500;
 }
 
 .member-bonus-row small {
