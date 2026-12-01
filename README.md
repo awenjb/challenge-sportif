@@ -57,3 +57,6 @@ Appliquer 007_landing_timeline.sql après 006. Le logo ouvre la page générale 
 
 ### V0.4 — aviron en kilomètres et identité sportive
 Appliquer 008_rowing_defaults.sql après 007. Pour les futures éditions vierges, l’aviron devient 1 pt/2 km, seuil proposé de 100 km par semaine (50 pts à plein taux, cohérent avec le seuil de l’aviron précédent). Tous les autres seuils de 006 sont conservés, notamment 300 min par catégorie chronométrée. Les éditions existantes et leurs unités ne sont pas modifiées. Graphique de progression entre le résumé collectif et la liste des membres. Quatre pictogrammes monochromes sous le logo (course, vélo, aviron, natation).
+
+### V0.4 — visibilité des éditions
+Les brouillons restent protégés par les politiques RLS existantes et sont aussi filtrés côté requête/interface pour les non-admins. Le statut Publié est masqué dans le sélecteur et le bandeau pour les participants ; les mentions Clôturé et Archivé sont conservées pour expliquer les éditions historiques. Les admins voient tous les statuts. Aucune migration supplémentaire.
