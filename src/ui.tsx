@@ -127,46 +127,38 @@ const bonusKindLabels: Record<TeamBonus['kind'], string> = {
   automatic: 'Automatique',
 }
 
-function MemberBonuses({ member }: { member: TeamMember }) {
+function MemberBonuses({ member, expanded }: { member: TeamMember; expanded: boolean }) {
   const bonuses = member.bonus_rows
-
-  // Compatibility with V0.5 while migration 020 is being rolled out.
-  if (!bonuses) {
-    const total = Number(member.group_bonus ?? 0)
+  // Older API responses provide totals but not named bonus rows.
+  const total = bonuses
+    ? bonuses.reduce((sum, bonus) => sum + Number(bonus.points), 0)
+    : Number(member.group_bonus ?? 0)
       + Number(member.qr_bonus ?? 0)
       + Number(member.automatic_bonus ?? 0)
 
-    if (total > 0) {
-      return (
-        <div className="member-bonuses">
-          <small>Bonus de la semaine</small>
-          <strong> +{fmt(total)} pts</strong>
-        </div>
-      )
-    }
-  }
-
-  if (!bonuses?.length) {
+  if (total <= 0 && !bonuses?.length) {
     return <small className="member-no-bonus">Aucun bonus cette semaine.</small>
   }
-
-  const total = bonuses.reduce((sum, bonus) => sum + Number(bonus.points), 0)
 
   return (
     <div className="member-bonuses">
       <div className="member-bonus-heading">
-        <span><Glyph name="bolt" size={13}/> Bonus de la semaine</span>
-        <strong>+{fmt(total)} pts</strong>
+        <span className="member-bonus-caption"><Glyph name="bolt" size={13}/><span>Total des bonus de la semaine</span></span>
+        <strong className="member-bonus-total">+{fmt(total)} pts</strong>
       </div>
-      {bonuses.map(bonus => (
-        <div className="member-bonus-row" key={bonus.kind + '|' + bonus.id}>
-          <div>
-            <strong>{bonus.label}</strong>
-            <small>{bonus.activity_date} · {bonusKindLabels[bonus.kind]}</small>
-          </div>
-          <strong>+{fmt(Number(bonus.points))} pts</strong>
+      {expanded && !!bonuses?.length && (
+        <div className="member-bonus-details">
+          {bonuses.map(bonus => (
+            <div className="member-bonus-row" key={bonus.kind + '|' + bonus.id}>
+              <div>
+                <span className="member-bonus-label">{bonus.label}</span>
+                <small>{bonus.activity_date} · {bonusKindLabels[bonus.kind]}</small>
+              </div>
+              <span className="member-bonus-points">+{fmt(Number(bonus.points))} pts</span>
+            </div>
+          ))}
         </div>
-      ))}
+      )}
     </div>
   )
 }
@@ -219,7 +211,7 @@ function MemberCard({ member, own, expanded, onProfile }: MemberCardProps) {
         </div>
       </div>
       {expanded && <MemberActivities activities={member.activities}/>}
-      <MemberBonuses member={member}/>
+      <MemberBonuses member={member} expanded={expanded}/>
     </article>
   )
 }

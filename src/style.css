@@ -225,7 +225,7 @@ footer{letter-spacing:.015em}
 .admin-nav button.selected,.admin-nav button.selected:hover{background:var(--blue-soft);color:var(--blue-accent)}
 @media(max-width:640px){.section-title{padding:9px 10px;gap:8px;margin-bottom:14px}.section-title>svg{width:18px;height:18px}.intensity-cards{grid-template-columns:1fr}.profile-table-heading,.profile-bonus .section-heading{padding:9px}}
 
-/* Compact weekly bonus details in team cards. */
+/* Weekly bonus summary; individual entries follow the activity toggle. */
 .member-bonuses {
   margin-top: 8px;
   padding: 6px 9px;
@@ -238,37 +238,57 @@ footer{letter-spacing:.015em}
 }
 
 .member-bonus-heading {
-  display: flex;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
-  justify-content: space-between;
-  gap: 6px;
+  column-gap: 10px;
+  margin: 0;
   font-size: .75rem;
-  font-weight: 750;
-  margin-bottom: 3px;
+  font-weight: 700;
+  line-height: 1.4;
 }
 
-.member-bonus-heading > span {
+.member-bonus-caption {
   display: flex;
   align-items: center;
-  gap: 4px;
+  gap: 5px;
+  min-width: 0;
+  text-align: left;
 }
 
-.member-bonus-heading svg {
+.member-bonus-caption > span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.member-bonus-caption svg {
   flex: none;
+  display: block;
 }
 
-.member-bonus-heading > strong,
-.member-bonus-row > strong {
+.member-bonus-total {
+  justify-self: end;
+  text-align: right;
+  margin: 0;
+  line-height: 1.4;
   white-space: nowrap;
+  font-size: .9rem;
+  font-weight: 850;
   font-variant-numeric: tabular-nums;
 }
 
+.member-bonus-details {
+  margin-top: 6px;
+  padding: 4px 0 0;
+  border-top: 1px solid var(--reward-line);
+}
+
 .member-bonus-row {
-  display: flex;
-  justify-content: space-between;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
   align-items: baseline;
-  gap: 8px;
-  padding: 2px 0;
+  column-gap: 10px;
+  padding: 3px 0;
   font-size: .75rem;
 }
 
@@ -279,6 +299,19 @@ footer{letter-spacing:.015em}
   column-gap: 6px;
   min-width: 0;
   overflow-wrap: anywhere;
+}
+
+.member-bonus-label {
+  font-weight: 550;
+}
+
+.member-bonus-points {
+  justify-self: end;
+  text-align: right;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  font-size: .72rem;
+  font-weight: 500;
 }
 
 .member-bonus-row small {

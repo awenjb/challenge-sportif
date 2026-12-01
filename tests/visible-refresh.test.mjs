@@ -1,0 +1,60 @@
+import { test } from 'node:test'
+import assert from 'node:assert/strict'
+import { startVisibleRefresh } from '../src/visible-refresh.mjs'
+
+test('no hidden refresh; focus and visibility events do not duplicate a request', async () => {
+  const document = new EventTarget()
+  document.visibilityState = 'hidden'
+  const window = new EventTarget()
+  let timer
+  window.setInterval = fn => { timer = fn; return 1 }
+  window.clearInterval = () => { timer = null }
+  let calls = 0
+  let complete
+  const stop = startVisibleRefresh({document,window,refresh:()=>{
+    calls++
+    return new Promise(resolve => { complete = resolve })
+  }})
+  timer()
+  assert.equal(calls,0)
+  document.visibilityState = 'visible'
+  document.dispatchEvent(new Event('visibilitychange'))
+  window.dispatchEvent(new Event('focus'))
+  timer()
+  assert.equal(calls,1)
+  complete()
+  await Promise.resolve()
+  window.dispatchEvent(new Event('focus'))
+  assert.equal(calls,1)
+  stop()
+  assert.equal(timer,null)
+  document.dispatchEvent(new Event('visibilitychange'))
+  assert.equal(calls,1)
+})
+
+test('first scheduled tick refreshes after five minutes even if the response took time', async () => {
+  const document = new EventTarget()
+  document.visibilityState = 'visible'
+  const window = new EventTarget()
+  let timer
+  window.setInterval = fn => { timer = fn; return 1 }
+  window.clearInterval = () => {}
+  const originalNow = Date.now
+  let now = 1000
+  Date.now = () => now
+  let calls = 0
+  let stop
+  try {
+    stop = startVisibleRefresh({document,window,refresh:async()=>{
+      calls++
+      now += 300
+    }})
+    await Promise.resolve()
+    now = 301000
+    timer()
+    assert.equal(calls,2)
+  } finally {
+    stop?.()
+    Date.now = originalNow
+  }
+})
