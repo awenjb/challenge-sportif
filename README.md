@@ -75,3 +75,6 @@ Migration 011 après 010. Administration > Bonus QR : nom, description, points f
 
 ### V0.5 — historique des bonus dans les profils
 Migration 012 après 011. La table d’activités sportives est paginée indépendamment de la table des bonus, qui contient tous les bonus QR réclamés et les bonus groupe réellement obtenus (une fois par semaine). Total des bonus déjà inclus dans le score. Le compteur du classement reste inchangé (sport + QR, sans double comptage des bonus groupe).
+
+### V0.5 — points par activité dans le profil
+Migration 013 après 012. Le score sportif hebdomadaire est ventilé par activité selon la date croissante puis l’identifiant (ordre déterministe pour une même journée). Chaque ligne représente la différence du barème officiel avant/après sa quantité cumulée, avec taux, arrondis et plafonds. Le calcul couvre toute l’édition avant pagination. Les bonus restent séparés et les totaux sont inchangés. Les deux tableaux partagent leurs largeurs de colonnes et leurs alignements numériques.
