@@ -39,3 +39,6 @@ Les correctifs de la branche V0.2.1 sont intégrés : statut français, message 
 
 ## V0.4 — première itération interface (DEV)
 Refonte responsive, thème clair/sombre (préférence stockée localement), navigation avec icônes, cartes de score et suivi hebdomadaire, podium et classements, filtre de l'historique, copie du code d'invitation et interface admin adaptée aux deux thèmes. Aucune migration SQL supplémentaire : utiliser la base déjà migrée en V0.3. Les données et règles de calcul sont inchangées. Vérifier manuellement l'affichage mobile, les deux thèmes et les formulaires avec de vrais comptes.
+
+### V0.4 — descriptions, sports et équipes
+Appliquer 004_team_details.sql une seule fois après 003 sur DEV. La description d’édition est facultative (3000 caractères), modifiable même après publication, copiée lors de la duplication. Les pictogrammes sont déduits du nom de la catégorie avec icône générique pour les sports inconnus. La page équipe expose uniquement aux membres actifs de cette équipe les noms affichés, scores et cumuls par sport pour la semaine choisie (aucune adresse courriel ni date individuelle). Les scores utilisent le moteur officiel et le mode somme/moyenne. Podium et trois premières lignes en or, argent, bronze. Aucun bonus ni graphique historique ajouté dans cette itération.

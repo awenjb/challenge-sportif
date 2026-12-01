@@ -51,5 +51,44 @@ export function Ranking({rows,mode}:{rows:Rank[];mode:string}){
  const sorted=[...rows].sort((a,b)=>score(b)-score(a)||a.name.localeCompare(b.name,'fr'))
  if(!sorted.length)return <Empty title="Aucun résultat pour le moment" description="Les participants apparaîtront ici après leur inscription."/>
  const top=sorted.slice(0,3)
- return <><div className="podium" aria-label="Les trois premiers du classement">{top.map((r,i)=><div key={i} className={'podium-card podium-'+(i+1)}><span className="podium-position">{i+1}</span><span className="podium-name">{r.name}</span><strong>{fmt(score(r))}</strong><small>pts</small></div>)}</div><div className="scroll"><table className="ranking-table"><thead><tr><th>Rang</th><th>Nom</th><th className={mode==='week'?'active-score':''}>Semaine</th><th className={mode==='total'?'active-score':''}>Total</th></tr></thead><tbody>{sorted.map((r,i)=><tr key={i}><td><span className={'rank-num rank-'+(i+1)}>{i+1}</span></td><td>{r.name}</td><td className={mode==='week'?'active-score':''}>{fmt(Number(r.weekly_points))}</td><td className={mode==='total'?'active-score':''}>{fmt(Number(r.points))}</td></tr>)}</tbody></table></div></>
+ return <><div className="podium" aria-label="Les trois premiers du classement">{top.map((r,i)=><div key={i} className={'podium-card podium-'+(i+1)}><span className="podium-position">{i+1}</span><span className="podium-name">{r.name}</span><strong>{fmt(score(r))}</strong><small>pts</small></div>)}</div><div className="scroll"><table className="ranking-table"><thead><tr><th>Rang</th><th>Nom</th><th className={mode==='week'?'active-score':''}>Semaine</th><th className={mode==='total'?'active-score':''}>Total</th></tr></thead><tbody>{sorted.map((r,i)=><tr key={i} className={i<3?'medal-row medal-row-'+(i+1):undefined}><td><span className={'rank-num rank-'+(i+1)}>{i+1}</span></td><td>{r.name}</td><td className={mode==='week'?'active-score':''}>{fmt(Number(r.weekly_points))}</td><td className={mode==='total'?'active-score':''}>{fmt(Number(r.points))}</td></tr>)}</tbody></table></div></>
+}
+
+// Vector sport pictograms with automatic matching and a generic fallback for custom sports.
+const sportPaths:Record<string,ReactNode>={
+ bike:<><circle cx="5.5" cy="17.5" r="4"/><circle cx="18.5" cy="17.5" r="4"/><path d="m5.5 17.5 5-8 4 8h-9m9 0 4-8h-4m-6-2h4m4-2 2 4"/><circle cx="13" cy="4" r="1.5"/></>,
+ run:<><circle cx="15" cy="4" r="2"/><path d="m8 21 4-6-3-3 4-6 4 4h4m-8-4-5 1-3 4m7 4 5 6"/></>,
+ swim:<><circle cx="17" cy="8" r="2"/><path d="m4 14 6-5 5 5m-5-5 4-5 5 1M2 17q2-3 5 0t5 0 5 0 5 0M2 21q2-3 5 0t5 0 5 0 5 0"/></>,
+ walk:<><circle cx="13" cy="4" r="2"/><path d="m9 21 3-7-2-6 3-2 4 5 3 1m-10-4-5 4m7 2 4 7"/></>,
+ hike:<><path d="m2 21 7-11 4 6 4-7 5 12H2m5-8 2 2 2-2"/><circle cx="18" cy="4" r="2"/></>,
+ row:<><path d="M2 17h20l-4 4H6zM5 17l5-7 4 4 5-6m-7 4 7 8M17 3l3 3-3 2-3-3z"/><circle cx="10" cy="6" r="2"/></>,
+ strength:<><path d="M7 12h10M4 8v8m3-10v12M17 6v12m3-10v8M2 10v4m20-4v4"/></>,
+ plank:<><circle cx="20" cy="8" r="2"/><path d="m18 11-9 4H4l-2 3m15-7 2 6h3M2 21h20"/></>,
+ squat:<><circle cx="14" cy="4" r="2"/><path d="m13 7-5 7 7 3-5 4m-2-7-4 5m9-12 4 5 5-2"/></>,
+ stretch:<><circle cx="12" cy="4" r="2"/><path d="M12 7v7m0-5L4 4m8 5 8-5m-8 10-8 7m8-7 8 7"/></>,
+ bolt:paths.bolt,
+ activity:paths.activity
+}
+function sportKey(label:string){
+ const s=label.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+ if(/velo|cycl|bike/.test(s))return 'bike'
+ if(/natation|nage|swim|plongeon/.test(s))return 'swim'
+ if(/aviron|rameur|rowing/.test(s))return 'row'
+ if(/randonnee|hike|trek/.test(s))return 'hike'
+ if(/marche|walk/.test(s))return 'walk'
+ if(/course|running|jog/.test(s))return 'run'
+ if(/planche|plank|push.up|pompe/.test(s))return 'plank'
+ if(/squat|fente|burpee|lunge/.test(s))return 'squat'
+ if(/yoga|etirement|stretch/.test(s))return 'stretch'
+ if(/muscu|force|halter|strength/.test(s))return 'strength'
+ if(/intensite|cardio/.test(s))return 'bolt'
+ return 'activity'
+}
+export function SportIcon({label}:{label:string}){return <svg className="sport-icon" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{sportPaths[sportKey(label)]}</svg>}
+type TeamMember={id:string;name:string;points:number;weekly_points:number;activities:{rule_id:string;label:string;unit:string;quantity:number;points:number}[]}
+export type TeamDetails={team_id:string;mode:string;max_team_size:number|null;points:number;weekly_points:number;members:TeamMember[]}
+function initials(name:string){return name.trim().split(/\s+/).slice(0,2).map(s=>s[0]??'').join('').toUpperCase()||'?'}
+export function TeamOverview({details,userId}:{details:TeamDetails;userId:string}){
+ const [expanded,Expand]=useState(false)
+ return <div className="team-overview"><div className="team-summary"><div><small>{details.mode==='average'?'MOYENNE DE L’ÉQUIPE':'TOTAL DE L’ÉQUIPE'}</small><strong>{fmt(Number(details.points))} pts</strong><p>{fmt(Number(details.weekly_points))} pts cette semaine</p></div><div><small>MEMBRES</small><strong>{details.members.length}{details.max_team_size!=null?' / '+details.max_team_size:''}</strong></div></div><h3>Membres de l’équipe</h3><div className="team-avatars">{details.members.map(m=><span key={m.id} className="team-avatar" title={m.name}>{initials(m.name)}</span>)}</div><div className="section-heading"><small>Points de la semaine et cumul de l’édition</small><button type="button" className="link" onClick={()=>Expand(v=>!v)}>{expanded?'Masquer les activités':'Afficher les activités'}</button></div>{details.members.map(m=><article className="team-member" key={m.id}><div className="member-heading"><span className="team-avatar">{initials(m.name)}</span><div className="member-name"><strong>{m.name}{m.id===userId?' (toi)':''}</strong><small>{fmt(Number(m.points))} pts au total</small></div><div className="member-points"><strong>{fmt(Number(m.weekly_points))} pts</strong><small>cette semaine</small></div></div>{expanded&&<div className="member-activities">{m.activities.length?m.activities.map(a=><div className="member-activity" key={a.rule_id}><span className="sport-name"><SportIcon label={a.label}/>{a.label} : {fmt(Number(a.quantity))} {a.unit}</span><strong>{fmt(Number(a.points))} pts</strong></div>):<p>Aucune activité cette semaine.</p>}</div>}</article>)}</div>
 }
