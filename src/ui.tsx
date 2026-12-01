@@ -1,5 +1,6 @@
 import {useEffect,useState} from 'react'
 import type {ReactNode} from 'react'
+import {orderSports} from './sports-order.mjs'
 type IconName='home'|'activity'|'trophy'|'team'|'rules'|'settings'|'sun'|'moon'|'plus'|'refresh'|'copy'|'bolt'|'calendar'|'logout'|'check'
 const paths:Record<IconName,ReactNode>={
  home:<><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></>,
@@ -19,7 +20,7 @@ const paths:Record<IconName,ReactNode>={
  check:<path d="m5 12 4 4L19 6"/>
 }
 export function Glyph({name,size=20}:{name:IconName;size?:number}){return <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">{paths[name]}</svg>}
-export function Brand(){return <div className="brand"><span className="brand-mark"><Glyph name="bolt" size={24}/></span><span className="brand-text">Challenge<span> sportif</span><small>CHAQUE EFFORT COMPTE</small></span></div>}
+export function Brand(){return <div className="brand"><span className="brand-mark"><Glyph name="bolt" size={24}/></span><span className="brand-text">ZeChallenge<span> sportif</span><small>CHAQUE EFFORT COMPTE</small></span></div>}
 type Theme='light'|'dark'
 function initialTheme():Theme{
  try{const saved=localStorage.getItem('challenge-theme');if(saved==='light'||saved==='dark')return saved}catch{}
@@ -66,6 +67,11 @@ const sportPaths:Record<string,ReactNode>={
  plank:<><circle cx="20" cy="8" r="2"/><path d="m18 11-9 4H4l-2 3m15-7 2 6h3M2 21h20"/></>,
  squat:<><circle cx="14" cy="4" r="2"/><path d="m13 7-5 7 7 3-5 4m-2-7-4 5m9-12 4 5 5-2"/></>,
  stretch:<><circle cx="12" cy="4" r="2"/><path d="M12 7v7m0-5L4 4m8 5 8-5m-8 10-8 7m8-7 8 7"/></>,
+ climb:<><circle cx="10" cy="4" r="1.8"/><path d="m10 6-2 5 5 4-1 5m-4-9-4 6m6-9 5-4 3 1m-3 5 4 2 3-2M20 2v4m0 9v6M3 4h2M3 21h4"/></>,
+ yoga:<><circle cx="12" cy="4" r="2"/><path d="M12 7v6m0-5-5 5-4 1m9-6 5 5 4 1m-9-1-5 4-3 3h16l-3-3-5-4"/></>,
+ circuit:<><path d="M20 10a8 8 0 0 0-13-5L4 8m0-5v5h5M4 14a8 8 0 0 0 13 5l3-3m0 5v-5h-5"/><path d="m13 7-4 6h4l-1 4 4-6h-4z"/></>,
+ skate:<><path d="M7 3h7v7l5 3a3 3 0 0 1 2 3H5V7l2-4zm0 5h5m-5 3h5m-5 5v4m11-4v4M2 20h18q2 0 2-2"/></>,
+ ski:<><circle cx="15" cy="4" r="1.8"/><path d="m14 7-5 5 5 3-4 5m-1-8-4 4m9-9 4 4h3m-2-1-3 10M2 19l16 3m-13-1 14 2"/></>,
  bolt:paths.bolt,
  activity:paths.activity
 }
@@ -79,28 +85,21 @@ function sportKey(label:string){
  if(/course|running|jog/.test(s))return 'run'
  if(/planche|plank|push.up|pompe/.test(s))return 'plank'
  if(/squat|fente|burpee|lunge/.test(s))return 'squat'
- if(/yoga|etirement|stretch/.test(s))return 'stretch'
+ if(/escalade|climb/.test(s))return 'climb'
+ if(/yoga/.test(s))return 'yoga'
+ if(/etirement|stretch/.test(s))return 'stretch'
+ if(/circuit/.test(s))return 'circuit'
+ if(/patinage|patin|skating/.test(s))return 'skate'
+ if(/\bski|skiing/.test(s))return 'ski'
  if(/muscu|force|halter|strength/.test(s))return 'strength'
  if(/intensite|cardio/.test(s))return 'bolt'
  return 'activity'
 }
-function sportEmoji(label:string){
- const s=label.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
- if(/aviron|rameur|rowing/.test(s))return '🚣';
- if(/escalade|climb/.test(s))return '🧗';
- if(/etirement|stretch/.test(s))return '🤸';
- if(/yoga/.test(s))return '🧘';
- if(/circuit/.test(s))return '🔄';
- if(/muscu|halter|strength/.test(s))return '🏋️';
- if(/patinage|patin|skating/.test(s))return '⛸️';
- if(/\bski|skiing/.test(s))return '⛷️';
- return null;
-}
-export function SportIcon({label}:{label:string}){const emoji=sportEmoji(label);if(emoji)return <span className="sport-emoji" aria-hidden="true">{emoji}</span>;return <svg className="sport-icon" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{sportPaths[sportKey(label)]}</svg>}
+export function SportIcon({label}:{label:string}){return <svg className="sport-icon" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{sportPaths[sportKey(label)]}</svg>}
 type TeamMember={id:string;name:string;points:number;weekly_points:number;activities:{rule_id:string;label:string;unit:string;quantity:number;points:number}[]}
 export type TeamDetails={team_id:string;mode:string;max_team_size:number|null;points:number;weekly_points:number;members:TeamMember[]}
 function initials(name:string){return name.trim().split(/\s+/).slice(0,2).map(s=>s[0]??'').join('').toUpperCase()||'?'}
 export function TeamOverview({details,userId}:{details:TeamDetails;userId:string}){
  const [expanded,Expand]=useState(false)
- return <div className="team-overview"><div className="team-summary"><div><small>{details.mode==='average'?'MOYENNE DE L’ÉQUIPE':'TOTAL DE L’ÉQUIPE'}</small><strong>{fmt(Number(details.points))} pts</strong><p>{fmt(Number(details.weekly_points))} pts cette semaine</p></div><div><small>MEMBRES</small><strong>{details.members.length}{details.max_team_size!=null?' / '+details.max_team_size:''}</strong></div></div><h3>Membres de l’équipe</h3><div className="team-avatars">{details.members.map(m=><span key={m.id} className="team-avatar" title={m.name}>{initials(m.name)}</span>)}</div><div className="section-heading"><small>Points de la semaine et cumul de l’édition</small><button type="button" className="link" onClick={()=>Expand(v=>!v)}>{expanded?'Masquer les activités':'Afficher les activités'}</button></div>{details.members.map(m=><article className="team-member" key={m.id}><div className="member-heading"><span className="team-avatar">{initials(m.name)}</span><div className="member-name"><strong>{m.name}{m.id===userId?' (toi)':''}</strong><small>{fmt(Number(m.points))} pts au total</small></div><div className="member-points"><strong>{fmt(Number(m.weekly_points))} pts</strong><small>cette semaine</small></div></div>{expanded&&<div className="member-activities">{m.activities.length?m.activities.map(a=><div className="member-activity" key={a.rule_id}><span className="sport-name"><SportIcon label={a.label}/>{a.label} : {fmt(Number(a.quantity))} {a.unit}</span><strong>{fmt(Number(a.points))} pts</strong></div>):<p>Aucune activité cette semaine.</p>}</div>}</article>)}</div>
+ return <div className="team-overview"><div className="team-summary"><div><small>{details.mode==='average'?'MOYENNE DE L’ÉQUIPE':'TOTAL DE L’ÉQUIPE'}</small><strong>{fmt(Number(details.points))} pts</strong><p>{fmt(Number(details.weekly_points))} pts cette semaine</p></div><div><small>MEMBRES</small><strong>{details.members.length}{details.max_team_size!=null?' / '+details.max_team_size:''}</strong></div></div><h3>Membres de l’équipe</h3><div className="team-avatars">{details.members.map(m=><span key={m.id} className="team-avatar" title={m.name}>{initials(m.name)}</span>)}</div><div className="section-heading"><small>Points de la semaine et cumul de l’édition</small><button type="button" className="link" onClick={()=>Expand(v=>!v)}>{expanded?'Masquer les activités':'Afficher les activités'}</button></div>{details.members.map(m=><article className="team-member" key={m.id}><div className="member-heading"><span className="team-avatar">{initials(m.name)}</span><div className="member-name"><strong>{m.name}{m.id===userId?' (toi)':''}</strong><small>{fmt(Number(m.points))} pts au total</small></div><div className="member-points"><strong>{fmt(Number(m.weekly_points))} pts</strong><small>cette semaine</small></div></div>{expanded&&<div className="member-activities">{m.activities.length?orderSports(m.activities).map(a=><div className="member-activity" key={a.rule_id}><span className="sport-name"><SportIcon label={a.label}/>{a.label} : {fmt(Number(a.quantity))} {a.unit}</span><strong>{fmt(Number(a.points))} pts</strong></div>):<p>Aucune activité cette semaine.</p>}</div>}</article>)}</div>
 }

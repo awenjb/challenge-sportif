@@ -45,3 +45,6 @@ Appliquer 004_team_details.sql une seule fois après 003 sur DEV. La description
 
 ### V0.4 — sports supplémentaires et page équipe
 Après 004, exécuter 005_default_sports.sql une fois. Les nouvelles éditions vierges proposent 21 catégories (13 précédentes + 8 nouvelles). Les valeurs provisoires : aviron, escalade, musculation, patinage et ski 1 pt/6 min ; étirements et yoga 1 pt/12 min ; entraînement en circuit 1 pt/3 min. Aucun plafond de quantité par défaut pour ces huit sports ; configurable en brouillon. Les éditions existantes et les duplications gardent leurs barèmes propres. Les nouveaux sports ont un emoji ; les autres pictogrammes restent inchangés. Le code d’invitation est en bas de la page équipe ; actualisation toutes les 60 secondes et au retour sur l’onglet.
+
+### V0.4 — identité ZeChallenge sportif
+En-tête : thème, sélecteur d'édition (après connexion), connexion/déconnexion. Pied : ZeChallenge sportif · Version 0.4 · By Awen. Les huit sports utilisent des pictogrammes SVG monochromes comme les autres sports. Les intensités sont affichées en fin de liste dans l'ordre faible, modérée, élevée ; tri côté interface, sans modifier les barèmes ni leur ordre stocké. Le titre de la page équipe inclut le nom de l'équipe. Aucune migration supplémentaire après 005.
