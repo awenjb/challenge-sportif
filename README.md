@@ -81,3 +81,6 @@ Migration 013 après 012. Le score sportif hebdomadaire est ventilé par activit
 
 ### V0.5 — bonus automatiques et nom de profil
 014 : bonus par sport (ou tous), dates inclusives, jours de semaine, seuil journalier cumulé, une fois par période ou par jour. Pas d'heures. Recalcul rétroactif, désactivation retire les points, suppression/modification d'activité recalcule le bonus. Bonus cumulables et distincts du nombre d'activités. 015 : modification du nom affiché sur son propre profil uniquement (RPC authentifié sans paramètre utilisateur, 1–60 caractères), sans modification de courriel ou des identifiants.
+
+### V0.5 — surbrillance et catalogue des bonus
+Migration 016 après 015. Le bonus groupe est rattaché à la première activité admissible de la semaine ; le bonus automatique à l’activité qui atteint le seuil quotidien, avec ordre déterministe par identifiant pour une même date. Les points sportifs restent séparés. Catalogue en bas des barèmes : bonus groupe, automatiques actifs non expirés et QR actifs non expirés, sans révéler les jetons QR. Les QR déjà obtenus sont signalés.
