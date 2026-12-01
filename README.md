@@ -78,3 +78,6 @@ Migration 012 après 011. La table d’activités sportives est paginée indépe
 
 ### V0.5 — points par activité dans le profil
 Migration 013 après 012. Le score sportif hebdomadaire est ventilé par activité selon la date croissante puis l’identifiant (ordre déterministe pour une même journée). Chaque ligne représente la différence du barème officiel avant/après sa quantité cumulée, avec taux, arrondis et plafonds. Le calcul couvre toute l’édition avant pagination. Les bonus restent séparés et les totaux sont inchangés. Les deux tableaux partagent leurs largeurs de colonnes et leurs alignements numériques.
+
+### V0.5 — bonus automatiques et nom de profil
+014 : bonus par sport (ou tous), dates inclusives, jours de semaine, seuil journalier cumulé, une fois par période ou par jour. Pas d'heures. Recalcul rétroactif, désactivation retire les points, suppression/modification d'activité recalcule le bonus. Bonus cumulables et distincts du nombre d'activités. 015 : modification du nom affiché sur son propre profil uniquement (RPC authentifié sans paramètre utilisateur, 1–60 caractères), sans modification de courriel ou des identifiants.
