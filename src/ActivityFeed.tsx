@@ -8,7 +8,7 @@ export default function ActivityFeed({rows,userId,loading,error,onRetry,onProfil
  const [now,Now]=useState(Date.now)
  useEffect(()=>{const update=()=>Now(Date.now());const timer=window.setInterval(update,30000);document.addEventListener('visibilitychange',update);return()=>{window.clearInterval(timer);document.removeEventListener('visibilitychange',update)}},[])
  return <section className="activity-feed"><h2 className="section-title section-title-green"><Glyph name="activity"/>Actualité</h2>
- {error?<p role="status" className="sub">Actualité indisponible. <button type="button" className="link" onClick={onRetry}>Réessayer</button></p>:loading?<p role="status" className="sub">Chargement de l’actualité…</p>:rows===undefined?<p className="sub">L’actualité sera disponible après la mise à jour.</p>:!rows.length?<p className="sub">Aucune actualité pour le moment.</p>:<ul className="success-list">{rows.slice(0,6).map(e=>{
+ {error?<p role="status" className="sub">Actualité indisponible. <button type="button" className="link" onClick={onRetry}>Réessayer</button></p>:loading?<p role="status" className="sub">Chargement de l’actualité…</p>:rows===undefined?<p className="sub">L’actualité sera disponible après la mise à jour.</p>:!rows.length?<p className="sub">Aucune actualité pour le moment.</p>:<ul className="success-list">{rows.slice(0,10).map(e=>{
   const activity=e.kind==='activity',honor=e.kind==='honor'||e.kind==='team_honor',team=!!e.team_id
   return <li key={e.id} className="success-row feed-row">
    {honor?<Medal icon={e.icon??'trophy'} size={42}/>:<span className={'feed-icon'+(activity?' feed-sport':' feed-bonus')}>{activity?<SportIcon label={e.label}/>:<Glyph name={team||e.icon==='team'?'team':'bolt'} size={22}/>}</span>}

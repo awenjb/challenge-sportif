@@ -211,3 +211,7 @@ Le fil limite également la lecture des activités à six candidates par membre 
 ### Validation finale V0.7.4
 
 QR générés via chargement dynamique de la bibliothèque ; SDK Supabase dans un fichier séparé pour le cache navigateur. L’ouverture d’une inscription depuis Mon compte revérifie les éditions accessibles. Les tests rejouent 045–049 dans l’ordre pour vérifier la réapplication des migrations concernées, puis les permissions et les résultats. 044 crée les tables initiales : ne pas rejouer cette migration si elle a déjà été appliquée. Appliquer toutes les migrations manquantes dans l’ordre, sans rejouer une ancienne version isolément. Ne pas fusionner avant sauvegarde et migrations PROD.
+
+## V0.7.5 — Actualité
+
+050 : dix entrées maximum, dont jusqu’à deux récompenses récentes (aujourd’hui et six jours précédents). Priorité de réservation à un succès individuel ou collectif, puis à la récompense restante la plus récente. Les places inutilisées reviennent aux autres entrées. L’ordre affiché reste chronologique, sans horodatage fictif. Appliquer après 049.
