@@ -24,10 +24,13 @@ do $$declare c uuid:=current_setting('test.stats_c')::uuid;j jsonb;st jsonb;next
  if (select sum((d->>'sport_points')::numeric+(d->>'bonus_points')::numeric) from jsonb_array_elements(st->'days') d) is distinct from (j->>'points')::numeric then raise exception 'Daily points mismatch';end if;
  if (select sum((d->>'bonus_points')::numeric) from jsonb_array_elements(st->'days') d) is distinct from 35::numeric then raise exception 'Group or automatic bonus mismatch';end if;
  if (st->'sports'->0->>'quantity')::numeric<>124 or (st->'sports'->0->>'points')::numeric is distinct from (j->>'sport_total')::numeric then raise exception 'Sport totals mismatch';end if;
+ if (j->>'weekly_points')::numeric<>0 then raise exception 'Current week should be empty';end if;
+ if (public.participant_profile(c,auth.uid(),current_setting('test.stats_day')::date+2,0)->>'weekly_points')::numeric is distinct from (j->>'points')::numeric then raise exception 'Selected week points differ from total';end if;
  next_page:=public.participant_profile(c,auth.uid(),current_date,50);
  if next_page->'statistics' is distinct from 'null'::jsonb or jsonb_array_length(next_page->'rows')<>12 then raise exception 'Statistics repeated on later page';end if;
  empty_profile:=public.participant_profile(c,'00000000-0000-0000-0000-000000000002',current_date,0);
  if empty_profile->'statistics'->'days' is distinct from '[]'::jsonb then raise exception 'Empty profile statistics wrong';end if;
+ if (empty_profile->>'points')::numeric<>0 or (empty_profile->>'weekly_points')::numeric<>0 then raise exception 'Empty profile points wrong';end if;
 end$$;
 reset role;
 set local role anon;

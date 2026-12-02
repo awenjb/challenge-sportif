@@ -63,6 +63,7 @@ function App(){
  const [loadedId,LoadedId]=useState(''),[loading,Loading]=useState(false),[refreshError,RefreshError]=useState('')
  const [dataRevision,DataRevision]=useState(0),[dataError,DataError]=useState(''),[loadedView,LoadedView]=useState('')
  const scope=useRef(''),request=useRef(0),rankRequest=useRef(0)
+ const baseRead=useRef<AbortController|null>(null),viewRead=useRef<AbortController|null>(null)
  const participantPage=page==='challenge'&&!recovery&&tab!=='Administration'&&!suspended
  const loadMode=tab==='Accueil'||tab==='Activités'?'personal':tab==='Barèmes'?'rules':'basic'
  const key=(session?.user.id??'')+'|'+cid+'|'+loadMode+'|'+participantPage+'|'+dataRevision
@@ -104,21 +105,25 @@ function App(){
    if (!['Accueil', 'Classements', 'Équipe', 'Activités', 'Barèmes'].includes(tab)) return
    if (!force && activeViewRequest.current?.key === viewKey) return activeViewRequest.current.promise
 
+   viewRead.current?.abort()
+   const controller=new AbortController()
+   viewRead.current=controller
+   const read=<T,>(query:{abortSignal(signal:AbortSignal):PromiseLike<T>})=>readWithTimeout(query,20000,controller.signal)
    const seq = ++rankRequest.current
-   const current = () => viewScope.current === viewKey && rankRequest.current === seq
+   const current = () => !controller.signal.aborted && viewScope.current === viewKey && rankRequest.current === seq
    const task = (async () => {
      try {
        if (tab === 'Accueil') {
-         const data = must(await readWithTimeout(db!.rpc('my_dashboard_summary', {p_challenge:id,p_week:week}))) as DashboardSummary|null
+         const data = must(await read(db!.rpc('my_dashboard_summary', {p_challenge:id,p_week:week}))) as DashboardSummary|null
          if (current()) Dashboard(data)
        } else if (tab === 'Classements') {
-         const data = must(await readWithTimeout(db!.rpc('ranking_bundle', {p_challenge:id,p_week:week}))) as RankingBundle|null
+         const data = must(await read(db!.rpc('ranking_bundle', {p_challenge:id,p_week:week}))) as RankingBundle|null
          if (!data) throw Error('Classements non accessibles.')
          if (current()) { I(data.individual); TR(data.teams) }
        } else if (tab === 'Équipe') {
          const [details, progress] = await Promise.all([
-           readWithTimeout(db!.rpc('my_team_details', {p_challenge:id,p_week:week})),
-           readWithTimeout(db!.rpc('my_team_timeline', {p_challenge:id}))
+           read(db!.rpc('my_team_details', {p_challenge:id,p_week:week})),
+           read(db!.rpc('my_team_timeline', {p_challenge:id}))
          ])
          if (current()) {
            TD(must(details) as TeamDetails|null)
@@ -127,15 +132,15 @@ function App(){
          }
        } else if (tab === 'Activités') {
          const [awards, peers] = await Promise.all([
-           readWithTimeout(db!.rpc('my_activity_bonus_awards', {p_challenge:id})),
-           readWithTimeout(db!.rpc('my_team_peers', {p_challenge:id}))
+           read(db!.rpc('my_activity_bonus_awards', {p_challenge:id})),
+           read(db!.rpc('my_team_peers', {p_challenge:id}))
          ])
          if (current()) {
            ActivityAwards(must(awards) as ActivityBonusAward[])
            TeamPeers(must(peers) as Peer[])
          }
        } else if (tab === 'Barèmes') {
-         const offers = must(await readWithTimeout(db!.rpc('qr_bonus_catalog', {p_challenge:id}))) as QRBonusOffer[]
+         const offers = must(await read(db!.rpc('qr_bonus_catalog', {p_challenge:id}))) as QRBonusOffer[]
          if (current()) QROffers(offers)
        }
        if (current()) { RefreshError(''); LoadedView(viewKey) }
@@ -143,7 +148,7 @@ function App(){
        if (current()) RefreshError(e instanceof Error?e.message:typeof e==='object'&&e&&'message' in e?String(e.message):String(e))
        throw e
      } finally {
-       if (current()) activeViewRequest.current = null
+       if (viewRead.current===controller) {viewRead.current=null;activeViewRequest.current=null}
      }
    })()
    activeViewRequest.current = {key:viewKey,promise:task}
@@ -154,13 +159,17 @@ function App(){
  // team or profile. Changing the selected week never reloads all activities.
  async function refresh(id: string, refreshView = true) {
    if (!db || !session || !id || !participantPage || scope.current !== key) return
+   baseRead.current?.abort()
+   const controller=new AbortController()
+   baseRead.current=controller
+   const read=<T,>(query:{abortSignal(signal:AbortSignal):PromiseLike<T>})=>readWithTimeout(query,20000,controller.signal)
    const seq = ++request.current
-   const current = () => scope.current === key && request.current === seq
+   const current = () => !controller.signal.aborted && scope.current === key && request.current === seq
    Loading(true); DataError('')
    try {
      const [membership, myTeam] = await Promise.all([
-       readWithTimeout({abortSignal:signal=>db!.from('memberships').select('team_id').eq('challenge_id',id).eq('user_id',session.user!.id).abortSignal(signal).maybeSingle()}),
-       readWithTimeout(db.rpc('my_team',{p_challenge:id}))
+       read({abortSignal:signal=>db!.from('memberships').select('team_id').eq('challenge_id',id).eq('user_id',session.user!.id).abortSignal(signal).maybeSingle()}),
+       read(db.rpc('my_team',{p_challenge:id}))
      ])
      if (!current()) return
      const member = must(membership)
@@ -170,18 +179,19 @@ function App(){
      let bonusHistory: BonusActivity[] = []
      let autoRules: AutomaticBonusRule[] = []
 
-     if (loadMode !== 'basic') {
+     if (loadMode === 'rules' || (loadMode === 'personal' && member)) {
        const [rr, ab] = await Promise.all([
-         readWithTimeout(db.from('rules').select('*').eq('challenge_id',id).order('sort_order')),
-         readWithTimeout(db.rpc('automatic_bonus_rules',{p_challenge:id}))
+         read(db.from('rules').select('*').eq('challenge_id',id).order('sort_order')),
+         read(db.rpc('automatic_bonus_rules',{p_challenge:id}))
        ])
        sports = orderSports(must(rr) as Rule[])
        autoRules = must(ab) as AutomaticBonusRule[]
      }
-     if (loadMode === 'personal') {
+     if (!current()) return
+     if (loadMode === 'personal' && member) {
        const [aa, bb] = await Promise.all([
-         fetchAllRows((from,to)=>readWithTimeout(db!.from('activities').select('id,rule_id,activity_date,quantity,group_member_ids').eq('challenge_id',id).eq('user_id',session.user.id).order('activity_date',{ascending:false}).order('id').range(from,to)),250,current),
-         fetchAllRows((from,to)=>readWithTimeout(db!.rpc('my_bonus_activities',{p_challenge:id}).order('activity_date',{ascending:false}).order('id').range(from,to)),250,current)
+         fetchAllRows((from,to)=>read(db!.from('activities').select('id,rule_id,activity_date,quantity,group_member_ids').eq('challenge_id',id).eq('user_id',session.user.id).order('activity_date',{ascending:false}).order('id').range(from,to)),250,current),
+         fetchAllRows((from,to)=>read(db!.rpc('my_bonus_activities',{p_challenge:id}).order('activity_date',{ascending:false}).order('id').range(from,to)),250,current)
        ])
        history = must(aa) as Activity[]
        bonusHistory = must(bb) as BonusActivity[]
@@ -197,6 +207,7 @@ function App(){
      throw e
    } finally {
      if (current()) Loading(false)
+     if (baseRead.current===controller) baseRead.current=null
    }
  }
  useEffect(()=>{++request.current;++rankRequest.current;C([]);SC('');A([]);BonusActivities([]);AutomaticRules([]);ActivityAwards([]);QROffers([]);Member(null);T(null);TD(null);TimelineData(null);TE('');Dashboard(null);TeamPeers([]);activeViewRequest.current=null;I([]);TR([]);Rules([]);Admin('');++challengeRequest.current;Suspended(false);Tab('Accueil');ProfileId('');GroupIds([]);GroupOn(false);Profile('');LoadedId('');RefreshError('');Loading(false);if(session)loadChallenges().catch(safe)},[session?.user.id])
@@ -214,6 +225,7 @@ function App(){
  useEffect(()=>{
    if (!participantPage || !session || !cid) { Loading(false); return }
    void refresh(cid,false).catch(()=>{})
+   return ()=>{baseRead.current?.abort();baseRead.current=null}
  },[key,participantPage])
 
  useEffect(()=>{
@@ -227,9 +239,11 @@ function App(){
    if (tab==='Activités') { ActivityAwards([]); TeamPeers([]) }
    if (tab==='Barèmes') QROffers([])
    if (['Accueil','Classements','Équipe'].includes(tab)) {
-     return startVisibleRefresh({document,window,refresh:()=>refreshRankings(cid)})
+     const stop=startVisibleRefresh({document,window,refresh:()=>refreshRankings(cid)})
+     return ()=>{stop();viewRead.current?.abort();viewRead.current=null;activeViewRequest.current=null}
    }
    if (tab==='Activités'||tab==='Barèmes') void refreshRankings(cid).catch(()=>{})
+   return ()=>{viewRead.current?.abort();viewRead.current=null;activeViewRequest.current=null}
  },[viewKey,participantPage])
  async function auth(e:React.FormEvent){e.preventDefault();if(!db)return;await run(async()=>{if(recovery){must(await db!.auth.updateUser({password}));SR(false);P('');Msg('Mot de passe modifié.');return}if(mode==='reset'){must(await db!.auth.resetPasswordForEmail(email,{redirectTo:pendingBonus?window.location.origin+window.location.pathname+'?bonus='+pendingBonus:redirectTo}));Msg('Si le compte existe, un courriel de réinitialisation a été envoyé.');return}if(mode==='signup'){const r=must(await db!.auth.signUp({email,password,options:{data:{display_name:name},emailRedirectTo:pendingBonus?window.location.origin+window.location.pathname+'?bonus='+pendingBonus:redirectTo}}));Msg(r.session?'Compte créé.':'Vérifie ton courriel pour confirmer ton compte.');return}must(await db!.auth.signInWithPassword({email,password}))})}
  const bonusPoints=Number(challenge?.group_bonus_points??0),bonusMin=Number(challenge?.group_bonus_min_members??3),bonusLimit=Number(challenge?.group_bonus_weekly_limit??1)
