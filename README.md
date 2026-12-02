@@ -177,3 +177,37 @@ Compléments 039 : exports CSV par lots de 500 (sans COUNT répété), édition 
 ## V0.6.6 — Contact
 
 Le champ public du responsable de la confidentialité s'appelle Contact. Il accepte un moyen de contact textuel (254 caractères maximum), sans exiger une adresse courriel. Le champ historique contact_email est conservé pour compatibilité et les valeurs déjà enregistrées ne sont pas supprimées. Appliquer 041 après 040 dans DEV puis PROD avant le déploiement. Modifier la valeur via Administration > Confidentialité pour remplacer un ancien courriel.
+
+## V0.7.0 — Tableau de bord
+
+042 : classement individuel et équipe, variations des points et des places par rapport aux activités datées jusqu'à hier (heure de Montréal), calcul partagé dans le cache de classement. Les données rétroactives et changements de composition/nom sont évalués avec l'état actuel : ce n'est pas un instantané historique de minuit. Pas de variation affichée pour les éditions fermées ou hors dates. Le détail hebdomadaire existant est déplacé dans Activités; seuls les sports pratiqués sont affichés, même si les points sont nuls. Appliquer 042 après 041 sur DEV puis PROD. Les succès et le fil d'équipe sont prévus dans les versions suivantes.
+
+## V0.7.1 — Mes derniers succès
+
+043 : trois derniers bonus effectivement attribués (groupe, QR, automatique et collectif), triés par date d'activité décroissante puis type et identifiant, comme le profil. Aucun nouveau mécanisme de récompense. Le RPC my_dashboard_summary renvoie aussi le total des bonus officiel pour l'accueil. Accès limité à l'inscription du compte actif; pas de données d'autres membres ni de nouvelle requête réseau. Les bonus sont recalculés selon les règles existantes, et peuvent disparaître après correction. Appliquer 043 après 042. Le fil d'équipe reste prévu en V0.7.2.
+
+## V0.7.2 — Succès honorifiques
+
+044 : Administration > Succès (administrateur et modérateurs affectés). Création, modification, activation et désactivation par édition. Nom, description, icône, dates, jours admissibles, sport éventuel, seuil et fréquence selon critère. Succès sans points, recalculés à partir des données actuelles. Un succès d’équipe exige que tous les membres actuels (au moins deux) atteignent le seuil dans la même période; une première activité ou série est unique, jours actifs hebdomadaires évalués par semaine. Les quotas sont attribués au jour de franchissement du quota hebdomadaire officiel, un par sport/semaine. Les points sportifs excluent les bonus. Les bonus sont comptés individuellement (groupe, QR, automatique). Accueil : trois derniers bonus ou succès, priorité aux distinctions en cas de date identique. Profil : distinctions séparées visibles selon les droits statistiques existants. Export JSON v3 inclut les succès calculés. Appliquer 044 après 043. Le fil d'équipe est reporté à V0.7.3.
+
+045 : 45 pictogrammes (21 sportifs et 24 symboles) × 4 finitions, soit 180 combinaisons. Icônes historiques compatibles (neutres). Administration : suppression confirmée et auditée, limitée à l’édition modifiable. Profil : une case par succès actif, médaille grise si non obtenu, compteur pour les distinctions répétées; visibilité limitée comme les statistiques. Aucun effet sur les scores. Appliquer 045 après 044. Le numéro reste V0.7.2.
+
+046 : ordre manuel des succès par édition, initialement alphabétique pour les succès existants. Flèches haut/bas dans Administration > Succès, nouveaux succès ajoutés à la fin, ordre conservé dans le profil (succès actifs uniquement). Le fil des succès récents conserve le tri chronologique. Réorganisation autorisée uniquement pour les gestionnaires des éditions modifiables, sans effet sur les points. Appliquer 046 après 045.
+
+## V0.7.3 — Actualité
+
+047 : remplace les derniers succès de l'accueil par les six dernières entrées de l'activité personnelle et de l'équipe actuelle (sports, bonus, challenges collectifs et distinctions). Une entrée par succès/bonus collectif. Horodatage de saisie immuable pour les nouvelles activités, laissé NULL pour les anciennes; QR : heure de validation. Les bonus/succès calculés conservent leur date d'obtention sans heure fictive (tri à minuit local pour les entrées sans heure). Tri sur la saisie pour les activités horodatées, date sportive conservée. Calcul des succès partagé en une passe pour l'équipe. Aucun fil historique paginé, aucune notification. Le profil reste inchangé. Export JSON v4 et politique de confidentialité adaptés. Appliquer 047 après 046.
+
+À date et heure de tri identiques, les distinctions collectives puis individuelles précèdent les activités historiques sans heure.
+
+## V0.7.4 — Compte et optimisation
+
+048 : Mon compte > Mes événements (inscriptions propres, équipe, dates, statut, nom personnalisé), requête combinée avec la demande de suppression. L’accueil ne charge plus l’historique personnel, les barèmes et les règles automatiques en parallèle des données officielles; affiche un tiret si les scores ne sont pas disponibles. Bonus calculés une seule fois pour le fil, le total personnel et les critères de succès. Le profil utilise toujours le calcul officiel. Index des inscriptions par compte. Benchmark synthétique avant/après (500 participants, 10 000 activités, 100 équipes). Appliquer 048 après 047.
+
+Le fil limite également la lecture des activités à six candidates par membre grâce à un index dédié, sans modifier les résultats. Le formulaire d’administration des succès conserve la liste lors des actualisations, ouvre et positionne le formulaire à la modification. Une réponse de renommage tardive ne modifie pas le membre de l’édition suivante.
+
+049 : critère Pro des succès, compte les définitions ordinaires distinctes obtenues durant la période admissible (personnelles ou collectives), par personne; fréquence et jours configurables. Tous les membres doivent atteindre le seuil pour un succès collectif. Aucun succès de type Pro des succès ne contribue au compteur, donc aucune récursion. Recalcul rétroactif et sans points. Appliquer 049 après 048.
+
+### Validation finale V0.7.4
+
+QR générés via chargement dynamique de la bibliothèque ; SDK Supabase dans un fichier séparé pour le cache navigateur. L’ouverture d’une inscription depuis Mon compte revérifie les éditions accessibles. Les tests rejouent 045–049 dans l’ordre pour vérifier la réapplication des migrations concernées, puis les permissions et les résultats. 044 crée les tables initiales : ne pas rejouer cette migration si elle a déjà été appliquée. Appliquer toutes les migrations manquantes dans l’ordre, sans rejouer une ancienne version isolément. Ne pas fusionner avant sauvegarde et migrations PROD.
