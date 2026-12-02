@@ -207,3 +207,7 @@ Le champ public du responsable de la confidentialité s'appelle Contact. Il acce
 Le fil limite également la lecture des activités à six candidates par membre grâce à un index dédié, sans modifier les résultats. Le formulaire d’administration des succès conserve la liste lors des actualisations, ouvre et positionne le formulaire à la modification. Une réponse de renommage tardive ne modifie pas le membre de l’édition suivante.
 
 049 : critère Pro des succès, compte les définitions ordinaires distinctes obtenues durant la période admissible (personnelles ou collectives), par personne; fréquence et jours configurables. Tous les membres doivent atteindre le seuil pour un succès collectif. Aucun succès de type Pro des succès ne contribue au compteur, donc aucune récursion. Recalcul rétroactif et sans points. Appliquer 049 après 048.
+
+### Validation finale V0.7.4
+
+QR générés via chargement dynamique de la bibliothèque ; SDK Supabase dans un fichier séparé pour le cache navigateur. L’ouverture d’une inscription depuis Mon compte revérifie les éditions accessibles. Les tests rejouent 045–049 dans l’ordre pour vérifier la réapplication des migrations concernées, puis les permissions et les résultats. 044 crée les tables initiales : ne pas rejouer cette migration si elle a déjà été appliquée. Appliquer toutes les migrations manquantes dans l’ordre, sans rejouer une ancienne version isolément. Ne pas fusionner avant sauvegarde et migrations PROD.

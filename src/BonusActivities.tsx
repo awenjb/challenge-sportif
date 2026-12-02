@@ -1,5 +1,4 @@
 import {useEffect,useState} from 'react'
-import QRCode from 'qrcode'
 import {db} from './supabase'
 import {bonusLink} from './bonus-utils.mjs'
 import {FeatureToggle} from './BonusFeatureToggle'
@@ -14,7 +13,7 @@ async function rpc<T>(name:string,args:Record<string,unknown>):Promise<T>{if(!db
 function BonusQR({token,title}:{token:string;title:string}){
  const [image,I]=useState(''),[error,E]=useState(''),[copied,C]=useState(false)
  const link=bonusLink(window.location.href,token)
- useEffect(()=>{let live=true;I('');E('');QRCode.toDataURL(link,{width:600,margin:4,errorCorrectionLevel:'M'}).then(x=>{if(live)I(x)}).catch(e=>{if(live)E(err(e))});return()=>{live=false}},[link])
+ useEffect(()=>{let live=true;I('');E('');import('qrcode').then(({default:QRCode})=>QRCode.toDataURL(link,{width:600,margin:4,errorCorrectionLevel:'M'})).then(x=>{if(live)I(x)}).catch(e=>{if(live)E(err(e))});return()=>{live=false}},[link])
  return <div className="bonus-qr">{image&&<img src={image} width={240} height={240} alt={'QR code : '+title}/>}<label>Lien de validation<input readOnly value={link} onFocus={e=>e.target.select()}/></label><div className="admin-actions"><button type="button" className="outline" onClick={async()=>{try{await navigator.clipboard.writeText(link);C(true)}catch{E('Copie le lien dans le champ ci-dessus.')}}}>{copied?'Lien copié':'Copier le lien'}</button>{image&&<a className="qr-download" href={image} download={'bonus-'+token.slice(0,8)+'.png'}>Télécharger le QR code</a>}</div>{error&&<p role="alert">{error}</p>}<small>Le QR est généré localement. Toute personne inscrite à l’édition qui possède ce lien peut réclamer le bonus pendant sa validité.</small></div>
 }
 export function BonusAdmin({edition,onChange}:{edition:Edition;onChange:()=>Promise<void>}){
