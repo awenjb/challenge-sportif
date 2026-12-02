@@ -141,3 +141,18 @@ Graphique Points par semaine : toutes les semaines calendaires de l’édition s
 
 ### Finalisation V0.6.3
 Appliquer les migrations 025, 026, 027 et 028 dans cet ordre sur DEV puis PROD (après 024), avant la fusion. Elles remplacent la même RPC, sans nouvelle table. La dernière ajoute le meilleur ami et conserve le plafond de bonus, les optimisations et les statistiques. Le plafond est théorique pour l’édition entière; les QR désactivés déjà obtenus restent comptés. Les branches dev/version-* déclenchent les tests JS, TypeScript/Vite et PostgreSQL, sans déploiement Pages. Vérifier l’affichage des profils et les données réelles sur DEV avant publication.
+
+## V0.6.4 — bonus et activités de groupe (DEV)
+Migration 029 après 028. Les coéquipiers peuvent être déclarés sans bonus actif ou sans atteindre le minimum. Les règles de score restent indépendantes de la validation des coéquipiers; les anciens coéquipiers déjà déclarés restent conservables. Les paramètres points/minimum restent verrouillés dès qu’une activité est admissible au bonus courant; avant cela leur modification peut rendre des déclarations historiques admissibles. Appliquer sur DEV puis PROD avant fusion.
+
+Migration 030 : bonus de régularité (jours actifs distincts par semaine, séries consécutives non chevauchantes) et objectifs sportifs collectifs hebdomadaires (tous les membres actuels d’une équipe d’au moins deux personnes, hors bonus). Attribution unique ou récurrente, dans la période configurée. Recalcul historique comme les autres bonus automatiques. Les bonus collectifs sont confirmés côté serveur après enregistrement, pas simulés dans l’aperçu individuel. Appliquer après 029 sur DEV puis PROD avant fusion.
+
+Migration 031 : option d’affichage de la progression des bonus collectifs, indépendante de leur attribution. Les points sportifs par membre suivent la semaine sélectionnée et les dates du bonus, y compris les plafonds. Les données sont ajoutées à my_team_details, réservées à l’équipe du demandeur; aucun nouvel appel réseau participant. L’option est désactivée par défaut et modifiable sur les bonus existants. Appliquer après 030.
+
+Migration 032 : affichage optionnel des bonus de séries consécutives dans les statistiques du profil. Progression à partir des dates sportives distinctes, limitée à la période du bonus; nombre de bonus déjà attribués fourni par participant_profile. Option désactivée par défaut. Appliquer après 031.
+
+Correctifs V0.6.4 : validation locale des dates d’activité; fin des séries à la date réelle de Montréal même après clôture de l’édition; désactivation temporaire des boutons de configuration pendant l’actualisation; normalisation des points collectifs et fiabilisation des tests multi-bonus. Aucun changement de migration déjà publiée.
+
+Migration 033 : calculs de bonus ciblés par participant/équipe, réutilisation des bonus et tags dans le profil, calcul des scores de l’équipe limité à ses membres, métadonnées seules pour les barèmes. Benchmark synthétique avec 500 participants. Appliquer après 032.
+
+Migration 034 : matérialisation des étapes intermédiaires du calcul global des bonus, sélection préalable des activités ciblées et désactivation locale de la compilation JIT pour ce calcul. Benchmark étendu au classement à froid avec les trois types de bonus de progression. À appliquer après 033.

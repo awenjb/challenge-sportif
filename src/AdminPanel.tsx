@@ -152,12 +152,12 @@ function GroupBonusEditor({c, busy, save}: {
   return (
     <form className="admin-block" onSubmit={event => {
       event.preventDefault()
-      if (confirm('Enregistrer les paramètres ? La fréquence recalcule les bonus déjà déclarés, y compris les semaines passées. Les points et le nombre de coéquipiers restent verrouillés après la première déclaration.')) {
+      if (confirm('Enregistrer les paramètres ? Les changements peuvent recalculer les bonus des semaines passées. Les points et le minimum restent verrouillés dès qu’une activité est admissible au bonus actuel.')) {
         void save(Number(points), Number(minimum), Number(limit))
       }
     }}>
       <h3>Bonus d’activité de groupe</h3>
-      <p>Un bonus par jour admissible, jusqu’à la limite hebdomadaire. 0 point désactive le bonus. La fréquence reste modifiable pendant l’édition ; les autres paramètres sont verrouillés après la première déclaration.</p>
+      <p>Un bonus par jour admissible, jusqu’à la limite hebdomadaire. 0 point désactive le bonus. La fréquence reste modifiable pendant l’édition ; les points et le minimum sont verrouillés dès qu’une activité est admissible au bonus actuel. Les déclarations sans bonus ne bloquent pas la configuration.</p>
       <div className="fields">
         <label>Points par bonus
           <input type="number" required min="0" max="1000" step="0.5" disabled={locked||busy} value={points} onChange={event=>setPoints(event.target.value)}/>

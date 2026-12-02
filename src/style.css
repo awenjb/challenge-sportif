@@ -687,3 +687,8 @@ footer{letter-spacing:.015em}
 .profile-best-friend small{color:var(--blue-accent)}
 @media(max-width:900px){.profile-identity.has-best-friend{grid-template-columns:repeat(2,minmax(0,1fr))}.profile-identity.has-best-friend .profile-identity-main{grid-column:1/-1}}
 @media(max-width:540px){.profile-identity.has-best-friend{grid-template-columns:minmax(0,1fr)}}
+
+/* Collective bonus progress uses the existing sport progress and reward palette. */
+.team-bonus-progress{display:grid;gap:10px;margin:18px 0}.team-bonus-progress-card{padding:14px;border:1px solid var(--reward-line);background:var(--reward-bg);border-radius:14px;min-width:0}.team-bonus-progress-card h4{margin:0;overflow-wrap:anywhere}.team-bonus-progress-card .section-heading{flex-wrap:wrap;gap:6px}.team-bonus-progress-card .sub{margin:4px 0 10px}.team-bonus-member-progress{display:grid;gap:5px;margin-top:10px}.team-bonus-member-progress>div:first-child{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:.84rem}.team-bonus-member-progress>div:first-child>span{display:flex;align-items:center;gap:5px;min-width:0;overflow-wrap:anywhere}.team-bonus-member-progress strong{white-space:nowrap;font-variant-numeric:tabular-nums}.team-bonus-complete{display:inline-flex;align-items:center;gap:4px;color:var(--brand);font-size:.8rem;font-weight:750}
+
+.profile-streak-bonuses{display:grid;gap:10px}.profile-streak-bonuses h4{margin:0}.profile-streak-bonuses .progress-track{margin:8px 0 5px}.profile-streak-bonuses .team-bonus-progress-card>small{display:block;margin-top:6px}

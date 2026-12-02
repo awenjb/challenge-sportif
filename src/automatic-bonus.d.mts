@@ -1,2 +1,3 @@
-export type AutomaticBonusRule={id:string;title:string;rule_id:string|null;min_quantity:number;points:number;starts_on:string;ends_on:string;weekdays:number[];frequency:'once'|'daily';enabled:boolean;featured?:boolean;sport:string|null;unit:string|null};
+export type BonusCriterion='activity'|'weekly_days'|'streak'|'team_points';
+export type AutomaticBonusRule={id:string;title:string;rule_id:string|null;min_quantity:number;points:number;starts_on:string;ends_on:string;weekdays:number[];frequency:'once'|'daily';enabled:boolean;featured?:boolean;show_team_progress?:boolean;show_profile_progress?:boolean;criterion?:BonusCriterion;threshold?:number;earned_team_rows?:{id:string;activity_date:string;title:string;points:number}[];sport:string|null;unit:string|null};
 export function automaticBonusRows(activities:{rule_id:string;activity_date:string;quantity:number}[],rules:AutomaticBonusRule[]):{id:string;activity_date:string;title:string;points:number}[];
