@@ -141,3 +141,6 @@ Graphique Points par semaine : toutes les semaines calendaires de l’édition s
 
 ### Finalisation V0.6.3
 Appliquer les migrations 025, 026, 027 et 028 dans cet ordre sur DEV puis PROD (après 024), avant la fusion. Elles remplacent la même RPC, sans nouvelle table. La dernière ajoute le meilleur ami et conserve le plafond de bonus, les optimisations et les statistiques. Le plafond est théorique pour l’édition entière; les QR désactivés déjà obtenus restent comptés. Les branches dev/version-* déclenchent les tests JS, TypeScript/Vite et PostgreSQL, sans déploiement Pages. Vérifier l’affichage des profils et les données réelles sur DEV avant publication.
+
+## V0.6.4 — bonus et activités de groupe (DEV)
+Migration 029 après 028. Les coéquipiers peuvent être déclarés sans bonus actif ou sans atteindre le minimum. Les règles de score restent indépendantes de la validation des coéquipiers; les anciens coéquipiers déjà déclarés restent conservables. Les paramètres points/minimum restent verrouillés dès qu’une activité est admissible au bonus courant; avant cela leur modification peut rendre des déclarations historiques admissibles. Appliquer sur DEV puis PROD avant fusion.
