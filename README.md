@@ -215,3 +215,5 @@ QR générés via chargement dynamique de la bibliothèque ; SDK Supabase dans u
 ## V0.7.5 — Actualité
 
 050 : dix entrées maximum, dont jusqu’à deux récompenses récentes (aujourd’hui et six jours précédents). Priorité de réservation à un succès individuel ou collectif, puis à la récompense restante la plus récente. Les places inutilisées reviennent aux autres entrées. L’ordre affiché reste chronologique, sans horodatage fictif. Appliquer après 049.
+
+051 : cinq finitions de médailles supplémentaires (Saphir, Rubis, Émeraude, Améthyste, Quartz rose), adaptées aux deux thèmes, compatibles avec toutes les icônes. Appliquer après 050 ; les anciennes finitions restent valides.

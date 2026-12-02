@@ -11,3 +11,9 @@ test('collection has exactly one slot per definition, including locked and repea
  const rows=collectMedals([{id},{id:other}],[{id:id+'-2026-11-01',activity_date:'2026-11-01'},{id:id+'-2026-11-08',activity_date:'2026-11-08'}])
  assert.deepEqual(rows,[{id,count:2,latest:'2026-11-08'},{id:other,count:0,latest:null}])
 })
+
+test('gemstone finishes are named and remain distinct',()=>{
+ assert.deepEqual(Object.values(finishes),['Neutre','Bronze','Argent','Or','Saphir','Rubis','Émeraude','Améthyste','Quartz rose']);
+ for(const finish of ['sapphire','ruby','emerald','amethyst','rose-quartz'])assert.equal(decodeMedal('sport-row:'+finish).finish,finish)
+ assert.equal(decodeMedal('trophy:ruby:extra').finish,'neutral')
+})
