@@ -85,7 +85,7 @@ function App(){
   if(!db||!session)return
   const uid=session.user.id,seq=++challengeRequest.current
   const current=()=>userScope.current===uid&&challengeRequest.current===seq
-  const p=must(await readWithTimeout(db.from('profiles').select('display_name,suspended').eq('id',uid).maybeSingle()))
+  const p=must(await readWithTimeout({abortSignal:signal=>db!.from('profiles').select('display_name,suspended').eq('id',uid).abortSignal(signal).maybeSingle()}))
   if(!current())return
   if(!p)throw Error('Profil utilisateur introuvable. Contacte l’organisation.')
   Profile(p.display_name);Suspended(Boolean(p.suspended))
@@ -159,7 +159,7 @@ function App(){
    Loading(true); DataError('')
    try {
      const [membership, myTeam] = await Promise.all([
-       readWithTimeout(db.from('memberships').select('team_id').eq('challenge_id',id).eq('user_id',session.user.id).maybeSingle()),
+       readWithTimeout({abortSignal:signal=>db!.from('memberships').select('team_id').eq('challenge_id',id).eq('user_id',session.user!.id).abortSignal(signal).maybeSingle()}),
        readWithTimeout(db.rpc('my_team',{p_challenge:id}))
      ])
      if (!current()) return
