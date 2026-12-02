@@ -1,4 +1,6 @@
 import {Glyph} from './ui'
+import {progressConditions} from './AutomaticBonusAdmin'
+import type {BonusCriterion} from './automatic-bonus.mjs'
 
 export type FeaturedBonus = {
   id: string
@@ -15,6 +17,8 @@ export type FeaturedBonus = {
   frequency: 'once' | 'daily' | 'weekly'
   min_members: number | null
   weekly_limit?: number | null
+  criterion?: BonusCriterion
+  threshold?: number
 }
 
 const fmt = (n: number) => new Intl.NumberFormat('fr-CA', {maximumFractionDigits: 2}).format(n)
@@ -23,6 +27,8 @@ const days = ['Lun.', 'Mar.', 'Mer.', 'Jeu.', 'Ven.', 'Sam.', 'Dim.']
 function conditions(bonus: FeaturedBonus) {
   if (bonus.kind === 'group') return 'Maximum ' + (bonus.weekly_limit??1) + ' fois par semaine (un bonus par jour) · au moins ' + bonus.min_members + ' autres coéquipiers'
   if (bonus.kind === 'qr') return 'Une fois par participant · QR code fourni par l’organisation'
+  const progress=progressConditions(bonus.criterion,bonus.threshold,bonus.frequency)
+  if(progress)return progress
   const sport = bonus.sport ?? 'Tous les sports'
   const minimum = Number(bonus.min_quantity) > 0 ? ' · minimum ' + fmt(Number(bonus.min_quantity)) + ' ' + (bonus.unit??'') + ' par jour' : ''
   const schedule = bonus.weekdays?.length === 7 ? 'Tous les jours' : days.filter((_,i)=>bonus.weekdays?.includes(i+1)).join(', ')

@@ -144,3 +144,5 @@ Appliquer les migrations 025, 026, 027 et 028 dans cet ordre sur DEV puis PROD (
 
 ## V0.6.4 — bonus et activités de groupe (DEV)
 Migration 029 après 028. Les coéquipiers peuvent être déclarés sans bonus actif ou sans atteindre le minimum. Les règles de score restent indépendantes de la validation des coéquipiers; les anciens coéquipiers déjà déclarés restent conservables. Les paramètres points/minimum restent verrouillés dès qu’une activité est admissible au bonus courant; avant cela leur modification peut rendre des déclarations historiques admissibles. Appliquer sur DEV puis PROD avant fusion.
+
+Migration 030 : bonus de régularité (jours actifs distincts par semaine, séries consécutives non chevauchantes) et objectifs sportifs collectifs hebdomadaires (tous les membres actuels d’une équipe d’au moins deux personnes, hors bonus). Attribution unique ou récurrente, dans la période configurée. Recalcul historique comme les autres bonus automatiques. Les bonus collectifs sont confirmés côté serveur après enregistrement, pas simulés dans l’aperçu individuel. Appliquer après 029 sur DEV puis PROD avant fusion.
