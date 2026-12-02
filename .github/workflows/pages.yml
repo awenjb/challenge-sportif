@@ -19,6 +19,9 @@ jobs:
           node-version: 22
           package-manager-cache: false
       - run: npm install
+      - name: Audit des dépendances npm (signalement)
+        run: npm audit --audit-level=high
+        continue-on-error: true
       - run: npm test
       - run: npm run build
         env:
