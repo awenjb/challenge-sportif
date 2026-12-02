@@ -203,3 +203,5 @@ Le champ public du responsable de la confidentialité s'appelle Contact. Il acce
 ## V0.7.4 — Compte et optimisation
 
 048 : Mon compte > Mes événements (inscriptions propres, équipe, dates, statut, nom personnalisé), requête combinée avec la demande de suppression. L’accueil ne charge plus l’historique personnel, les barèmes et les règles automatiques en parallèle des données officielles; affiche un tiret si les scores ne sont pas disponibles. Bonus calculés une seule fois pour le fil, le total personnel et les critères de succès. Le profil utilise toujours le calcul officiel. Index des inscriptions par compte. Benchmark synthétique avant/après (500 participants, 10 000 activités, 100 équipes). Appliquer 048 après 047.
+
+Le fil limite également la lecture des activités à six candidates par membre grâce à un index dédié, sans modifier les résultats. Le formulaire d’administration des succès conserve la liste lors des actualisations, ouvre et positionne le formulaire à la modification. Une réponse de renommage tardive ne modifie pas le membre de l’édition suivante.

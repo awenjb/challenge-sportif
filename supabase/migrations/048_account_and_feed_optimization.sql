@@ -12,6 +12,10 @@ $$;
 revoke execute on function public.my_account_overview() from public,anon,authenticated;
 grant execute on function public.my_account_overview() to authenticated;
 create index if not exists memberships_account_lookup on public.memberships(user_id,challenge_id);
+-- Only the six best activity candidates for each member can ever be in the
+-- global top six. Index their actual submission or known calendar date.
+create index if not exists activities_feed_lookup on public.activities(challenge_id,user_id,(coalesce(submitted_at,activity_date::timestamp at time zone 'America/Toronto')) desc,id);
+drop index if exists public.activities_submission_idx;
 create or replace function public.success_awards_from_bonuses(p_challenge uuid,p_user uuid,p_include_peers boolean,p_bonus_rows jsonb)
 returns table(id text,activity_date date,label text,description text,scope text,icon text,user_id uuid)
 language sql stable security definer set search_path='' set jit=off as $$
@@ -130,7 +134,11 @@ returns jsonb language sql stable security definer set search_path='' set jit=of
  ), entries as (
   select 'activity:'||a.id::text id,'activity'::text kind,m.user_id,null::uuid team_id,m.name actor,r.label,
    a.activity_date,a.submitted_at occurred_at,a.quantity,r.unit,null::numeric points,null::text icon
-  from members m join public.activities a on a.challenge_id=p_challenge and a.user_id=m.user_id join public.rules r on r.id=a.rule_id
+  from members m cross join lateral (
+   select a.id,a.rule_id,a.activity_date,a.submitted_at,a.quantity from public.activities a
+   where a.challenge_id=p_challenge and a.user_id=m.user_id
+   order by coalesce(a.submitted_at,a.activity_date::timestamp at time zone 'America/Toronto') desc,a.id limit 6
+  ) a join public.rules r on r.id=a.rule_id
   union all
   select case b.kind when 'qr' then 'qr:'||b.id when 'group' then 'group:'||m.user_id::text||':'||b.activity_date::text else 'auto:'||m.user_id::text||':'||replace(b.id,'-'||b.activity_date::text,':'||b.activity_date::text) end,
     'bonus',m.user_id,null::uuid,m.name,b.label,b.activity_date,b.occurred_at,null::numeric,null::text,b.points,case when b.kind='group' then 'team' else 'bolt' end
