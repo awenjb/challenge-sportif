@@ -154,3 +154,5 @@ Migration 032 : affichage optionnel des bonus de séries consécutives dans les 
 Correctifs V0.6.4 : validation locale des dates d’activité; fin des séries à la date réelle de Montréal même après clôture de l’édition; désactivation temporaire des boutons de configuration pendant l’actualisation; normalisation des points collectifs et fiabilisation des tests multi-bonus. Aucun changement de migration déjà publiée.
 
 Migration 033 : calculs de bonus ciblés par participant/équipe, réutilisation des bonus et tags dans le profil, calcul des scores de l’équipe limité à ses membres, métadonnées seules pour les barèmes. Benchmark synthétique avec 500 participants. Appliquer après 032.
+
+Migration 034 : matérialisation des étapes intermédiaires du calcul global des bonus, sélection préalable des activités ciblées et désactivation locale de la compilation JIT pour ce calcul. Benchmark étendu au classement à froid avec les trois types de bonus de progression. À appliquer après 033.
