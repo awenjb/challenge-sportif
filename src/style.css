@@ -754,3 +754,5 @@ footer{letter-spacing:.015em}
 .medal-info-trigger:focus-visible+.medal-tooltip,.medal-tooltip.is-open{visibility:visible;opacity:1}
 @media(hover:hover){.medal-info-trigger:hover+.medal-tooltip{visibility:visible;opacity:1}}
 @media(max-width:420px){.medal-collection{grid-template-columns:repeat(3,minmax(0,1fr))}}
+
+.success-order-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px}.success-order-heading h3{margin:0;min-width:0}.success-order-number{color:var(--muted);font-size:.85rem;font-variant-numeric:tabular-nums;flex:none}.success-order-actions{display:flex;flex:none;gap:5px}.success-order-actions button.outline{min-width:38px;min-height:38px;padding:6px;font-size:1.15rem;line-height:1}
