@@ -1,6 +1,6 @@
 import {useMemo,useState} from 'react'
-import {Glyph,SportIcon} from './ui'
-import {addDays,monthCells,progression,shiftMonth,summarizeStats,editionWeeks} from './profile-statistics.mjs'
+import {Glyph,SportIcon,Progress} from './ui'
+import {addDays,monthCells,progression,shiftMonth,summarizeStats,editionWeeks,streakBonusProgress} from './profile-statistics.mjs'
 import type {ProfileStatistics} from './profile-statistics.mjs'
 
 const numberFormat=new Intl.NumberFormat('fr-CA',{maximumFractionDigits:2})
@@ -67,6 +67,24 @@ function Calendar({stats}:{stats:ProfileStatistics}){
   {picked&&<div className="profile-stat-value"><span>{picked} · {selected?.activities??0} activité(s)</span><strong>{fmt(Number(selected?.sport_points??0)+Number(selected?.bonus_points??0))} pts</strong></div>}
  </div>
 }
+function StreakBonusPanel({stats}:{stats:ProfileStatistics}){
+ const bonuses=stats.streak_bonuses??[]
+ if(!bonuses.length)return null
+ return <div className="profile-stat-chart profile-streak-bonuses">
+  <h4>Objectifs bonus de régularité</h4>
+  {bonuses.map(b=>{
+   const {progress,earned,complete,upcoming,ended}=streakBonusProgress(stats,b)
+   const goal=Number(b.threshold)
+   return <article className="team-bonus-progress-card" key={b.id}>
+    <div className="section-heading"><strong>{b.title}</strong><strong className="member-bonus-points">+{fmt(Number(b.points))} pts</strong></div>
+    <p className="sub">{goal} jours actifs consécutifs · {short(b.starts_on)} — {short(b.ends_on)}</p>
+    <div className="section-heading"><strong>{progress} / {goal} jours</strong>{complete||progress===goal&&earned>0?<span className="team-bonus-complete"><Glyph name="check" size={16}/> Bonus obtenu</span>:upcoming?<small>À venir</small>:ended?<small>Période terminée</small>:null}</div>
+    <Progress value={progress} limit={goal} label={b.title+' : jours actifs consécutifs'}/>
+    {b.frequency==='daily'&&earned>0&&<small>{earned} bonus obtenu{earned>1?'s':''} · +{fmt(earned*Number(b.points))} pts cumulés</small>}
+   </article>
+  })}
+ </div>
+}
 export default function ProfileStatisticsPanel({stats,plannedEnd,total,bonusTotal,bonusCount}:{stats:ProfileStatistics;plannedEnd?:string;total:number;bonusTotal:number;bonusCount:number}){
  const summary=useMemo(()=>summarizeStats(stats),[stats])
  const max=Math.max(1,...stats.sports.map(s=>Number(s.points)))
@@ -81,6 +99,7 @@ export default function ProfileStatisticsPanel({stats,plannedEnd,total,bonusTota
     <div><small>Meilleure série</small><strong>{summary.best} j</strong></div>
     <div><small>Meilleure semaine</small><strong>{fmt(summary.bestWeek?.[1]??0)} pts</strong>{summary.bestWeek&&<small>Du {short(summary.bestWeek[0])} au {short(addDays(summary.bestWeek[0],6))}</small>}</div>
   </div>
+  <StreakBonusPanel stats={stats}/>
   {summary.elapsed>0&&<Progression stats={stats}/>}
   <Weeks stats={stats} plannedEnd={plannedEnd}/>
   {summary.elapsed===0?<p className="sub">L’édition n’a pas encore commencé.</p>:<>

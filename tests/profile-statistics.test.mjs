@@ -56,3 +56,15 @@ test('weekly stacked points separate sports and bonuses without changing totals'
  assert.deepEqual(rows.map(r=>[r.sportPoints,r.bonusPoints,r.points]),[[5,20,25],[8,0,8],[0,0,0],[0,0,0]])
  assert.ok(rows.every(r=>r.points===r.sportPoints+r.bonusPoints))
 })
+
+import {streakBonusProgress} from '../src/profile-statistics.mjs'
+test('streak bonus progress respects dates, gaps, earned blocks and single awards',()=>{
+ const b={id:'b',title:'Série',threshold:3,points:10,frequency:'daily',starts_on:'2026-11-02',ends_on:'2026-11-20',earned_count:1}
+ const stats={starts_on:'2026-11-01',ends_on:'2026-11-06',days:['01','02','03','04','05'].map(d=>({activity_date:'2026-11-'+d,activities:1})),sports:[]}
+ assert.equal(streakBonusProgress(stats,b).progress,1)
+ assert.equal(streakBonusProgress({...stats,ends_on:'2026-11-07'},b).progress,0)
+ assert.equal(streakBonusProgress(stats,{...b,frequency:'once'}).progress,3)
+ assert.equal(streakBonusProgress({...stats,ends_on:'2026-11-04'},b).progress,3)
+ assert.equal(streakBonusProgress(stats,{...b,starts_on:'2026-11-10'}).upcoming,true)
+ assert.equal(streakBonusProgress(stats,{...b,ends_on:'2026-11-04'}).progress,3)
+})
