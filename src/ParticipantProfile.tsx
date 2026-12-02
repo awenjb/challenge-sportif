@@ -9,6 +9,7 @@ const fmt=(n:number)=>new Intl.NumberFormat('fr-CA',{maximumFractionDigits:2}).f
 export default function ParticipantProfile({cid,userId,week,viewerId,onRenamed}:{cid:string;userId:string;week:string;viewerId:string;onRenamed:(name:string)=>void}){
  const [data,D]=useState<Profile|null>(null),[error,E]=useState(''),[loading,L]=useState(true)
  const [visibleCount,SetVisibleCount]=useState(DISPLAY_STEP)
+ const [bonusVisibleCount,SetBonusVisibleCount]=useState(DISPLAY_STEP)
  const [loadingMore,SetLoadingMore]=useState(false),[moreError,SetMoreError]=useState('')
  const nextOffset=useRef(0), request=useRef<AbortController|null>(null), morePending=useRef(false)
  const [editingName,EditingName]=useState(false),[name,Name]=useState(''),[saving,Saving]=useState(false),[nameError,NameError]=useState('')
@@ -21,7 +22,7 @@ export default function ParticipantProfile({cid,userId,week,viewerId,onRenamed}:
    request.current=controller
    morePending.current=false
    nextOffset.current=0
-   L(true); E(''); D(null); SetVisibleCount(DISPLAY_STEP)
+   L(true); E(''); D(null); SetVisibleCount(DISPLAY_STEP); SetBonusVisibleCount(DISPLAY_STEP)
    SetLoadingMore(false); SetMoreError('')
    async function load(){
      try {
@@ -88,6 +89,7 @@ export default function ParticipantProfile({cid,userId,week,viewerId,onRenamed}:
  </div>}
  
  <div className="profile-bonus"><div className="section-heading"><h3 className="profile-subtitle reward-subtitle"><Glyph name="bolt" size={19}/> Points bonus ({data.bonus_rows?.length??0})</h3><strong className="profile-bonus-total">+{fmt(data.bonus_total??0)} pts</strong></div>
- {data.bonus_rows?.length?<div className="scroll"><table className="profile-history-table profile-bonus-table"><colgroup><col className="profile-date"/><col className="profile-label"/><col className="profile-detail"/><col className="profile-points"/></colgroup><thead><tr><th>Date</th><th>Bonus</th><th>Type</th><th>Points</th></tr></thead><tbody>{data.bonus_rows.map(b=><tr key={b.kind+'|'+b.id}><td>{b.activity_date}</td><td>{b.label}</td><td>{b.kind==='group'?'Groupe':b.kind==='automatic'?'Automatique':'Activité bonus'}</td><td>+{fmt(b.points)} pts</td></tr>)}</tbody><tfoot><tr><th colSpan={3}>Total des bonus</th><th>+{fmt(data.bonus_total)} pts</th></tr></tfoot></table></div>:<p>Aucun bonus obtenu.</p>}
+ {data.bonus_rows?.length?<div className="scroll"><table className="profile-history-table profile-bonus-table"><colgroup><col className="profile-date"/><col className="profile-label"/><col className="profile-detail"/><col className="profile-points"/></colgroup><thead><tr><th>Date</th><th>Bonus</th><th>Type</th><th>Points</th></tr></thead><tbody>{data.bonus_rows.slice(0,bonusVisibleCount).map(b=><tr key={b.kind+'|'+b.id}><td>{b.activity_date}</td><td>{b.label}</td><td>{b.kind==='group'?'Groupe':b.kind==='automatic'?'Automatique':'Activité bonus'}</td><td>+{fmt(b.points)} pts</td></tr>)}</tbody><tfoot><tr><th colSpan={3}>Total des bonus</th><th>+{fmt(data.bonus_total)} pts</th></tr></tfoot></table></div>:<p>Aucun bonus obtenu.</p>}
+ {(data.bonus_rows?.length??0)>bonusVisibleCount&&<div className="profile-load-more"><button type="button" className="outline" onClick={()=>SetBonusVisibleCount(v=>v+DISPLAY_STEP)}>Charger plus</button><small>{Math.min(bonusVisibleCount,data.bonus_rows.length)} / {data.bonus_rows.length} bonus</small></div>}
  </div></>}</section>
 }
