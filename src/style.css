@@ -415,9 +415,18 @@ footer{letter-spacing:.015em}
 }
 
 /* Shared member header: edition context stays in the greeting, not a panel. */
-.member-toolbar {
+.toolbar.member-toolbar {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: 5px 18px;
+}
+.member-toolbar-top {
+  grid-column: 1 / -1;
+  display: flex;
+  justify-content: space-between;
   align-items: center;
-  gap: 12px 18px;
+  gap: 8px 12px;
 }
 .member-toolbar-intro {
   flex: 1;
@@ -431,7 +440,8 @@ footer{letter-spacing:.015em}
   font-size: .78rem;
   line-height: 1.5;
   color: var(--muted);
-  margin-bottom: 4px;
+  min-width: 0;
+  margin: 0;
 }
 .member-edition-context .eyebrow { margin: 0; }
 .member-edition-context > strong {
@@ -452,6 +462,7 @@ footer{letter-spacing:.015em}
 .member-edition-status {
   display: flex;
   justify-content: flex-end;
+  flex: none;
 }
 .member-toolbar-right .greeting-actions {
   justify-content: flex-end;
@@ -469,6 +480,8 @@ footer{letter-spacing:.015em}
   overflow-wrap: anywhere;
 }
 @media (max-width: 640px) {
+  .toolbar.member-toolbar { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  .member-toolbar-top { align-items: flex-start; }
   .member-toolbar-right { align-self: stretch; }
   .member-toolbar-right .greeting-actions { flex-wrap: wrap; }
   .member-edition-context { font-size: .73rem; }
