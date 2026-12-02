@@ -144,11 +144,12 @@ returns jsonb language sql stable security definer set search_path='' set jit=of
  ), ordered as (
   -- Date-only entries have no exact time. Sort at the start of their
   -- known calendar day; never expose a fabricated timestamp.
-  select e.*,coalesce(e.occurred_at,e.activity_date::timestamp at time zone 'America/Toronto') sort_at
-  from entries e order by sort_at desc,kind,id limit 6
+  select e.*,coalesce(e.occurred_at,e.activity_date::timestamp at time zone 'America/Toronto') sort_at,
+   case e.kind when 'team_honor' then 0 when 'team_bonus' then 1 when 'honor' then 2 when 'bonus' then 3 else 4 end sort_kind
+  from entries e order by sort_at desc,sort_kind,id limit 6
  )
  select jsonb_build_object(
-  'entries',coalesce((select jsonb_agg(to_jsonb(e)-'sort_at' order by e.sort_at desc,e.kind,e.id) from ordered e),'[]'::jsonb),
+  'entries',coalesce((select jsonb_agg(to_jsonb(e)-'sort_at'-'sort_kind' order by e.sort_at desc,e.sort_kind,e.id) from ordered e),'[]'::jsonb),
   'honors',coalesce((select jsonb_agg(to_jsonb(h)-'user_id' order by h.activity_date desc,h.label,h.id) from
    (select * from honors where user_id=p_user or scope='team' order by activity_date desc,label,id limit 3) h),'[]'::jsonb)
  )

@@ -197,3 +197,5 @@ Le champ public du responsable de la confidentialité s'appelle Contact. Il acce
 ## V0.7.3 — Actualité
 
 047 : remplace les derniers succès de l'accueil par les six dernières entrées de l'activité personnelle et de l'équipe actuelle (sports, bonus, challenges collectifs et distinctions). Une entrée par succès/bonus collectif. Horodatage de saisie immuable pour les nouvelles activités, laissé NULL pour les anciennes; QR : heure de validation. Les bonus/succès calculés conservent leur date d'obtention sans heure fictive (tri à minuit local pour les entrées sans heure). Tri sur la saisie pour les activités horodatées, date sportive conservée. Calcul des succès partagé en une passe pour l'équipe. Aucun fil historique paginé, aucune notification. Le profil reste inchangé. Export JSON v4 et politique de confidentialité adaptés. Appliquer 047 après 046.
+
+À date et heure de tri identiques, les distinctions collectives puis individuelles précèdent les activités historiques sans heure.
