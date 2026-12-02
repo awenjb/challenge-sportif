@@ -679,3 +679,11 @@ footer{letter-spacing:.015em}
 .profile-week-legend{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin:4px 0 6px;font-size:.78rem;color:var(--muted)}
 .profile-week-legend>span{display:inline-flex;align-items:center;gap:5px}
 .profile-week-legend i{display:inline-block;width:10px;height:10px;border-radius:2px}
+
+/* Keep both profile distinctions next to each other on wider screens. */
+.profile-identity.has-best-friend{grid-template-columns:minmax(0,1fr) repeat(2,minmax(200px,280px))}
+.profile-identity.has-best-friend .profile-favorite{align-self:stretch}
+.profile-best-friend{background:var(--blue-soft);border-color:var(--blue-line);color:var(--blue-accent)}
+.profile-best-friend small{color:var(--blue-accent)}
+@media(max-width:900px){.profile-identity.has-best-friend{grid-template-columns:repeat(2,minmax(0,1fr))}.profile-identity.has-best-friend .profile-identity-main{grid-column:1/-1}}
+@media(max-width:540px){.profile-identity.has-best-friend{grid-template-columns:minmax(0,1fr)}}
