@@ -145,9 +145,11 @@ function App(){
        }
        if (current()) { RefreshError(''); LoadedView(viewKey) }
      } catch (e) {
-       if (current()) RefreshError(e instanceof Error?e.message:typeof e==='object'&&e&&'message' in e?String(e.message):String(e))
+       if (!current()) return
+       RefreshError(e instanceof Error?e.message:typeof e==='object'&&e&&'message' in e?String(e.message):String(e))
        throw e
      } finally {
+       controller.abort()
        if (viewRead.current===controller) {viewRead.current=null;activeViewRequest.current=null}
      }
    })()
@@ -203,10 +205,12 @@ function App(){
      LoadedId(key)
      if (refreshView) await refreshRankings(id,true)
    } catch (e) {
-     if (current()) DataError(e instanceof Error?e.message:typeof e==='object'&&e&&'message' in e?String(e.message):String(e))
+     if (!current()) return
+     DataError(e instanceof Error?e.message:typeof e==='object'&&e&&'message' in e?String(e.message):String(e))
      throw e
    } finally {
      if (current()) Loading(false)
+     controller.abort()
      if (baseRead.current===controller) baseRead.current=null
    }
  }

@@ -1,6 +1,7 @@
 // Apply a deadline only to read requests, not mutations. Abort the actual fetch
 // and reject even if the underlying network operation fails to settle.
 export async function readWithTimeout(query, timeoutMs=20000, parentSignal){
+ if(parentSignal?.aborted)throw new Error('Chargement annulé.')
  const controller=new AbortController()
  let timer
  let onAbort
@@ -10,7 +11,6 @@ export async function readWithTimeout(query, timeoutMs=20000, parentSignal){
    controller.abort()
   }
   onAbort=()=>cancel('Chargement annulé.')
-  if(parentSignal?.aborted){onAbort();return}
   parentSignal?.addEventListener('abort',onAbort,{once:true})
   timer=setTimeout(()=>cancel('Le chargement a pris trop de temps. Réessaie.'),timeoutMs)
  })
