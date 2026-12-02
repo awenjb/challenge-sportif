@@ -181,3 +181,7 @@ Le champ public du responsable de la confidentialité s'appelle Contact. Il acce
 ## V0.7.0 — Tableau de bord
 
 042 : classement individuel et équipe, variations des points et des places par rapport aux activités datées jusqu'à hier (heure de Montréal), calcul partagé dans le cache de classement. Les données rétroactives et changements de composition/nom sont évalués avec l'état actuel : ce n'est pas un instantané historique de minuit. Pas de variation affichée pour les éditions fermées ou hors dates. Le détail hebdomadaire existant est déplacé dans Activités; seuls les sports pratiqués sont affichés, même si les points sont nuls. Appliquer 042 après 041 sur DEV puis PROD. Les succès et le fil d'équipe sont prévus dans les versions suivantes.
+
+## V0.7.1 — Mes derniers succès
+
+043 : trois derniers bonus effectivement attribués (groupe, QR, automatique et collectif), triés par date d'activité décroissante puis type et identifiant, comme le profil. Aucun nouveau mécanisme de récompense. Le RPC my_dashboard_summary renvoie aussi le total des bonus officiel pour l'accueil. Accès limité à l'inscription du compte actif; pas de données d'autres membres ni de nouvelle requête réseau. Les bonus sont recalculés selon les règles existantes, et peuvent disparaître après correction. Appliquer 043 après 042. Le fil d'équipe reste prévu en V0.7.2.

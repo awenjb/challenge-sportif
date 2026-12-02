@@ -702,3 +702,13 @@ footer{letter-spacing:.015em}
 
 /* Daily dashboard indicators use the existing metric palette. */
 .metric-card .daily-change{color:var(--brand);font-weight:700}.metric-team .daily-change{color:var(--blue-accent)}.score-card .daily-change{font-weight:750}.metric-week button.outline{margin-top:10px}
+
+/* Recent successes: reuse the current reward palette and achievement icon. */
+.success-list{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:0}
+.success-row{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.success-row:last-child{border-bottom:0;padding-bottom:0}
+.success-row .achievement-icon{color:var(--reward);background:var(--surface-2);display:grid;place-items:center;flex:none}
+.success-detail{display:grid;gap:4px;overflow-wrap:anywhere}
+.success-detail small{color:var(--muted)}
+.success-points{color:var(--reward);white-space:nowrap;font-variant-numeric:tabular-nums}
+@media(max-width:640px){.success-row{gap:8px}.success-row .achievement-icon{padding:5px}.success-points{font-size:.85rem}.success-detail small{font-size:.75rem}}
