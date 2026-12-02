@@ -124,22 +124,22 @@ returns jsonb language sql stable security definer set search_path='' set jit=of
    a.activity_date,a.submitted_at occurred_at,a.quantity,r.unit,null::numeric points,null::text icon
   from members m join public.activities a on a.challenge_id=p_challenge and a.user_id=m.user_id join public.rules r on r.id=a.rule_id
   union all
-  select 'qr:'||b.id::text,'bonus',m.user_id,null,m.name,e.title,b.activity_date,b.claimed_at,null,null,b.points,'bolt'
+  select 'qr:'||b.id::text,'bonus',m.user_id,null::uuid,m.name,e.title,b.activity_date,b.claimed_at,null::numeric,null::text,b.points,'bolt'
   from members m join public.bonus_claims b on b.challenge_id=p_challenge and b.user_id=m.user_id join public.bonus_events e on e.id=b.event_id
   union all
-  select 'group:'||m.user_id::text||':'||b.activity_date::text,'bonus',m.user_id,null,m.name,'Bonus de groupe',b.activity_date,null,null,null,b.points,'team'
+  select 'group:'||m.user_id::text||':'||b.activity_date::text,'bonus',m.user_id,null::uuid,m.name,'Bonus de groupe',b.activity_date,null::timestamptz,null::numeric,null::text,b.points,'team'
   from own o cross join lateral public.scoped_group_bonus_days(p_challenge,case when o.team_id is null then p_user else null end,o.team_id) b join members m on m.user_id=b.user_id
   union all
-  select 'auto:'||m.user_id::text||':'||b.bonus_id::text||':'||b.activity_date::text,'bonus',m.user_id,null,m.name,b.title,b.activity_date,null,null,null,b.points,'bolt'
+  select 'auto:'||m.user_id::text||':'||b.bonus_id::text||':'||b.activity_date::text,'bonus',m.user_id,null::uuid,m.name,b.title,b.activity_date,null::timestamptz,null::numeric,null::text,b.points,'bolt'
   from auto_days b join members m on m.user_id=b.user_id where b.criterion<>'team_points'
   union all
-  select distinct 'team-bonus:'||o.team_id::text||':'||b.bonus_id::text||':'||b.activity_date::text,'team_bonus',null,o.team_id,o.team_name,b.title,b.activity_date,null,null,null,b.points,'team'
+  select distinct 'team-bonus:'||o.team_id::text||':'||b.bonus_id::text||':'||b.activity_date::text,'team_bonus',null::uuid,o.team_id,o.team_name,b.title,b.activity_date,null::timestamptz,null::numeric,null::text,b.points,'team'
   from auto_days b cross join own o where b.criterion='team_points' and o.team_id is not null
   union all
-  select 'honor:'||m.user_id::text||':'||h.id,'honor',m.user_id,null,m.name,h.label,h.activity_date,null,null,null,null,h.icon
+  select 'honor:'||m.user_id::text||':'||h.id,'honor',m.user_id,null::uuid,m.name,h.label,h.activity_date,null::timestamptz,null::numeric,null::text,null::numeric,h.icon
   from honors h join members m on m.user_id=h.user_id where h.scope='personal'
   union all
-  select 'team-honor:'||o.team_id::text||':'||h.id,'team_honor',null,o.team_id,o.team_name,h.label,h.activity_date,null,null,null,null,h.icon
+  select 'team-honor:'||o.team_id::text||':'||h.id,'team_honor',null::uuid,o.team_id,o.team_name,h.label,h.activity_date,null::timestamptz,null::numeric,null::text,null::numeric,h.icon
   from honors h cross join own o where h.scope='team' and o.team_id is not null
  ), ordered as (
   -- Date-only entries have no exact time. Sort at the start of their
