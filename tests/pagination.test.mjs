@@ -13,3 +13,12 @@ test('empty response, network failure and stale scope',async()=>{
  const result=await fetchAllRows(async()=>{current=false;return {data:[1],error:null}},250,()=>current)
  assert.deepEqual(result.data,[])
 })
+
+test('duplicate activity IDs from overlapping pages are rejected',async()=>{
+ await assert.rejects(fetchAllRows(async(from)=>({data:from===0?[{id:'a'},{id:'b'}]:[{id:'b'}],error:null}),2),/historique a changé/)
+})
+test('a stale request does not publish an error in a new scope',async()=>{
+ let current=true
+ const result=await fetchAllRows(async()=>{current=false;return {data:null,error:new Error('old request')}},250,()=>current)
+ assert.deepEqual(result,{data:[],error:null})
+})
