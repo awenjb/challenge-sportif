@@ -1,6 +1,6 @@
 import {useMemo,useState} from 'react'
 import {Glyph,SportIcon} from './ui'
-import {addDays,monthCells,progression,shiftMonth,summarizeStats,weekWindow} from './profile-statistics.mjs'
+import {addDays,monthCells,progression,shiftMonth,summarizeStats,editionWeeks} from './profile-statistics.mjs'
 import type {ProfileStatistics} from './profile-statistics.mjs'
 
 const fmt=(n:number)=>new Intl.NumberFormat('fr-CA',{maximumFractionDigits:2}).format(n)
@@ -32,16 +32,18 @@ function Progression({stats}:{stats:ProfileStatistics}){
    <label className="profile-stat-range">Jour affiché<input type="range" aria-label="Jour affiché dans la progression" min={0} max={rows.length-1} value={active} disabled={rows.length<=1} onChange={e=>Index(Number(e.target.value))}/></label>
  </div>
 }
-function Weeks({stats}:{stats:ProfileStatistics}){
- const [offset,Offset]=useState(0)
- const rows=weekWindow(stats,offset)
- const hasOlder=weekWindow(stats,offset+1).length>0
- const max=Math.max(1,...rows.map(r=>r.points))
+function Weeks({stats,plannedEnd}:{stats:ProfileStatistics;plannedEnd?:string}){
+ const rows=useMemo(()=>editionWeeks(stats,plannedEnd),[stats,plannedEnd])
+ const max=rows.reduce((highest,row)=>Math.max(highest,row.points),1)
  if(!rows.length)return null
  return <div className="profile-stat-chart">
-  <div className="profile-stat-heading"><h4>Points par semaine</h4><div className="stat-navigation"><button type="button" className="outline" aria-label="Semaines précédentes" disabled={!hasOlder} onClick={()=>Offset(v=>v+1)}>‹</button><button type="button" className="outline" aria-label="Semaines suivantes" disabled={!offset} onClick={()=>Offset(v=>v-1)}>›</button></div></div>
-  <div className="profile-week-bars" style={{gridTemplateColumns:'repeat('+rows.length+', minmax(0,1fr))'}}>{rows.map(r=><div className="profile-week-bar" key={r.date} title={'Semaine du '+r.date+' : '+fmt(r.points)+' pts'}><strong>{fmt(r.points)}</strong><div className="profile-week-track"><span style={{height:Math.max(0,r.points/max*100)+'%'}}/></div><small>{short(r.date)}</small></div>)}</div>
-  <small>Semaines du lundi au dimanche · bonus compris</small>
+  <h4>Points par semaine</h4>
+  <div className="profile-week-scroll" tabIndex={0} role="region" aria-label="Toutes les semaines du challenge, défilement horizontal si nécessaire">
+   <div className="profile-week-bars" style={{gridTemplateColumns:'repeat('+rows.length+', minmax(54px,1fr))'}}>
+    {rows.map((r,i)=><div className={'profile-week-bar'+(r.future?' future':'')+(r.current?' current':'')} key={r.date} title={'Semaine '+(i+1)+' · '+r.date+' au '+addDays(r.date,6)+' · '+(r.future?'À venir':fmt(r.points)+' pts')} aria-label={'Semaine '+(i+1)+', du '+r.date+' au '+addDays(r.date,6)+' : '+(r.future?'à venir':fmt(r.points)+' points')}>{r.future?<strong>—</strong>:<strong>{fmt(r.points)}</strong>}<div className="profile-week-track"><span style={{height:Math.max(0,r.points/max*100)+'%'}}/></div><small>Sem. {i+1}</small><small>{short(r.date)}</small></div>)}
+   </div>
+  </div>
+  <small>Semaines du lundi au dimanche · bonus compris · — à venir</small>
  </div>
 }
 function Calendar({stats}:{stats:ProfileStatistics}){
@@ -63,7 +65,7 @@ function Calendar({stats}:{stats:ProfileStatistics}){
   {picked&&<div className="profile-stat-value"><span>{picked} · {selected?.activities??0} activité(s)</span><strong>{fmt(Number(selected?.sport_points??0)+Number(selected?.bonus_points??0))} pts</strong></div>}
  </div>
 }
-export default function ProfileStatisticsPanel({stats,total,bonusTotal,bonusCount}:{stats:ProfileStatistics;total:number;bonusTotal:number;bonusCount:number}){
+export default function ProfileStatisticsPanel({stats,plannedEnd,total,bonusTotal,bonusCount}:{stats:ProfileStatistics;plannedEnd?:string;total:number;bonusTotal:number;bonusCount:number}){
  const summary=useMemo(()=>summarizeStats(stats),[stats])
  const max=Math.max(1,Number(bonusTotal),...stats.sports.map(s=>Number(s.points)))
  return <details className="profile-statistics" open>
@@ -76,9 +78,9 @@ export default function ProfileStatisticsPanel({stats,total,bonusTotal,bonusCoun
     <div><small>Meilleure série</small><strong>{summary.best} j</strong></div>
     <div><small>Meilleure semaine</small><strong>{fmt(summary.bestWeek?.[1]??0)} pts</strong>{summary.bestWeek&&<small>Du {short(summary.bestWeek[0])} au {short(addDays(summary.bestWeek[0],6))}</small>}</div>
   </div>
+  {summary.elapsed>0&&<Progression stats={stats}/>}
+  <Weeks stats={stats} plannedEnd={plannedEnd}/>
   {summary.elapsed===0?<p className="sub">L’édition n’a pas encore commencé.</p>:<>
-    <Progression stats={stats}/>
-    <Weeks stats={stats}/>
     <div className="profile-stat-chart"><h4>Répartition par activité</h4>
       {!stats.sports.length&&!bonusCount&&<p className="sub">Aucune activité ou bonus pour le moment.</p>}
       {stats.sports.map(s=><div className="profile-stat-sport" key={s.rule_id}><div><span className="sport-name"><SportIcon label={s.label}/>{s.label}</span><small>{fmt(s.quantity)} {s.unit}</small><strong>{fmt(s.points)} pts</strong></div><div className="profile-stat-track"><span style={{width:Number(s.points)/max*100+'%'}}/></div></div>)}

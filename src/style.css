@@ -660,3 +660,13 @@ footer{letter-spacing:.015em}
 .calendar-legend .profile-calendar-day{width:13px;height:13px;min-height:0;aspect-ratio:1;border-radius:3px}
 .profile-stat-note{display:block;font-size:.76rem}
 @media(max-width:640px){.profile-stat-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.profile-statistics-body{padding:10px;gap:10px}.profile-progress-svg text{font-size:17px}.profile-week-bars{gap:3px}.profile-week-bar small{font-size:.55rem}.profile-calendar-day{min-height:32px}.profile-statistics-title{padding:10px}}
+
+/* Full-edition weekly chart: keep all week positions fixed, with scroll for long editions. */
+.profile-week-scroll{overflow-x:auto;padding-bottom:5px;scrollbar-width:thin}
+.profile-week-bars{width:100%;gap:6px}
+.profile-week-bar small{display:block;white-space:nowrap;font-size:.72rem}
+.profile-week-bar.future strong,.profile-week-bar.future small{color:var(--muted)}
+.profile-week-bar.future .profile-week-track{border:1px dashed var(--line);background:transparent}
+.profile-week-bar.current .profile-week-track{outline:1px solid var(--brand);outline-offset:-1px}
+.profile-week-bar.current small{color:var(--brand);font-weight:700}
+@media(max-width:640px){.profile-week-bar small{font-size:.65rem}.profile-week-bars{gap:4px}}

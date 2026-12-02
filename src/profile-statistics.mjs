@@ -42,3 +42,18 @@ export function weekWindow(stats,offset=0,size=12){
  const {weekly}=summarizeStats(stats)
  return Array.from({length:end-start},(_,i)=>{const date=addDays(first,(start+i)*7);return {date,points:weekly.get(date)??0}})
 }
+
+// The elapsed end is deliberately separate from the scheduled edition end.
+// Keep each Monday slot fixed from the first day to the last scheduled day.
+export function editionWeeks(stats,plannedEnd=stats.ends_on){
+ if(plannedEnd<stats.starts_on)return []
+ const first=weekStart(stats.starts_on),last=weekStart(plannedEnd)
+ const count=Math.floor((ms(last)-ms(first))/(7*DAY))+1
+ const {weekly}=summarizeStats(stats)
+ return Array.from({length:count},(_,i)=>{
+  const date=addDays(first,i*7)
+  const future=stats.ends_on<stats.starts_on||date>stats.ends_on
+  const current=!future&&stats.ends_on<plannedEnd&&addDays(date,6)>=stats.ends_on
+  return {date,points:future?0:weekly.get(date)??0,future,current}
+ })
+}
