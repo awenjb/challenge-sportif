@@ -4,6 +4,7 @@ select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000001'
 select set_config('test.mod_a',public.admin_create_edition('Moderation A',current_date-7,current_date+7,'')::text,true);
 select set_config('test.mod_b',public.admin_create_edition('Moderation B',current_date-7,current_date+7,'')::text,true);
 select public.admin_set_moderator_events('00000000-0000-0000-0000-000000000003',array[current_setting('test.mod_a')::uuid]);
+do $$begin if (public.admin_accounts('runner@example.test',0)->'rows'->0->>'moderated_events')::int is distinct from 1 then raise exception 'Moderator role missing from account list';end if;end$$;
 select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000003',true);
 do $$declare a uuid:=current_setting('test.mod_a')::uuid;b uuid:=current_setting('test.mod_b')::uuid;q uuid;begin
  if public.is_admin() or not public.can_manage_event(a) or public.can_manage_event(b) then raise exception 'Role scope invalid';end if;

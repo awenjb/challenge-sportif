@@ -22,6 +22,8 @@ end$$;
 create function public.admin_set_moderator_events(p_user uuid,p_events uuid[]) returns void language plpgsql security definer set search_path='' as $$
 begin
  if not public.is_admin() then raise exception 'Accès refusé';end if;
+ lock table public.admins in share row exclusive mode;
+ if not public.is_admin() then raise exception 'Accès refusé';end if;
  if p_user is null or p_events is null or array_position(p_events,null) is not null then raise exception 'Paramètres invalides';end if;
  perform 1 from public.profiles where id=p_user for update;
  if not found then raise exception 'Compte introuvable';end if;
@@ -347,5 +349,13 @@ create or replace function public.leaderboard(p_challenge uuid,p_week date,p_tea
  )
  select n,pts,wp from ranked where public.app_active() and exists(select 1 from public.challenges c where c.id=p_challenge and (c.status<>'draft' or public.can_manage_event(p_challenge))) order by pts desc,n
 $$;
+create or replace function public.admin_accounts(p_search text default '',p_offset integer default 0) returns jsonb language plpgsql stable security definer set search_path='' as $$
+declare result jsonb;
+begin
+ if not public.is_admin() then raise exception 'Accès refusé';end if;
+ select jsonb_build_object('rows',coalesce(jsonb_agg(to_jsonb(q)),'[]'::jsonb),'total',(select count(*) from public.profiles p join auth.users u on u.id=p.id where p.display_name ilike '%'||coalesce(p_search,'')||'%' or u.email ilike '%'||coalesce(p_search,'')||'%')) into result
+ from (select p.id,p.display_name,u.email,u.created_at,u.last_sign_in_at,p.suspended,exists(select 1 from public.admins a where a.user_id=p.id) is_admin,(select count(*) from public.event_moderators m where m.user_id=p.id) moderated_events from public.profiles p join auth.users u on u.id=p.id where p.display_name ilike '%'||coalesce(p_search,'')||'%' or u.email ilike '%'||coalesce(p_search,'')||'%' order by p.display_name,p.id limit 50 offset greatest(coalesce(p_offset,0),0)) q;
+ return result;
+end$$;
 notify pgrst,'reload schema';
 commit;
