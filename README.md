@@ -167,3 +167,5 @@ Migration 037 : modérateurs par édition (attribution via Administration > Util
 Le site est géré à titre individuel. Le champ SQL historique organization contient le nom public du responsable, sans supposer l’existence d’une organisation. Les modérateurs éventuels ne sont pas gestionnaires globaux du site.
 
 038 : corrige le cas d’un participant sans équipe (autorisation statistique toujours booléenne), limite l’empreinte de pagination aux données autorisées, applique le masquage par défaut côté interface, réinitialise les données en cas de changement de droits, recharge les droits de gestion sur focus et toutes les minutes en administration visible, réinitialise l’espace admin lors d’un changement d’édition, et sécurise les formulaires en cas d’échec de chargement. Appliquer après 037, y compris si 035 à 037 sont déjà installées.
+
+039 : contexte compte/permissions/éditions en un seul RPC, inscription/équipe en un RPC, instantané admin à calcul unique pour les scores et sans calcul de score pour les activités/barèmes, index de pagination des activités. Préserve admin_snapshot historique. Appliquer après 038 avant de déployer le frontend.

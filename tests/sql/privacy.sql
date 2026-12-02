@@ -1,4 +1,5 @@
 begin;
+insert into auth.users(id,email,raw_user_meta_data) values('00000000-0000-0000-0000-000000000004','privacy-test@example.test','{"display_name":"Sans équipe"}') on conflict(id) do nothing;
 set local role authenticated;
 select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000003',true);
 do $$declare c uuid:='10000000-0000-0000-0000-000000000001';target uuid:='00000000-0000-0000-0000-000000000002';j jsonb;begin

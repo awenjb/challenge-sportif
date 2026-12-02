@@ -91,27 +91,18 @@ function App(){
   if(!db||!session)return
   const uid=session.user.id,seq=++challengeRequest.current
   const current=()=>userScope.current===uid&&challengeRequest.current===seq
-  const [profileResult,adminResult]=await Promise.all([
-    readWithTimeout({abortSignal:signal=>db!.from('profiles').select('display_name,suspended').eq('id',uid).abortSignal(signal).maybeSingle()}),
-    readWithTimeout(db.rpc('my_management_access'))
-  ])
+  const access=must(await readWithTimeout(db.rpc('my_app_context'))) as {profile:{display_name:string;suspended:boolean};is_admin:boolean;event_ids:string[];challenges:Challenge[]}|null
   if(!current())return
-  const p=must(profileResult)
-  if(!p)throw Error('Profil utilisateur introuvable. Contacte le responsable du site.')
-  Profile(p.display_name);Suspended(Boolean(p.suspended))
-  const access=must(adminResult) as {is_admin:boolean;event_ids:string[]}
-  const admin=Boolean(access?.is_admin)
-  const ids=access?.event_ids??[]
-  Admin(admin?uid:'');Moderation({uid,ids})
-  let query=db.from('challenges').select('*').order('starts_on',{ascending:false})
-  if(!admin&&!ids.length)query=query.neq('status','draft')
-  const data=visibleEditions(must(await readWithTimeout(query)) as Challenge[],admin||ids.length>0).filter(c=>c.status!=='draft'||admin||ids.includes(c.id))
-  if(!current())return
-  C(data);SC(old=>data.some(c=>c.id===old)?old:data[0]?.id??'')
+  if(!access){Admin('');Moderation({uid:'',ids:[]});C([]);SC('');throw Error('Profil utilisateur introuvable. Contacte le responsable du site.')}
+  const admin=access.is_admin===true,ids=access.event_ids??[],data=access.challenges??[]
+  Profile(access.profile.display_name);Suspended(Boolean(access.profile.suspended))
+  Admin(admin?uid:'');Moderation(old=>old.uid===uid&&old.ids.join('|')===ids.join('|')?old:{uid,ids})
+  C(old=>JSON.stringify(old)===JSON.stringify(data)?old:data)
+  SC(old=>data.some(c=>c.id===old)?old:data[0]?.id??'')
  }
  const managementRefresh=useRef(loadChallenges)
  managementRefresh.current=loadChallenges
- useEffect(()=>{if(!session||page!=='challenge'||tab!=='Administration')return;const refresh=()=>{void managementRefresh.current().catch(safe)};refresh();window.addEventListener('focus',refresh);const timer=window.setInterval(()=>{if(!document.hidden)refresh()},60000);return()=>{window.removeEventListener('focus',refresh);window.clearInterval(timer)}},[session?.user.id,page,tab])
+ useEffect(()=>{if(!session||page!=='challenge'||tab!=='Administration')return;return startVisibleRefresh({document,window,interval:60000,refresh:()=>managementRefresh.current().catch(safe)})},[session?.user.id,page,tab])
  // Only the active screen requests its supplementary data.
  async function refreshRankings(id: string, force = false): Promise<void> {
    if (!db || !session || !id || !participantPage || viewScope.current !== viewKey) return
@@ -182,13 +173,10 @@ function App(){
    const current = () => !controller.signal.aborted && scope.current === key && request.current === seq
    Loading(true); DataError('')
    try {
-     const [membership, myTeam] = await Promise.all([
-       read({abortSignal:signal=>db!.from('memberships').select('team_id').eq('challenge_id',id).eq('user_id',session.user!.id).abortSignal(signal).maybeSingle()}),
-       read(db.rpc('my_team',{p_challenge:id}))
-     ])
+     const context=must(await read(db.rpc('my_edition_context',{p_challenge:id}))) as {member:Member;team:Team|null}|null
      if (!current()) return
-     const member = must(membership)
-     const team = (must(myTeam) as Team[])[0]??null
+     const member=context?.member??null
+     const team=context?.team??null
      let sports: Rule[] = []
      let history: Activity[] = []
      let bonusHistory: BonusActivity[] = []

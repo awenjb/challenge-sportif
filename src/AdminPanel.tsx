@@ -38,10 +38,11 @@ function Pager({offset,total,change}:{offset:number;total:number;change:(n:numbe
  return <div className="admin-actions"><button disabled={offset===0} onClick={()=>change(Math.max(0,offset-50))}>Précédent</button><span>{total?offset+1:0}–{Math.min(offset+50,total)} / {total}</span><button disabled={offset+50>=total} onClick={()=>change(offset+50)}>Suivant</button></div>
 }
 export default function AdminPanel({cid,userId,week,onChange,globalAdmin,editions}:{cid:string;userId:string;week:string;onChange:()=>Promise<void>;globalAdmin:boolean;editions:Challenge[]}){
- const [tab,setTab]=useState('Vue générale'),[snapshot,SS]=useState<Snapshot|null>(null),[accounts,SA]=useState<Page<Account>>(emptyPage),[acts,AC]=useState<Page<Activity>>(emptyPage),[audit,AU]=useState<Audit[]>([]),[query,Q]=useState(''),[search,SQ]=useState(''),[offset,O]=useState(0),[ao,AO]=useState(0),[filter,F]=useState(''),[busy,B]=useState(false),[message,M]=useState(''),[error,E]=useState(''),[revision,R]=useState(0)
+ const [tab,setTab]=useState('Vue générale'),[snapshot,SS]=useState<Snapshot|null>(null),[loadedSection,LoadedSection]=useState<string|null>(null),[accounts,SA]=useState<Page<Account>>(emptyPage),[acts,AC]=useState<Page<Activity>>(emptyPage),[audit,AU]=useState<Audit[]>([]),[query,Q]=useState(''),[search,SQ]=useState(''),[offset,O]=useState(0),[ao,AO]=useState(0),[filter,F]=useState(''),[busy,B]=useState(false),[message,M]=useState(''),[error,E]=useState(''),[revision,R]=useState(0)
  const [newName,NN]=useState(''),[description,Desc]=useState(''),[start,ST]=useState(''),[end,EN]=useState('')
  const [edition,Edition]=useState<Challenge|null>(null),[editionError,EditionError]=useState(''),[editionLoading,EditionLoading]=useState(false),[snapshotError,SnapshotError]=useState(''),[snapshotLoading,SnapshotLoading]=useState(false),[retry,Retry]=useState(0)
- const needsSnapshot=['Vue générale','Équipes','Activités','Barèmes','Exports'].includes(tab)
+ const snapshotSection=tab==='Barèmes'?'rules':tab==='Activités'?'activities':['Vue générale','Équipes','Exports'].includes(tab)?'scores':null
+ const needsSnapshot=snapshotSection!==null
  const needsEdition=tab==='Paramètres'||tab==='Bonus'||(globalAdmin&&tab==='Créer un événement')
  useEffect(()=>{
   let alive=true
@@ -64,21 +65,21 @@ export default function AdminPanel({cid,userId,week,onChange,globalAdmin,edition
   SS(null);SnapshotError('');SnapshotLoading(true)
   const timer=window.setTimeout(()=>{if(alive){alive=false;controller.abort();SnapshotLoading(false);SnapshotError('Le chargement des données a pris trop de temps. Réessaie.')}},20000)
   void (async()=>{try{
-   const {data,error}=await db!.rpc('admin_snapshot',{p_challenge:cid,p_week:week}).abortSignal(controller.signal)
+   const {data,error}=await db!.rpc('admin_panel_snapshot',{p_challenge:cid,p_week:week,p_section:snapshotSection}).abortSignal(controller.signal)
    if(error)throw error
    if(!data)throw Error('Données de l’édition introuvables')
-   if(alive)SS(data as Snapshot)
+   if(alive){SS(data as Snapshot);LoadedSection(snapshotSection)}
   }catch(e){if(alive)SnapshotError(err(e))}finally{window.clearTimeout(timer);if(alive)SnapshotLoading(false)}})()
   return()=>{alive=false;window.clearTimeout(timer);controller.abort()}
- },[cid,week,needsSnapshot,revision,retry])
- useEffect(()=>{let alive=true;if(tab==='Utilisateurs')rpc<Page<Account>>('admin_accounts',{p_search:search,p_offset:offset}).then(x=>{if(alive)SA(x)}).catch(e=>{if(alive)E(err(e))});return()=>{alive=false}},[tab,search,offset,revision])
+ },[cid,week,snapshotSection,revision,retry])
+ useEffect(()=>{let alive=true;if(tab==='Utilisateurs'){SA(emptyPage);rpc<Page<Account>>('admin_accounts',{p_search:search,p_offset:offset}).then(x=>{if(alive)SA(x)}).catch(e=>{if(alive)E(err(e))})}return()=>{alive=false}},[tab,search,offset,revision])
  useEffect(()=>{let alive=true;AC(emptyPage);if(cid&&tab==='Activités')rpc<Page<Activity>>('admin_activities',{p_challenge:cid,p_offset:ao,p_user:filter||null}).then(x=>{if(alive)AC(x)}).catch(e=>{if(alive)E(err(e))});return()=>{alive=false}},[cid,tab,ao,filter,revision])
  useEffect(()=>{AO(0);F('')},[cid])
  useEffect(()=>{let alive=true;if(tab==='Journal')rpc<Audit[]>('admin_audit_recent').then(x=>{if(alive)AU(x)}).catch(e=>{if(alive)E(err(e))});return()=>{alive=false}},[tab,revision])
  async function run(fn:()=>Promise<unknown>){B(true);M('');E('');try{await fn();R(x=>x+1);M('Modification enregistrée.');try{await onChange()}catch(e){E('Modification enregistrée, mais actualisation incomplète : '+err(e))}}catch(e){E(err(e))}finally{B(false)}}
  const action=(name:string,data:Record<string,unknown>)=>run(()=>rpc('admin_action',{p_action:name,p_data:{challenge_id:cid,...data}}))
  const status=(value:string)=>run(()=>rpc('admin_set_status',{p_challenge:cid,p_status:value}))
- const s=snapshot?.challenge.id===cid?snapshot:null
+ const s=snapshot?.challenge.id===cid&&loadedSection===snapshotSection?snapshot:null
  const c=needsEdition?(edition?.id===cid?edition:null):s?.challenge
  const retryLoad=()=>Retry(v=>v+1)
  const loadNotice=(loading:boolean,error:string)=><div className="admin-actions" role={error?'alert':'status'}><span>{error|| (loading?'Chargement de l’édition…':'Données de l’édition indisponibles.')}</span>{!loading&&<button type="button" className="outline" onClick={retryLoad}>Réessayer</button>}</div>
