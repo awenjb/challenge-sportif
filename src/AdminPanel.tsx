@@ -37,27 +37,16 @@ const emptyPage={rows:[],total:0}
 function Pager({offset,total,change}:{offset:number;total:number;change:(n:number)=>void}){
  return <div className="admin-actions"><button disabled={offset===0} onClick={()=>change(Math.max(0,offset-50))}>Précédent</button><span>{total?offset+1:0}–{Math.min(offset+50,total)} / {total}</span><button disabled={offset+50>=total} onClick={()=>change(offset+50)}>Suivant</button></div>
 }
-export default function AdminPanel({cid,userId,week,onChange,globalAdmin,editions}:{cid:string;userId:string;week:string;onChange:()=>Promise<void>;globalAdmin:boolean;editions:Challenge[]}){
+export default function AdminPanel({cid,userId,week,onChange,onHomeSaved,globalAdmin,editions}:{cid:string;userId:string;week:string;onChange:()=>Promise<void>;onHomeSaved:()=>Promise<void>;globalAdmin:boolean;editions:Challenge[]}){
  const [tab,setTab]=useState('Vue générale'),[snapshot,SS]=useState<Snapshot|null>(null),[loadedSection,LoadedSection]=useState<string|null>(null),[accounts,SA]=useState<Page<Account>>(emptyPage),[acts,AC]=useState<Page<Activity>>(emptyPage),[audit,AU]=useState<Audit[]>([]),[query,Q]=useState(''),[search,SQ]=useState(''),[offset,O]=useState(0),[ao,AO]=useState(0),[filter,F]=useState(''),[busy,B]=useState(false),[message,M]=useState(''),[error,E]=useState(''),[revision,R]=useState(0)
  const [newName,NN]=useState(''),[description,Desc]=useState(''),[start,ST]=useState(''),[end,EN]=useState('')
- const [edition,Edition]=useState<Challenge|null>(null),[editionError,EditionError]=useState(''),[editionLoading,EditionLoading]=useState(false),[snapshotError,SnapshotError]=useState(''),[snapshotLoading,SnapshotLoading]=useState(false),[retry,Retry]=useState(0)
+ const [snapshotError,SnapshotError]=useState(''),[snapshotLoading,SnapshotLoading]=useState(false),[retry,Retry]=useState(0)
  const snapshotSection=tab==='Barèmes'?'rules':tab==='Activités'?'activities':['Vue générale','Équipes','Exports'].includes(tab)?'scores':null
  const needsSnapshot=snapshotSection!==null
  const needsEdition=tab==='Paramètres'||tab==='Bonus'||(globalAdmin&&tab==='Créer un événement')
- useEffect(()=>{
-  let alive=true
-  if(!needsEdition||!cid||!db){EditionLoading(false);return}
-  const controller=new AbortController()
-  Edition(null);EditionError('');EditionLoading(true)
-  const timer=window.setTimeout(()=>{if(alive){alive=false;controller.abort();EditionLoading(false);EditionError('Le chargement de l’édition a pris trop de temps. Réessaie.')}},15000)
-  void (async()=>{try{
-   const {data,error}=await db!.from('challenges').select('*').eq('id',cid).abortSignal(controller.signal).single()
-   if(error)throw error
-   if(!data)throw Error('Édition introuvable')
-   if(alive)Edition(data as Challenge)
-  }catch(e){if(alive)EditionError(err(e))}finally{window.clearTimeout(timer);if(alive)EditionLoading(false)}})()
-  return()=>{alive=false;window.clearTimeout(timer);controller.abort()}
- },[cid,needsEdition,revision,retry])
+ const edition=editions.find(e=>e.id===cid)??null
+ const editionLoading=false,editionError=''
+ const snapshotWeek=snapshotSection==='scores'?week:'1970-01-05'
  useEffect(()=>{
   let alive=true
   if(!needsSnapshot||!cid||!db){SnapshotLoading(false);return}
@@ -65,18 +54,18 @@ export default function AdminPanel({cid,userId,week,onChange,globalAdmin,edition
   SS(null);SnapshotError('');SnapshotLoading(true)
   const timer=window.setTimeout(()=>{if(alive){alive=false;controller.abort();SnapshotLoading(false);SnapshotError('Le chargement des données a pris trop de temps. Réessaie.')}},20000)
   void (async()=>{try{
-   const {data,error}=await db!.rpc('admin_panel_snapshot',{p_challenge:cid,p_week:week,p_section:snapshotSection}).abortSignal(controller.signal)
+   const {data,error}=await db!.rpc('admin_panel_snapshot',{p_challenge:cid,p_week:snapshotWeek,p_section:snapshotSection}).abortSignal(controller.signal)
    if(error)throw error
    if(!data)throw Error('Données de l’édition introuvables')
    if(alive){SS(data as Snapshot);LoadedSection(snapshotSection)}
   }catch(e){if(alive)SnapshotError(err(e))}finally{window.clearTimeout(timer);if(alive)SnapshotLoading(false)}})()
   return()=>{alive=false;window.clearTimeout(timer);controller.abort()}
- },[cid,week,snapshotSection,revision,retry])
+ },[cid,snapshotWeek,snapshotSection,revision,retry])
  useEffect(()=>{let alive=true;if(tab==='Utilisateurs'){SA(emptyPage);rpc<Page<Account>>('admin_accounts',{p_search:search,p_offset:offset}).then(x=>{if(alive)SA(x)}).catch(e=>{if(alive)E(err(e))})}return()=>{alive=false}},[tab,search,offset,revision])
  useEffect(()=>{let alive=true;AC(emptyPage);if(cid&&tab==='Activités')rpc<Page<Activity>>('admin_activities',{p_challenge:cid,p_offset:ao,p_user:filter||null}).then(x=>{if(alive)AC(x)}).catch(e=>{if(alive)E(err(e))});return()=>{alive=false}},[cid,tab,ao,filter,revision])
  useEffect(()=>{AO(0);F('')},[cid])
  useEffect(()=>{let alive=true;if(tab==='Journal')rpc<Audit[]>('admin_audit_recent').then(x=>{if(alive)AU(x)}).catch(e=>{if(alive)E(err(e))});return()=>{alive=false}},[tab,revision])
- async function run(fn:()=>Promise<unknown>){B(true);M('');E('');try{await fn();R(x=>x+1);M('Modification enregistrée.');try{await onChange()}catch(e){E('Modification enregistrée, mais actualisation incomplète : '+err(e))}}catch(e){E(err(e))}finally{B(false)}}
+ async function run(fn:()=>Promise<unknown>){if(busy)return;B(true);M('');E('');try{await fn();M('Modification enregistrée.');try{await onChange()}catch(e){E('Modification enregistrée, mais actualisation incomplète : '+err(e))}finally{R(x=>x+1)}}catch(e){E(err(e))}finally{B(false)}}
  const action=(name:string,data:Record<string,unknown>)=>run(()=>rpc('admin_action',{p_action:name,p_data:{challenge_id:cid,...data}}))
  const status=(value:string)=>run(()=>rpc('admin_set_status',{p_challenge:cid,p_status:value}))
  const s=snapshot?.challenge.id===cid&&loadedSection===snapshotSection?snapshot:null
@@ -85,9 +74,9 @@ export default function AdminPanel({cid,userId,week,onChange,globalAdmin,edition
  const loadNotice=(loading:boolean,error:string)=><div className="admin-actions" role={error?'alert':'status'}><span>{error|| (loading?'Chargement de l’édition…':'Données de l’édition indisponibles.')}</span>{!loading&&<button type="button" className="outline" onClick={retryLoad}>Réessayer</button>}</div>
  const navGroups=[...(globalAdmin?[{label:'Gestion générale',tabs:['Page générale','Utilisateurs','Créer un événement','Confidentialité','Journal']}]:[]),{label:'Gestion des événements',tabs:['Paramètres','Vue générale','Équipes','Activités','Bonus','Barèmes','Exports']}]
  const exportRanks=(team:boolean)=>{if(!s)return;download('classement-'+(team?'equipes':'individuel')+'.csv',[['Nom','Points cumulés','Points semaine'],...(team?s.team_ranks:s.individual).map(r=>[r.name,r.points,r.weekly_points])])}
- async function exportActivities(){if(!cid)return;B(true);E('');try{const rows:Activity[]=[];let n=0;while(true){const page=await rpc<Page<Activity>>('admin_activities',{p_challenge:cid,p_offset:n,p_user:null});rows.push(...page.rows);n+=page.rows.length;if(n>=page.total||!page.rows.length)break}download('activites.csv',[['Participant','Date','Activité','Quantité','Unité'],...rows.map(r=>[r.display_name,r.activity_date,r.label,r.quantity,r.unit])])}catch(e){E(err(e))}finally{B(false)}}
+ async function exportActivities(){if(!cid)return;B(true);E('');try{const rows:Activity[]=[];let n=0;while(true){const page=await rpc<{rows:Activity[]}>('admin_activities_export_page',{p_challenge:cid,p_offset:n});rows.push(...page.rows);n+=page.rows.length;if(page.rows.length<500)break}download('activites.csv',[['Participant','Date','Activité','Quantité','Unité'],...rows.map(r=>[r.display_name,r.activity_date,r.label,r.quantity,r.unit])])}catch(e){E(err(e))}finally{B(false)}}
  return <section className="admin-panel"><h2 className="section-title section-title-blue"><Glyph name="settings"/>Administration</h2><p className="sub">{globalAdmin?'Gestion de la plateforme et de l’édition sélectionnée.':'Modération — gestion des événements attribués.'}</p><nav className="admin-nav admin-nav-grouped" aria-label="Administration">{navGroups.map(group=><div className="admin-nav-group" role="group" aria-label={group.label} key={group.label}><span className="admin-nav-label">{group.label}{group.label==='Gestion des événements'&&<span style={{fontWeight:500,letterSpacing:'normal'}}> · {editions.find(e=>e.id===cid)?.name??'Aucune édition sélectionnée'}</span>}</span><div className="admin-nav-items">{group.tabs.map(n=><button type="button" key={n} className={tab===n?'selected':''} aria-current={tab===n?'page':undefined} onClick={()=>{setTab(n);E('');M('')}}>{n}</button>)}</div></div>)}</nav>{error&&<p role="alert" className="admin-error">{error}</p>}{message&&<p role="status" className="notice">{message}</p>}
- {tab==='Confidentialité'?<PrivacyAdmin/>:tab==='Page générale'?<HomeEditor onSaved={onChange}/>:tab==='Utilisateurs'?<><h3>Comptes utilisateurs ({accounts.total})</h3><form className="admin-actions" onSubmit={e=>{e.preventDefault();O(0);SQ(query)}}><label>Rechercher un nom ou courriel<input value={query} onChange={e=>Q(e.target.value)}/></label><button>Rechercher</button></form><div className="scroll"><table><thead><tr><th>Nom / courriel</th><th>Inscription</th><th>Dernière connexion</th><th>Rôle</th><th>État</th><th>Actions</th></tr></thead><tbody>{accounts.rows.map(a=><tr key={a.id}><td>{a.display_name}<br/><small>{a.email}</small></td><td>{a.created_at?.slice(0,10)}</td><td>{a.last_sign_in_at?.slice(0,10)??'—'}</td><td>{a.is_admin?'Administrateur':Number(a.moderated_events)>0?'Modérateur ('+a.moderated_events+')':'Participant'}</td><td>{a.suspended?'Suspendu':'Actif'}</td><td>{a.id===userId?'Ton compte':<><button disabled={busy||a.suspended} className="outline" onClick={()=>{if(confirm((a.is_admin?'Retirer':'Attribuer')+' les droits administrateur ?'))void action('set_role',{user_id:a.id,value:!a.is_admin})}}>{a.is_admin?'Retirer admin':'Promouvoir'}</button>{!a.is_admin&&<ModeratorAssignment key={a.id} account={a} editions={editions} disabled={busy} onSaved={async()=>{R(x=>x+1);await onChange()}}/>}<button disabled={busy||a.is_admin} className="outline" onClick={()=>{if(confirm(a.suspended?'Réactiver ce compte ?':'Suspendre les accès de ce compte ?'))void action('suspend',{user_id:a.id,value:!a.suspended})}}>{a.suspended?'Réactiver':'Suspendre'}</button></>}</td></tr>)}</tbody></table></div><Pager offset={offset} total={accounts.total} change={O}/><p>La suspension bloque l’accès aux challenges et les écritures, pas la connexion Supabase. Les données historiques sont conservées.</p></>:tab==='Paramètres'?
+ {tab==='Confidentialité'?<PrivacyAdmin/>:tab==='Page générale'?<HomeEditor onSaved={onHomeSaved}/>:tab==='Utilisateurs'?<><h3>Comptes utilisateurs ({accounts.total})</h3><form className="admin-actions" onSubmit={e=>{e.preventDefault();O(0);SQ(query)}}><label>Rechercher un nom ou courriel<input value={query} onChange={e=>Q(e.target.value)}/></label><button>Rechercher</button></form><div className="scroll"><table><thead><tr><th>Nom / courriel</th><th>Inscription</th><th>Dernière connexion</th><th>Rôle</th><th>État</th><th>Actions</th></tr></thead><tbody>{accounts.rows.map(a=><tr key={a.id}><td>{a.display_name}<br/><small>{a.email}</small></td><td>{a.created_at?.slice(0,10)}</td><td>{a.last_sign_in_at?.slice(0,10)??'—'}</td><td>{a.is_admin?'Administrateur':Number(a.moderated_events)>0?'Modérateur ('+a.moderated_events+')':'Participant'}</td><td>{a.suspended?'Suspendu':'Actif'}</td><td>{a.id===userId?'Ton compte':<><button disabled={busy||a.suspended} className="outline" onClick={()=>{if(confirm((a.is_admin?'Retirer':'Attribuer')+' les droits administrateur ?'))void action('set_role',{user_id:a.id,value:!a.is_admin})}}>{a.is_admin?'Retirer admin':'Promouvoir'}</button>{!a.is_admin&&<ModeratorAssignment key={a.id} account={a} editions={editions} disabled={busy} onSaved={async()=>{R(x=>x+1);await onChange()}}/>}<button disabled={busy||a.is_admin} className="outline" onClick={()=>{if(confirm(a.suspended?'Réactiver ce compte ?':'Suspendre les accès de ce compte ?'))void action('suspend',{user_id:a.id,value:!a.suspended})}}>{a.suspended?'Réactiver':'Suspendre'}</button></>}</td></tr>)}</tbody></table></div><Pager offset={offset} total={accounts.total} change={O}/><p>La suspension bloque l’accès aux challenges et les écritures, pas la connexion Supabase. Les données historiques sont conservées.</p></>:tab==='Paramètres'?
  <div className="admin-challenge-layout" style={{gridTemplateColumns:'minmax(0,1fr)'}}>
    <section className="admin-challenge-card admin-challenge-current" aria-labelledby="selected-challenge-title">
      <div className="admin-challenge-card-heading">

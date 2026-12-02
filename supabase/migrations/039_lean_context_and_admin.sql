@@ -60,5 +60,16 @@ revoke execute on function public.my_app_context(),public.my_edition_context(uui
 grant execute on function public.my_app_context(),public.my_edition_context(uuid),public.admin_panel_snapshot(uuid,date,text) to authenticated;
 create index if not exists activities_admin_challenge_date on public.activities(challenge_id,activity_date desc,id);
 create index if not exists activities_admin_challenge_user_date on public.activities(challenge_id,user_id,activity_date desc,id);
+-- Exports use bounded pages of 500, without repeating an exact COUNT on every page.
+create function public.admin_activities_export_page(p_challenge uuid,p_offset integer) returns jsonb language plpgsql stable security definer set search_path='' as $$
+begin
+ if not public.can_manage_event(p_challenge) then raise exception 'Accès refusé';end if;
+ return (select jsonb_build_object('rows',coalesce(jsonb_agg(to_jsonb(q) order by q.activity_date desc,q.id),'[]'::jsonb))
+ from (select a.id,a.user_id,p.display_name,a.rule_id,r.label,r.unit,a.activity_date,a.quantity
+ from public.activities a join public.profiles p on p.id=a.user_id join public.rules r on r.id=a.rule_id
+ where a.challenge_id=p_challenge order by a.activity_date desc,a.id limit 500 offset greatest(coalesce(p_offset,0),0)) q);
+end$$;
+revoke execute on function public.admin_activities_export_page(uuid,integer) from public,anon,authenticated;
+grant execute on function public.admin_activities_export_page(uuid,integer) to authenticated;
 notify pgrst,'reload schema';
 commit;
