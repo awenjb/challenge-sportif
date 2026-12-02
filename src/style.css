@@ -334,3 +334,82 @@ footer{letter-spacing:.015em}
     margin-left: 0;
   }
 }
+
+/* Bonus administration and editorial event highlights. */
+.bonus-management {
+  display: grid;
+  gap: 16px;
+}
+.bonus-management > p { margin: 0; }
+.bonus-admin-category {
+  padding: 16px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  border-radius: 14px;
+  min-width: 0;
+}
+.bonus-admin-category > h3:first-child { color: var(--reward); margin-top: 0; }
+.bonus-create { margin: 10px 0 16px; }
+.bonus-create > summary { cursor: pointer; color: var(--brand); font-weight: 750; }
+.bonus-create > form { margin-top: 10px; }
+.bonus-feature-toggle {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 10px;
+  border-radius: 9px;
+  width: fit-content;
+  max-width: 100%;
+  background: var(--reward-bg);
+  color: var(--reward);
+  font-size: .84rem;
+  margin: 8px 0 12px;
+}
+.bonus-feature-toggle svg { flex: none; }
+.featured-events {
+  background: var(--reward-bg);
+  border: 1px solid var(--reward-line);
+}
+.featured-events-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.featured-events-heading h2 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--reward);
+  margin: 0;
+}
+.featured-events-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+  gap: 12px;
+}
+.featured-event {
+  min-width: 0;
+  padding: 14px;
+  border: 1px solid var(--reward-line);
+  border-radius: 12px;
+  background: var(--surface);
+  overflow-wrap: anywhere;
+}
+.featured-event-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: start;
+  gap: 10px;
+}
+.featured-event-heading > div { min-width: 0; }
+.featured-event-heading h3 { margin: 3px 0 5px; }
+.featured-event-heading small, .featured-event-heading strong { color: var(--reward); }
+.featured-event-heading strong { flex: none; font-weight: 850; white-space: nowrap; }
+.featured-event p { margin: 7px 0 0; font-size: .83rem; white-space: pre-wrap; }
+@media(max-width:640px) {
+  .bonus-admin-category { padding: 10px; }
+  .featured-event { padding: 11px; }
+}
