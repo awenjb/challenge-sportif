@@ -21,3 +21,10 @@ test('parent cancellation aborts the read immediately',async()=>{
 test('network errors are propagated without retrying a write',async()=>{
  await assert.rejects(readWithTimeout({abortSignal:async()=>{throw Error('network')}},100),/network/)
 })
+
+test('already cancelled parent never starts a new read',async()=>{
+ const parent=new AbortController();parent.abort()
+ let called=false
+ await assert.rejects(readWithTimeout({abortSignal:async()=>{called=true;return {data:[],error:null}}},100,parent.signal),/annulé/)
+ assert.equal(called,false)
+})
