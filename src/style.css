@@ -472,7 +472,9 @@ footer{letter-spacing:.015em}
   border-left: 4px solid var(--brand);
   padding: 16px 20px;
 }
-.edition-intro-card h2 { margin: 0; overflow-wrap: anywhere; }
+.edition-intro-heading { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 10px; }
+.edition-intro-card h2 { margin: 0; min-width: 0; overflow-wrap: anywhere; }
+.member-edition-context > .status-chip { align-self: center; }
 .edition-intro-card p {
   color: var(--muted);
   margin: 8px 0 0;
@@ -692,3 +694,8 @@ footer{letter-spacing:.015em}
 .team-bonus-progress{display:grid;gap:10px;margin:18px 0}.team-bonus-progress-card{padding:14px;border:1px solid var(--reward-line);background:var(--reward-bg);border-radius:14px;min-width:0}.team-bonus-progress-card h4{margin:0;overflow-wrap:anywhere}.team-bonus-progress-card .section-heading{flex-wrap:wrap;gap:6px}.team-bonus-progress-card .sub{margin:4px 0 10px}.team-bonus-member-progress{display:grid;gap:5px;margin-top:10px}.team-bonus-member-progress>div:first-child{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:.84rem}.team-bonus-member-progress>div:first-child>span{display:flex;align-items:center;gap:5px;min-width:0;overflow-wrap:anywhere}.team-bonus-member-progress strong{white-space:nowrap;font-variant-numeric:tabular-nums}.team-bonus-complete{display:inline-flex;align-items:center;gap:4px;color:var(--brand);font-size:.8rem;font-weight:750}
 
 .profile-streak-bonuses{display:grid;gap:10px}.profile-streak-bonuses h4{margin:0}.profile-streak-bonuses .progress-track{margin:8px 0 5px}.profile-streak-bonuses .team-bonus-progress-card>small{display:block;margin-top:6px}
+
+.privacy-page{max-width:850px;margin:auto}.privacy-page h2{font-size:1.2rem;margin:22px 0 8px}.privacy-page p{overflow-wrap:anywhere}.privacy-page .admin-block{margin-top:18px}.privacy-page .admin-block h2{margin-top:0}footer .link{margin-left:8px;color:inherit}
+
+/* Separate platform-wide administration from edition-specific operations. */
+.admin-nav.admin-nav-grouped{display:grid;gap:10px;padding:8px 0 12px}.admin-nav-group{display:grid;gap:5px;min-width:0}.admin-nav-group+.admin-nav-group{border-top:1px solid var(--line);padding-top:10px}.admin-nav-label{color:var(--muted);font-size:.75rem;font-weight:700;letter-spacing:.04em;padding:0 12px}.admin-nav-items{display:flex;flex-wrap:wrap;gap:4px;min-width:0}.admin-nav-items button{max-width:100%;text-align:left}
