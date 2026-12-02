@@ -43,7 +43,7 @@ function Weeks({stats,plannedEnd}:{stats:ProfileStatistics;plannedEnd?:string}){
     {rows.map((r,i)=><div className={'profile-week-bar'+(r.future?' future':'')+(r.current?' current':'')} key={r.date} title={'Semaine '+(i+1)+' · '+r.date+' au '+addDays(r.date,6)+' · '+(r.future?'À venir':fmt(r.points)+' pts · Activités : '+fmt(r.sportPoints)+' · Bonus : '+fmt(r.bonusPoints))} aria-label={'Semaine '+(i+1)+', du '+r.date+' au '+addDays(r.date,6)+' : '+(r.future?'à venir':fmt(r.points)+' points, activités : '+fmt(r.sportPoints)+', bonus : '+fmt(r.bonusPoints))}>{r.future?<strong>—</strong>:<strong>{fmt(r.points)}</strong>}<div className="profile-week-track"><span className="week-sport" style={{height:Math.max(0,r.sportPoints/max*100)+'%'}}/><span className="week-bonus" style={{height:Math.max(0,r.bonusPoints/max*100)+'%'}}/></div><small>Sem. {i+1}</small><small>{short(r.date)}</small></div>)}
    </div>
   </div>
-  <div className="profile-week-legend"><span><i className="week-sport"/>Activités</span><span><i className="week-bonus"/>Bonus</span><small>— à venir</small></div>
+  <div className="profile-week-legend"><span><i className="week-sport"/>Activités</span><span><i className="week-bonus"/>Bonus</span></div>
   <small>Semaines du lundi au dimanche</small>
  </div>
 }
