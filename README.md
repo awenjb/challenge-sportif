@@ -171,3 +171,5 @@ Le site est géré à titre individuel. Le champ SQL historique organization con
 039 : contexte compte/permissions/éditions en un seul RPC, inscription/équipe en un RPC, instantané admin à calcul unique pour les scores et sans calcul de score pour les activités/barèmes, index de pagination des activités. Préserve admin_snapshot historique. Appliquer après 038 avant de déployer le frontend.
 
 Compléments 039 : exports CSV par lots de 500 (sans COUNT répété), édition administrative réutilisée depuis le contexte du compte, pas de requête de page générale après chaque modification, chargement différé des composants AdminPanel et ParticipantProfile. La migration 039 est encore en DEV et doit être appliquée dans sa version finale.
+
+040 : nom de compte dans Mon compte, nom facultatif propre à chaque inscription, réinitialisable depuis Profil. Les noms personnalisés sont utilisés dans les profils, classements, équipes, meilleurs amis, administration et exports de l’édition. Le nom du compte reste global; aucun score ni identifiant modifié. Appliquer après 039.
