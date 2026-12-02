@@ -756,3 +756,6 @@ footer{letter-spacing:.015em}
 @media(max-width:420px){.medal-collection{grid-template-columns:repeat(3,minmax(0,1fr))}}
 
 .success-order-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px}.success-order-heading h3{margin:0;min-width:0}.success-order-number{color:var(--muted);font-size:.85rem;font-variant-numeric:tabular-nums;flex:none}.success-order-actions{display:flex;flex:none;gap:5px}.success-order-actions button.outline{min-width:38px;min-height:38px;padding:6px;font-size:1.15rem;line-height:1}
+
+/* Compact team news, using the existing sport and reward palette. */
+.feed-icon{display:inline-grid;place-items:center;width:42px;height:42px;border-radius:10px;flex:none}.feed-sport{color:var(--brand);background:var(--brand-soft)}.feed-bonus{color:var(--reward);background:var(--reward-bg)}.feed-row .success-detail>span{font-size:.88rem}.feed-row .success-detail .link{padding:0;text-align:left;color:var(--ink);font-weight:750;overflow-wrap:anywhere}.feed-row .success-points{white-space:normal;text-align:right;font-size:.82rem}.feed-row .success-detail{gap:2px}.activity-feed .section-title{margin-bottom:5px}@media(max-width:420px){.feed-row{gap:8px}.feed-row .success-points{max-width:65px}}
