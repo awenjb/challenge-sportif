@@ -1,7 +1,17 @@
 import {weekStart} from './scoring.mjs'
-export function groupBonus(rows,points,minMembers){
- if(!(points>0))return 0;
- return new Set(rows.filter(a=>(a.group_member_ids?.length??0)>=minMembers).map(a=>weekStart(a.activity_date))).size*Number(points)
+// Count eligible distinct dates, capped separately in every Monday-based week.
+export function groupBonus(rows, points, minMembers, weeklyLimit = 1) {
+  if (!(points > 0)) return 0
+  const daysByWeek = new Map()
+  for (const activity of rows) {
+    if ((activity.group_member_ids?.length ?? 0) < minMembers) continue
+    const week = weekStart(activity.activity_date)
+    if (!daysByWeek.has(week)) daysByWeek.set(week, new Set())
+    daysByWeek.get(week).add(activity.activity_date)
+  }
+  return [...daysByWeek.values()].reduce(
+    (total, days) => total + Math.min(days.size, weeklyLimit) * Number(points), 0
+  )
 }
 export function intensityDescription(label){
  const s=label.normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim().toLowerCase()

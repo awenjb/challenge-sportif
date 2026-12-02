@@ -1,7 +1,7 @@
 import {useEffect,useState} from 'react'
 import type {ReactNode} from 'react'
 import {orderSports,sportKey} from './sports-order.mjs'
-type IconName='home'|'activity'|'trophy'|'team'|'rules'|'settings'|'sun'|'moon'|'plus'|'refresh'|'copy'|'bolt'|'calendar'|'logout'|'check'
+type IconName='home'|'activity'|'trophy'|'team'|'rules'|'settings'|'sun'|'moon'|'plus'|'refresh'|'copy'|'bolt'|'calendar'|'logout'|'check'|'star'
 const paths:Record<IconName,ReactNode>={
  home:<><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></>,
  activity:<path d="M2 12h5l3-8 4 16 3-8h5"/>,
@@ -17,7 +17,8 @@ const paths:Record<IconName,ReactNode>={
  bolt:<path d="m13 2-9 12h7l-1 8 10-12h-7z"/>,
  calendar:<><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 10h18"/></>,
  logout:<><path d="M10 17l5-5-5-5m5 5H3m10-8h6a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-6"/></>,
- check:<path d="m5 12 4 4L19 6"/>
+ check:<path d="m5 12 4 4L19 6"/>,
+ star:<path d="m12 3 2.8 5.7 6.3.9-4.55 4.45 1.08 6.28L12 17.35l-5.63 2.98 1.08-6.28L2.9 9.6l6.3-.9z"/>
 }
 export function Glyph({name,size=20}:{name:IconName;size?:number}){return <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">{paths[name]}</svg>}
 export function Brand(){return <div className="brand"><span className="brand-mark"><Glyph name="bolt" size={24}/></span><span className="brand-text">ZeChallenge<span> sportif</span><small>CHAQUE EFFORT COMPTE</small><span className="brand-sports" aria-hidden="true">{["Course","Vélo","Aviron","Natation"].map(label=><SportIcon key={label} label={label}/>)}</span></span></div>}

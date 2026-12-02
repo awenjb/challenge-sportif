@@ -1,2 +1,2 @@
-export type AutomaticBonusRule={id:string;title:string;rule_id:string|null;min_quantity:number;points:number;starts_on:string;ends_on:string;weekdays:number[];frequency:'once'|'daily';enabled:boolean;sport:string|null;unit:string|null};
+export type AutomaticBonusRule={id:string;title:string;rule_id:string|null;min_quantity:number;points:number;starts_on:string;ends_on:string;weekdays:number[];frequency:'once'|'daily';enabled:boolean;featured?:boolean;sport:string|null;unit:string|null};
 export function automaticBonusRows(activities:{rule_id:string;activity_date:string;quantity:number}[],rules:AutomaticBonusRule[]):{id:string;activity_date:string;title:string;points:number}[];

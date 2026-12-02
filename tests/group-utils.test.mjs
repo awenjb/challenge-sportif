@@ -6,3 +6,12 @@ test('group bonus once per week, minimum peers and disabled setting',()=>{
  assert.equal(groupBonus(rows,10,3),20);assert.equal(groupBonus(rows,0,3),0);assert.equal(groupBonus(rows,10,4),0)
 })
 test('intensity guidance available for generic categories',()=>{assert.ok(intensityDescription('Intensité modérée'));assert.equal(intensityDescription('Vélo'),'')})
+
+test('group frequency is capped per week and duplicate dates count once', () => {
+ const rows = ['2026-11-02','2026-11-02','2026-11-03','2026-11-04','2026-11-09','2026-11-10']
+   .map(activity_date => ({activity_date,group_member_ids:['a','b','c']}))
+ assert.equal(groupBonus(rows,10,3,1),20)
+ assert.equal(groupBonus(rows,10,3,2),40)
+ assert.equal(groupBonus(rows,10,3,7),50)
+ assert.equal(groupBonus(rows,10,4,7),0)
+})
