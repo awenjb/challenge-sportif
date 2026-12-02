@@ -68,7 +68,8 @@ function Calendar({stats}:{stats:ProfileStatistics}){
 }
 export default function ProfileStatisticsPanel({stats,plannedEnd,total,bonusTotal,bonusCount}:{stats:ProfileStatistics;plannedEnd?:string;total:number;bonusTotal:number;bonusCount:number}){
  const summary=useMemo(()=>summarizeStats(stats),[stats])
- const max=Math.max(1,Number(bonusTotal),...stats.sports.map(s=>Number(s.points)))
+ const max=Math.max(1,...stats.sports.map(s=>Number(s.points)))
+ const bonusMax=stats.bonus_max==null?null:Math.max(Number(bonusTotal),Number(stats.bonus_max))
  return <details className="profile-statistics" open>
   <summary className="profile-statistics-title"><Glyph name="activity" size={21}/> <strong>Statistiques personnelles</strong><span>⌄</span></summary>
   <div className="profile-statistics-body">
@@ -83,9 +84,9 @@ export default function ProfileStatisticsPanel({stats,plannedEnd,total,bonusTota
   <Weeks stats={stats} plannedEnd={plannedEnd}/>
   {summary.elapsed===0?<p className="sub">L’édition n’a pas encore commencé.</p>:<>
     <div className="profile-stat-chart"><h4>Répartition par activité</h4>
-      {!stats.sports.length&&!bonusCount&&<p className="sub">Aucune activité ou bonus pour le moment.</p>}
+      {!stats.sports.length&&!bonusCount&&!bonusMax&&<p className="sub">Aucune activité ou bonus pour le moment.</p>}
       {stats.sports.map(s=><div className="profile-stat-sport" key={s.rule_id}><div><span className="sport-name"><SportIcon label={s.label}/>{s.label}</span><small>{fmt(s.quantity)} {s.unit}</small><strong>{fmt(s.points)} pts</strong></div><div className="profile-stat-track"><span style={{width:Number(s.points)/max*100+'%'}}/></div></div>)}
-      {bonusCount>0&&<div className="profile-stat-sport stat-bonus"><div><span className="sport-name"><Glyph name="bolt" size={18}/>Bonus</span><small>{bonusCount} bonus</small><strong>{fmt(bonusTotal)} pts</strong></div><div className="profile-stat-track"><span style={{width:Number(bonusTotal)/max*100+'%'}}/></div></div>}
+      {(bonusCount>0||Number(bonusMax)>0)&&<div className="profile-stat-sport stat-bonus"><div><span className="sport-name"><Glyph name="bolt" size={18}/>Bonus</span><small>{bonusCount} bonus</small><strong>{fmt(bonusTotal)}{bonusMax!==null?' / '+fmt(bonusMax):''} pts</strong></div>{bonusMax!==null&&bonusMax>0&&<div className="profile-stat-track" role="progressbar" aria-label="Points bonus sur le maximum de l’édition" aria-valuemin={0} aria-valuemax={bonusMax} aria-valuenow={Number(bonusTotal)}><span style={{width:Math.min(100,Math.max(0,Number(bonusTotal)/bonusMax*100))+'%'}}/></div>}</div>}
     </div>
     <Calendar stats={stats}/>
   </>}
