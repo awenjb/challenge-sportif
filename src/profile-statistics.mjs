@@ -68,10 +68,10 @@ export function editionWeeks(stats,plannedEnd=stats.ends_on){
 
  // The latest run is based on distinct sporting dates inside the bonus period.
  // Today may still be completed; only an earlier missed day breaks an open run.
- export function streakBonusProgress(stats,bonus){
+ export function streakBonusProgress(stats,bonus,asOf=stats.ends_on){
   const start=bonus.starts_on>stats.starts_on?bonus.starts_on:stats.starts_on
   const end=bonus.ends_on<stats.ends_on?bonus.ends_on:stats.ends_on
-  const upcoming=end<start,ended=stats.ends_on>bonus.ends_on
+  const upcoming=end<start,ended=asOf>bonus.ends_on
   const goal=Number(bonus.threshold),earned=Number(bonus.earned_count)
   const dates=[...new Set(stats.days.filter(d=>d.activities>0&&d.activity_date>=start&&d.activity_date<=end).map(d=>d.activity_date))].sort()
   let run=0,last=''

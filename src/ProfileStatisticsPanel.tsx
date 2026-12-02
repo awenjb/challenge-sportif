@@ -5,6 +5,7 @@ import type {ProfileStatistics} from './profile-statistics.mjs'
 
 const numberFormat=new Intl.NumberFormat('fr-CA',{maximumFractionDigits:2})
 const fmt=(n:number)=>numberFormat.format(n)
+const localDate=()=>new Intl.DateTimeFormat('en-CA',{timeZone:'America/Toronto',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date()).filter(p=>p.type==='year'||p.type==='month'||p.type==='day').reduce((a,p)=>({...a,[p.type]:p.value}),{} as Record<string,string>)
 const short=(d:string)=>d.slice(8,10)+'/'+d.slice(5,7)
 const monthLabel=(m:string)=>new Intl.DateTimeFormat('fr-CA',{month:'long',year:'numeric',timeZone:'UTC'}).format(new Date(m+'-01T00:00:00Z'))
 
@@ -69,11 +70,12 @@ function Calendar({stats}:{stats:ProfileStatistics}){
 }
 function StreakBonusPanel({stats}:{stats:ProfileStatistics}){
  const bonuses=stats.streak_bonuses??[]
+ const date=localDate(),asOf=[date.year,date.month,date.day].join('-')
  if(!bonuses.length)return null
  return <div className="profile-stat-chart profile-streak-bonuses">
   <h4>Objectifs bonus de régularité</h4>
   {bonuses.map(b=>{
-   const {progress,earned,complete,upcoming,ended}=streakBonusProgress(stats,b)
+   const {progress,earned,complete,upcoming,ended}=streakBonusProgress(stats,b,asOf)
    const goal=Number(b.threshold)
    return <article className="team-bonus-progress-card" key={b.id}>
     <div className="section-heading"><strong>{b.title}</strong><strong className="member-bonus-points">+{fmt(Number(b.points))} pts</strong></div>

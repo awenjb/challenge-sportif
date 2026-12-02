@@ -68,3 +68,11 @@ test('streak bonus progress respects dates, gaps, earned blocks and single award
  assert.equal(streakBonusProgress(stats,{...b,starts_on:'2026-11-10'}).upcoming,true)
  assert.equal(streakBonusProgress(stats,{...b,ends_on:'2026-11-04'}).progress,3)
 })
+
+test('expired streak on the edition final date does not grant an extra day of grace',()=>{
+ const b={id:'b',title:'Série',threshold:3,points:10,frequency:'daily',starts_on:'2026-11-02',ends_on:'2026-11-06',earned_count:1}
+ const stats={starts_on:'2026-11-02',ends_on:'2026-11-06',days:['02','03','04','05'].map(d=>({activity_date:'2026-11-'+d,activities:1})),sports:[]}
+ assert.equal(streakBonusProgress(stats,b,'2026-11-06').progress,1)
+ assert.deepEqual(streakBonusProgress(stats,b,'2026-11-07'),{progress:0,earned:1,complete:false,upcoming:false,ended:true})
+ assert.equal(streakBonusProgress(stats,{...b,frequency:'once'},'2026-11-07').progress,3)
+})

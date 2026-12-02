@@ -3,7 +3,7 @@ export function automaticBonusRows(activities,rules){
  const output=[];
  for(const r of rules){
   if(!r.enabled)continue;
-  if(r.criterion==='team_points'){output.push(...(r.earned_team_rows??[]));continue;}
+  if(r.criterion==='team_points'){for(const row of r.earned_team_rows??[])output.push({...row,points:Number(row.points)});continue;}
   const quantities=new Map();
   for(const a of activities){
    if(a.activity_date<r.starts_on||a.activity_date>r.ends_on||(r.rule_id&&a.rule_id!==r.rule_id))continue;

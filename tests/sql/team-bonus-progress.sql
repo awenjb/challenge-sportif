@@ -32,7 +32,8 @@ do $$declare c uuid:=current_setting('test.progress_c')::uuid;j jsonb;other json
  j:=public.participant_profile(c,auth.uid(),current_date,0);
  other:=public.participant_profile(c,'00000000-0000-0000-0000-000000000002',current_date,0);
  if (j->>'bonus_total')::numeric is distinct from 40::numeric or (other->>'bonus_total')::numeric is distinct from 75::numeric then raise exception 'Team awards wrong: %, %',j,other;end if;
- if (select jsonb_array_length(r->'earned_team_rows') from jsonb_array_elements(public.automatic_bonus_rules(c)) r where r->>'criterion'='team_points')<>2 then raise exception 'Own team rows missing';end if;
+ if (select jsonb_array_length(r->'earned_team_rows') from jsonb_array_elements(public.automatic_bonus_rules(c)) r where r->>'id'=current_setting('test.progress_b')) is distinct from 2 then raise exception 'Own team rows missing';end if;
+ if (select jsonb_array_length(r->'earned_team_rows') from jsonb_array_elements(public.automatic_bonus_rules(c)) r where r->>'title'='Hidden') is distinct from 0 then raise exception 'Ineligible hidden bonus awarded';end if;
  if (select count(*) from jsonb_array_elements(other->'bonus_rows') r where r->>'label'='Streak')<>3 then raise exception 'Streak blocks wrong';end if;
  if (select count(*) from jsonb_array_elements(other->'bonus_rows') r where r->>'label'='Weekly')<>2 then raise exception 'Weekly days wrong';end if;
  j:=public.my_team_details(c,current_setting('test.progress_start')::date)->'bonus_progress';

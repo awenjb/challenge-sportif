@@ -19,3 +19,8 @@ test('progress bonuses count distinct days, Monday weeks and nonoverlapping stre
  assert.equal(automaticBonusRows(a,[{...r,criterion:'streak',frequency:'once'}]).length,1);
  assert.deepEqual(automaticBonusRows(a,[{...r,criterion:'team_points',earned_team_rows:[{id:'team',activity_date:'2026-11-25',title:'Equipe',points:7}]}]).map(x=>x.points),[7]);
 });
+
+test('server team award points are numeric even if returned as strings',()=>{
+ const rows=automaticBonusRows([],[{...base,criterion:'team_points',earned_team_rows:[{id:'t',activity_date:'2026-11-21',title:'Team',points:'20.5'}]}]);
+ assert.equal(rows.reduce((sum,r)=>sum+r.points,0),20.5);
+})

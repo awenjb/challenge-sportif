@@ -150,3 +150,5 @@ Migration 030 : bonus de régularité (jours actifs distincts par semaine, séri
 Migration 031 : option d’affichage de la progression des bonus collectifs, indépendante de leur attribution. Les points sportifs par membre suivent la semaine sélectionnée et les dates du bonus, y compris les plafonds. Les données sont ajoutées à my_team_details, réservées à l’équipe du demandeur; aucun nouvel appel réseau participant. L’option est désactivée par défaut et modifiable sur les bonus existants. Appliquer après 030.
 
 Migration 032 : affichage optionnel des bonus de séries consécutives dans les statistiques du profil. Progression à partir des dates sportives distinctes, limitée à la période du bonus; nombre de bonus déjà attribués fourni par participant_profile. Option désactivée par défaut. Appliquer après 031.
+
+Correctifs V0.6.4 : validation locale des dates d’activité; fin des séries à la date réelle de Montréal même après clôture de l’édition; désactivation temporaire des boutons de configuration pendant l’actualisation; normalisation des points collectifs et fiabilisation des tests multi-bonus. Aucun changement de migration déjà publiée.

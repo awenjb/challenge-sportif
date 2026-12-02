@@ -9,4 +9,4 @@ export function shiftMonth(month:string,delta:number):string;
 export function weekWindow(stats:ProfileStatistics,offset?:number,size?:number):{date:string;points:number}[];
 export function editionWeeks(stats:ProfileStatistics,plannedEnd?:string):{date:string;points:number;sportPoints:number;bonusPoints:number;future:boolean;current:boolean}[];
 
-export function streakBonusProgress(stats:ProfileStatistics,bonus:StreakBonus):{progress:number;earned:number;complete:boolean;upcoming:boolean;ended:boolean};
+export function streakBonusProgress(stats:ProfileStatistics,bonus:StreakBonus,asOf?:string):{progress:number;earned:number;complete:boolean;upcoming:boolean;ended:boolean};
