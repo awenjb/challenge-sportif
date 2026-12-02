@@ -73,6 +73,7 @@ export default function ParticipantProfile({cid,plannedEnd,userId,week,viewerId,
      if(page.total!==data.total
         || (data.history_version!==undefined && page.history_version!==data.history_version)
         || JSON.stringify(page.bonus_rows)!==JSON.stringify(data.bonus_rows)
+        || JSON.stringify(page.honors)!==JSON.stringify(data.honors)
         || page.rows.some(row=>seen.has(row.id))
         || !page.rows.length) {
        SetHistoryChanged(true)
