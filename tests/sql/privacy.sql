@@ -13,6 +13,11 @@ do $$declare c uuid:='10000000-0000-0000-0000-000000000001';target uuid:='000000
  perform public.join_team(c,'team1');
  j:=public.participant_profile(c,target,current_date,0);
  if j->>'can_view_statistics' is distinct from 'true' or j->'statistics' is null or j->'statistics'='null'::jsonb then raise exception 'Teammate stats hidden';end if;
+ perform set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000004',true);
+ perform public.enroll(c);
+ perform set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000003',true);
+ j:=public.participant_profile(c,'00000000-0000-0000-0000-000000000004',current_date,0);
+ if j is null or j->>'can_view_statistics' is distinct from 'false' or j->'statistics' is distinct from 'null'::jsonb or j->'bonus_rows' is distinct from '[]'::jsonb then raise exception 'Profile without team must not expose statistics: %',j;end if;
  j:=public.export_my_data();
  if j->'account'->>'id' is distinct from auth.uid()::text or jsonb_array_length(j->'activities')<>0 or j::text like '%rider@example.test%' then raise exception 'Export leaks data';end if;
  begin perform public.admin_deletion_requests();raise exception 'Nonadmin list allowed' using errcode='P0002';exception when raise_exception then null;end;
