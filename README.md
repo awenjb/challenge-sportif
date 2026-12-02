@@ -177,3 +177,7 @@ Compléments 039 : exports CSV par lots de 500 (sans COUNT répété), édition 
 ## V0.6.6 — Contact
 
 Le champ public du responsable de la confidentialité s'appelle Contact. Il accepte un moyen de contact textuel (254 caractères maximum), sans exiger une adresse courriel. Le champ historique contact_email est conservé pour compatibilité et les valeurs déjà enregistrées ne sont pas supprimées. Appliquer 041 après 040 dans DEV puis PROD avant le déploiement. Modifier la valeur via Administration > Confidentialité pour remplacer un ancien courriel.
+
+## V0.7.0 — Tableau de bord
+
+042 : classement individuel et équipe, variations des points et des places par rapport aux activités datées jusqu'à hier (heure de Montréal), calcul partagé dans le cache de classement. Les données rétroactives et changements de composition/nom sont évalués avec l'état actuel : ce n'est pas un instantané historique de minuit. Pas de variation affichée pour les éditions fermées ou hors dates. Le détail hebdomadaire existant est déplacé dans Activités; seuls les sports pratiqués sont affichés, même si les points sont nuls. Appliquer 042 après 041 sur DEV puis PROD. Les succès et le fil d'équipe sont prévus dans les versions suivantes.
