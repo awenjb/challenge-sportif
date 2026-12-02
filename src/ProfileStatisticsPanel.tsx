@@ -3,7 +3,8 @@ import {Glyph,SportIcon} from './ui'
 import {addDays,monthCells,progression,shiftMonth,summarizeStats,editionWeeks} from './profile-statistics.mjs'
 import type {ProfileStatistics} from './profile-statistics.mjs'
 
-const fmt=(n:number)=>new Intl.NumberFormat('fr-CA',{maximumFractionDigits:2}).format(n)
+const numberFormat=new Intl.NumberFormat('fr-CA',{maximumFractionDigits:2})
+const fmt=(n:number)=>numberFormat.format(n)
 const short=(d:string)=>d.slice(8,10)+'/'+d.slice(5,7)
 const monthLabel=(m:string)=>new Intl.DateTimeFormat('fr-CA',{month:'long',year:'numeric',timeZone:'UTC'}).format(new Date(m+'-01T00:00:00Z'))
 
@@ -51,7 +52,7 @@ function Calendar({stats}:{stats:ProfileStatistics}){
  const first=stats.starts_on.slice(0,7),last=stats.ends_on.slice(0,7)
  const [month,Month]=useState(last>=first?last:first),[picked,Picked]=useState('')
  const days=useMemo(()=>new Map(stats.days.map(d=>[d.activity_date,d])),[stats])
- const max=Math.max(1,...stats.days.map(d=>d.activities))
+ const max=useMemo(()=>stats.days.reduce((largest,d)=>Math.max(largest,d.activities),1),[stats])
  const selected=days.get(picked)
  const move=(delta:number)=>{Month(shiftMonth(month,delta));Picked('')}
  return <div className="profile-stat-chart">
