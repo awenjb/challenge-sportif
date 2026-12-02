@@ -1,5 +1,6 @@
 import {useEffect,useRef,useState} from 'react'
 import {db} from './supabase'
+import {readWithTimeout} from './read-timeout.mjs'
 import {Glyph,SportIcon} from './ui'
 import {EarnedBonusTags} from './EarnedBonusTags'
 import type {EarnedBonus} from './EarnedBonusTags'
@@ -27,9 +28,9 @@ export default function ParticipantProfile({cid,userId,week,viewerId,onRenamed}:
    async function load(){
      try {
        if(!db) throw Error('Supabase non configuré')
-       const {data,error}=await db.rpc('participant_profile',{
+       const {data,error}=await readWithTimeout(db.rpc('participant_profile',{
          p_challenge:cid,p_user:userId,p_week:week,p_offset:0
-       }).abortSignal(controller.signal)
+       }),20000,controller.signal)
        if(error) throw error
        if(!data) throw Error('Profil non accessible.')
        if(controller.signal.aborted) return
@@ -54,9 +55,9 @@ export default function ParticipantProfile({cid,userId,week,viewerId,onRenamed}:
    morePending.current=true
    SetLoadingMore(true);SetMoreError('')
    try {
-     const {data:result,error}=await db.rpc('participant_profile',{
+     const {data:result,error}=await readWithTimeout(db.rpc('participant_profile',{
        p_challenge:cid,p_user:userId,p_week:week,p_offset:nextOffset.current
-     }).abortSignal(controller.signal)
+     }),20000,controller.signal)
      if(error) throw error
      if(!result) throw Error('Profil non accessible.')
      if(controller.signal.aborted||request.current!==controller) return
