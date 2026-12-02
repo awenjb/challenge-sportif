@@ -152,3 +152,5 @@ Migration 031 : option d’affichage de la progression des bonus collectifs, ind
 Migration 032 : affichage optionnel des bonus de séries consécutives dans les statistiques du profil. Progression à partir des dates sportives distinctes, limitée à la période du bonus; nombre de bonus déjà attribués fourni par participant_profile. Option désactivée par défaut. Appliquer après 031.
 
 Correctifs V0.6.4 : validation locale des dates d’activité; fin des séries à la date réelle de Montréal même après clôture de l’édition; désactivation temporaire des boutons de configuration pendant l’actualisation; normalisation des points collectifs et fiabilisation des tests multi-bonus. Aucun changement de migration déjà publiée.
+
+Migration 033 : calculs de bonus ciblés par participant/équipe, réutilisation des bonus et tags dans le profil, calcul des scores de l’équipe limité à ses membres, métadonnées seules pour les barèmes. Benchmark synthétique avec 500 participants. Appliquer après 032.

@@ -45,8 +45,8 @@ do $$begin
  if (public.participant_profile(current_setting('test.progress_c')::uuid,auth.uid(),current_date,0)->>'bonus_total')::numeric<>0 then raise exception 'Team award not removed';end if;
 end$$;
 select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000001',true);
-do $begin if public.my_team_details(current_setting('test.progress_c')::uuid,current_date) is not null then raise exception 'Other team data exposed';end if;end$;
+do $$begin if public.my_team_details(current_setting('test.progress_c')::uuid,current_date) is not null then raise exception 'Other team data exposed';end if;end$$;
 select public.admin_set_team_bonus_progress(current_setting('test.progress_c')::uuid,current_setting('test.progress_b')::uuid,false);
 select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000003',true);
-do $begin if public.my_team_details(current_setting('test.progress_c')::uuid,current_setting('test.progress_start')::date)->'bonus_progress' is distinct from '[]'::jsonb then raise exception 'Hidden progress still shown';end if;end$;
+do $$begin if public.my_team_details(current_setting('test.progress_c')::uuid,current_setting('test.progress_start')::date)->'bonus_progress' is distinct from '[]'::jsonb then raise exception 'Hidden progress still shown';end if;end$$;
 rollback;

@@ -187,7 +187,7 @@ function App(){
      if (loadMode === 'rules' || (loadMode === 'personal' && member)) {
        const [rr, ab] = await Promise.all([
          read(db.from('rules').select('*').eq('challenge_id',id).order('sort_order')),
-         read(db.rpc('automatic_bonus_rules',{p_challenge:id}))
+         read(db.rpc('automatic_bonus_rules',{p_challenge:id,p_include_earned:loadMode==='personal'}))
        ])
        sports = orderSports(must(rr) as Rule[])
        autoRules = must(ab) as AutomaticBonusRule[]

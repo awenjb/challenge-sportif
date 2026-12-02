@@ -41,5 +41,5 @@ do $$begin
 end$$;
 select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000001',true);
 select public.admin_set_profile_bonus_progress(current_setting('test.progress_c')::uuid,current_setting('test.streak_id')::uuid,false);
-do $begin if public.participant_profile(current_setting('test.progress_c')::uuid,'00000000-0000-0000-0000-000000000002',current_date,0)->'statistics'->'streak_bonuses' is distinct from '[]'::jsonb then raise exception 'Hidden streak exposed';end if;end$;
+do $$begin if public.participant_profile(current_setting('test.progress_c')::uuid,'00000000-0000-0000-0000-000000000002',current_date,0)->'statistics'->'streak_bonuses' is distinct from '[]'::jsonb then raise exception 'Hidden streak exposed';end if;end$$;
 rollback;
