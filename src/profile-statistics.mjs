@@ -49,11 +49,19 @@ export function editionWeeks(stats,plannedEnd=stats.ends_on){
  if(plannedEnd<stats.starts_on)return []
  const first=weekStart(stats.starts_on),last=weekStart(plannedEnd)
  const count=Math.floor((ms(last)-ms(first))/(7*DAY))+1
- const {weekly}=summarizeStats(stats)
+ const weekly=new Map()
+ for(const day of stats.days){
+  const date=weekStart(day.activity_date)
+  const row=weekly.get(date)??{sportPoints:0,bonusPoints:0}
+  row.sportPoints+=Number(day.sport_points)
+  row.bonusPoints+=Number(day.bonus_points)
+  weekly.set(date,row)
+ }
  return Array.from({length:count},(_,i)=>{
   const date=addDays(first,i*7)
   const future=stats.ends_on<stats.starts_on||date>stats.ends_on
   const current=!future&&stats.ends_on<plannedEnd&&addDays(date,6)>=stats.ends_on
-  return {date,points:future?0:weekly.get(date)??0,future,current}
+  const {sportPoints,bonusPoints}=future?{sportPoints:0,bonusPoints:0}:weekly.get(date)??{sportPoints:0,bonusPoints:0}
+  return {date,points:sportPoints+bonusPoints,sportPoints,bonusPoints,future,current}
  })
 }

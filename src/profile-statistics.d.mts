@@ -6,4 +6,4 @@ export function progression(stats:ProfileStatistics):{date:string;points:number}
 export function monthCells(month:string):(string|null)[];
 export function shiftMonth(month:string,delta:number):string;
 export function weekWindow(stats:ProfileStatistics,offset?:number,size?:number):{date:string;points:number}[];
-export function editionWeeks(stats:ProfileStatistics,plannedEnd?:string):{date:string;points:number;future:boolean;current:boolean}[];
+export function editionWeeks(stats:ProfileStatistics,plannedEnd?:string):{date:string;points:number;sportPoints:number;bonusPoints:number;future:boolean;current:boolean}[];

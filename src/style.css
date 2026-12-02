@@ -670,3 +670,12 @@ footer{letter-spacing:.015em}
 .profile-week-bar.current .profile-week-track{outline:1px solid var(--brand);outline-offset:-1px}
 .profile-week-bar.current small{color:var(--brand);font-weight:700}
 @media(max-width:640px){.profile-week-bar small{font-size:.65rem}.profile-week-bars{gap:4px}}
+
+/* Weekly stacked totals: sporting points at the base, bonus points above. */
+.profile-week-track{flex-direction:column-reverse;align-items:stretch;justify-content:flex-start}
+.profile-week-track span{flex-shrink:0;border-radius:0}
+.profile-week-track .week-sport,.profile-week-legend .week-sport{background:var(--brand)}
+.profile-week-track .week-bonus,.profile-week-legend .week-bonus{background:var(--reward)}
+.profile-week-legend{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin:4px 0 6px;font-size:.78rem;color:var(--muted)}
+.profile-week-legend>span{display:inline-flex;align-items:center;gap:5px}
+.profile-week-legend i{display:inline-block;width:10px;height:10px;border-radius:2px}

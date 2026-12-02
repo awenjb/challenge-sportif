@@ -50,3 +50,9 @@ test('scheduled weeks exist before the start and across calendar years',()=>{
  assert.ok(rows.every(r=>r.future&&r.points===0))
  assert.deepEqual(editionWeeks(future),[])
 })
+
+test('weekly stacked points separate sports and bonuses without changing totals',()=>{
+ const rows=editionWeeks(stats,'2026-12-27')
+ assert.deepEqual(rows.map(r=>[r.sportPoints,r.bonusPoints,r.points]),[[5,20,25],[8,0,8],[0,0,0],[0,0,0]])
+ assert.ok(rows.every(r=>r.points===r.sportPoints+r.bonusPoints))
+})
