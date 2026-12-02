@@ -145,7 +145,7 @@ create or replace function public.participant_profile(p_challenge uuid,p_user uu
  from public.activities x where x.challenge_id=p_challenge and x.user_id=b.user_id and x.activity_date=b.activity_date and (r.rule_id is null or x.rule_id=r.rule_id)
  ) q where q.cumulative_q>=r.min_quantity order by q.id limit 1
  ) a where b.user_id=p_user and r.criterion<>'team_points'
- ), awards as materialized (
+ ), awards(activity_id,bonus_key,title,points) as materialized (
  select * from group_awards union all select * from auto_awards
  ), running as (
  select a.id,a.activity_date,a.rule_id,a.quantity,a.group_member_ids,cardinality(a.group_member_ids)>0 as is_group,
