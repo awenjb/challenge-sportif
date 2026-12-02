@@ -472,7 +472,9 @@ footer{letter-spacing:.015em}
   border-left: 4px solid var(--brand);
   padding: 16px 20px;
 }
-.edition-intro-card h2 { margin: 0; overflow-wrap: anywhere; }
+.edition-intro-heading { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 10px; }
+.edition-intro-card h2 { margin: 0; min-width: 0; overflow-wrap: anywhere; }
+.member-edition-context > .status-chip { align-self: center; }
 .edition-intro-card p {
   color: var(--muted);
   margin: 8px 0 0;
