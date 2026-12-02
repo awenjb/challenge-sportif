@@ -14,7 +14,7 @@ begin
   if p_featured is null then raise exception 'Valeur manquante'; end if;
   perform 1 from public.challenges
     where id = p_challenge and not archived and status in ('draft','published')
-    for share;
+    for no key update;
   if not found then raise exception 'Édition non modifiable'; end if;
 
   case p_kind
