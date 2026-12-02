@@ -1,0 +1,92 @@
+import {useMemo,useState} from 'react'
+import {Glyph,SportIcon} from './ui'
+import {addDays,monthCells,progression,shiftMonth,summarizeStats,weekWindow} from './profile-statistics.mjs'
+import type {ProfileStatistics} from './profile-statistics.mjs'
+
+const fmt=(n:number)=>new Intl.NumberFormat('fr-CA',{maximumFractionDigits:2}).format(n)
+const short=(d:string)=>d.slice(8,10)+'/'+d.slice(5,7)
+const monthLabel=(m:string)=>new Intl.DateTimeFormat('fr-CA',{month:'long',year:'numeric',timeZone:'UTC'}).format(new Date(m+'-01T00:00:00Z'))
+
+function Progression({stats}:{stats:ProfileStatistics}){
+ const rows=useMemo(()=>progression(stats),[stats])
+ const [index,Index]=useState(-1)
+ if(!rows.length)return null
+ const active=index<0?rows.length-1:Math.min(index,rows.length-1)
+ const upper=Math.ceil(Math.max(1,...rows.map(r=>r.points))/4)*4
+ const x=(i:number)=>48+(rows.length===1?0:i/(rows.length-1))*680
+ const y=(n:number)=>192-n/upper*164
+ const line=rows.map((r,i)=>x(i)+','+y(r.points)).join(' ')
+ const ticks=[...new Set([0,Math.floor((rows.length-1)/3),Math.floor((rows.length-1)*2/3),rows.length-1])]
+ return <div className="profile-stat-chart">
+   <h4>Progression des points</h4>
+   <svg className="profile-progress-svg" viewBox="0 0 750 224" role="img" aria-label="Évolution des points cumulés, bonus compris" onPointerMove={e=>{if(e.pointerType==='mouse'||e.buttons){const b=e.currentTarget.getBoundingClientRect();Index(Math.max(0,Math.min(rows.length-1,Math.round(((e.clientX-b.left)/b.width*750-48)/680*(rows.length-1)))))}}} onPointerDown={e=>{const b=e.currentTarget.getBoundingClientRect();Index(Math.max(0,Math.min(rows.length-1,Math.round(((e.clientX-b.left)/b.width*750-48)/680*(rows.length-1)))) )}}>
+    <title>Points cumulés, bonus compris</title>
+    {[0,1,2,3,4].map(i=><g key={i}><line x1="48" x2="728" y1={y(i*upper/4)} y2={y(i*upper/4)} stroke="currentColor" opacity=".15"/><text x="40" y={y(i*upper/4)+4} textAnchor="end">{fmt(i*upper/4)}</text></g>)}
+    <polygon points={x(0)+',192 '+line+' '+x(rows.length-1)+',192'} fill="var(--brand-soft)"/>
+    <polyline points={line} stroke="var(--brand)" strokeWidth="3" fill="none" strokeLinejoin="round" strokeLinecap="round"/>
+    {ticks.map(i=><text key={i} x={x(i)} y="215" textAnchor={i===0?'start':i===rows.length-1?'end':'middle'}>{short(rows[i].date)}</text>)}
+    <line x1={x(active)} x2={x(active)} y1="28" y2="192" stroke="var(--brand)" strokeDasharray="4 4" opacity=".6"/>
+    <circle cx={x(active)} cy={y(rows[active].points)} r="5" fill="var(--brand)"/>
+   </svg>
+   <div className="profile-stat-value"><span>{rows[active].date}</span><strong>{fmt(rows[active].points)} pts cumulés</strong></div>
+   <label className="profile-stat-range">Jour affiché<input type="range" aria-label="Jour affiché dans la progression" min={0} max={rows.length-1} value={active} disabled={rows.length<=1} onChange={e=>Index(Number(e.target.value))}/></label>
+ </div>
+}
+function Weeks({stats}:{stats:ProfileStatistics}){
+ const [offset,Offset]=useState(0)
+ const rows=weekWindow(stats,offset)
+ const hasOlder=weekWindow(stats,offset+1).length>0
+ const max=Math.max(1,...rows.map(r=>r.points))
+ if(!rows.length)return null
+ return <div className="profile-stat-chart">
+  <div className="profile-stat-heading"><h4>Points par semaine</h4><div className="stat-navigation"><button type="button" className="outline" aria-label="Semaines précédentes" disabled={!hasOlder} onClick={()=>Offset(v=>v+1)}>‹</button><button type="button" className="outline" aria-label="Semaines suivantes" disabled={!offset} onClick={()=>Offset(v=>v-1)}>›</button></div></div>
+  <div className="profile-week-bars" style={{gridTemplateColumns:'repeat('+rows.length+', minmax(0,1fr))'}}>{rows.map(r=><div className="profile-week-bar" key={r.date} title={'Semaine du '+r.date+' : '+fmt(r.points)+' pts'}><strong>{fmt(r.points)}</strong><div className="profile-week-track"><span style={{height:Math.max(0,r.points/max*100)+'%'}}/></div><small>{short(r.date)}</small></div>)}</div>
+  <small>Semaines du lundi au dimanche · bonus compris</small>
+ </div>
+}
+function Calendar({stats}:{stats:ProfileStatistics}){
+ const first=stats.starts_on.slice(0,7),last=stats.ends_on.slice(0,7)
+ const [month,Month]=useState(last>=first?last:first),[picked,Picked]=useState('')
+ const days=useMemo(()=>new Map(stats.days.map(d=>[d.activity_date,d])),[stats])
+ const max=Math.max(1,...stats.days.map(d=>d.activities))
+ const selected=days.get(picked)
+ const move=(delta:number)=>{Month(shiftMonth(month,delta));Picked('')}
+ return <div className="profile-stat-chart">
+  <div className="profile-stat-heading"><h4>Calendrier d’activité</h4><div className="stat-navigation"><button type="button" className="outline" aria-label="Mois précédent" disabled={month<=first} onClick={()=>move(-1)}>‹</button><button type="button" className="outline" aria-label="Mois suivant" disabled={month>=last} onClick={()=>move(1)}>›</button></div></div>
+  <p className="profile-calendar-month">{monthLabel(month)}</p>
+  <div className="profile-calendar">{['Lun','Mar','Mer','Jeu','Ven','Sam','Dim'].map(d=><small key={d}>{d}</small>)}{monthCells(month).map((d,i)=>{
+    if(!d)return <span key={'empty-'+i}/>
+    const available=d>=stats.starts_on&&d<=stats.ends_on,row=days.get(d),n=row?.activities??0,level=n===0?0:n/max<=.33?1:n/max<=.66?2:3
+    return <button type="button" key={d} className={'profile-calendar-day level-'+level+(picked===d?' picked':'')+(!available?' unavailable':'')} disabled={!available} aria-pressed={picked===d} aria-label={d+' : '+n+' activité(s), '+fmt(Number(row?.sport_points??0)+Number(row?.bonus_points??0))+' pts'} onClick={()=>Picked(d)}>{Number(d.slice(8,10))}{available&&Number(row?.bonus_points??0)>0&&<span className="calendar-bonus-dot"/>}</button>
+  })}</div>
+  <div className="calendar-legend"><small>Moins actif</small>{[0,1,2,3].map(i=><span className={'profile-calendar-day level-'+i} key={i}/>)}<small>Plus actif</small><span className="calendar-bonus-dot"/><small>Bonus</small></div>
+  {picked&&<div className="profile-stat-value"><span>{picked} · {selected?.activities??0} activité(s)</span><strong>{fmt(Number(selected?.sport_points??0)+Number(selected?.bonus_points??0))} pts</strong></div>}
+ </div>
+}
+export default function ProfileStatisticsPanel({stats,total,bonusTotal,bonusCount}:{stats:ProfileStatistics;total:number;bonusTotal:number;bonusCount:number}){
+ const summary=useMemo(()=>summarizeStats(stats),[stats])
+ const max=Math.max(1,Number(bonusTotal),...stats.sports.map(s=>Number(s.points)))
+ return <details className="profile-statistics" open>
+  <summary className="profile-statistics-title"><Glyph name="activity" size={21}/> <strong>Statistiques personnelles</strong><span>⌄</span></summary>
+  <div className="profile-statistics-body">
+  <div className="profile-stat-metrics">
+    <div><small>Activités réalisées</small><strong>{fmt(total)}</strong></div>
+    <div><small>Jours actifs</small><strong>{summary.activeDays} / {summary.elapsed}</strong></div>
+    <div><small>Série actuelle</small><strong>{summary.current} j</strong></div>
+    <div><small>Meilleure série</small><strong>{summary.best} j</strong></div>
+    <div><small>Meilleure semaine</small><strong>{fmt(summary.bestWeek?.[1]??0)} pts</strong>{summary.bestWeek&&<small>Du {short(summary.bestWeek[0])} au {short(addDays(summary.bestWeek[0],6))}</small>}</div>
+  </div>
+  {summary.elapsed===0?<p className="sub">L’édition n’a pas encore commencé.</p>:<>
+    <Progression stats={stats}/>
+    <Weeks stats={stats}/>
+    <div className="profile-stat-chart"><h4>Répartition par activité</h4>
+      {!stats.sports.length&&!bonusCount&&<p className="sub">Aucune activité ou bonus pour le moment.</p>}
+      {stats.sports.map(s=><div className="profile-stat-sport" key={s.rule_id}><div><span className="sport-name"><SportIcon label={s.label}/>{s.label}</span><small>{fmt(s.quantity)} {s.unit}</small><strong>{fmt(s.points)} pts</strong></div><div className="profile-stat-track"><span style={{width:Number(s.points)/max*100+'%'}}/></div></div>)}
+      {bonusCount>0&&<div className="profile-stat-sport stat-bonus"><div><span className="sport-name"><Glyph name="bolt" size={18}/>Bonus</span><small>{bonusCount} bonus</small><strong>{fmt(bonusTotal)} pts</strong></div><div className="profile-stat-track"><span style={{width:Number(bonusTotal)/max*100+'%'}}/></div></div>}
+    </div>
+    <Calendar stats={stats}/>
+    <small className="profile-stat-note">Les jours actifs et séries comptent les activités sportives, pas les bonus seuls. Les points incluent les bonus et respectent les barèmes de l’édition.</small>
+  </>}
+  </div>
+ </details>
+}

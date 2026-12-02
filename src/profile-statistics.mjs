@@ -1,0 +1,44 @@
+import {weekStart} from './scoring.mjs'
+const DAY=86400000
+const ms=d=>Date.parse(d+'T00:00:00Z')
+const iso=n=>new Date(n).toISOString().slice(0,10)
+export function addDays(d,n){return iso(ms(d)+n*DAY)}
+export function elapsedDays(start,end){return Math.max(0,Math.floor((ms(end)-ms(start))/DAY)+1)}
+// Sparse input: a day with only a QR bonus scores points but isn't a sporting day.
+export function summarizeStats(stats){
+ const dates=stats.days.filter(d=>d.activities>0&&d.activity_date>=stats.starts_on&&d.activity_date<=stats.ends_on).map(d=>d.activity_date).sort()
+ let current=0,best=0,previous=''
+ for(const d of dates){current=previous&&addDays(previous,1)===d?current+1:1;best=Math.max(best,current);previous=d}
+ if(previous!==stats.ends_on&&previous!==addDays(stats.ends_on,-1))current=0
+ const weeks=new Map()
+ let total=0
+ for(const d of stats.days){const points=Number(d.sport_points)+Number(d.bonus_points);total+=points;const wk=weekStart(d.activity_date);weeks.set(wk,(weeks.get(wk)??0)+points)}
+ const bestWeek=[...weeks].sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0]))[0]??null
+ return {activeDays:dates.length,elapsed:elapsedDays(stats.starts_on,stats.ends_on),current,best,weekly:weeks,bestWeek,total}
+}
+// Cumulative points, sampled only for very long editions. Keep final date.
+export function progression(stats){
+ const count=elapsedDays(stats.starts_on,stats.ends_on)
+ if(!count)return []
+ const step=Math.max(1,Math.ceil(count/365))
+ const source=[...stats.days].sort((a,b)=>a.activity_date.localeCompare(b.activity_date))
+ let index=0,points=0
+ const output=[]
+ for(let i=0;i<count;i+=step){const date=addDays(stats.starts_on,i);while(index<source.length&&source[index].activity_date<=date){points+=Number(source[index].sport_points)+Number(source[index].bonus_points);index++}output.push({date,points})}
+ if(output.at(-1)?.date!==stats.ends_on){while(index<source.length&&source[index].activity_date<=stats.ends_on){points+=Number(source[index].sport_points)+Number(source[index].bonus_points);index++}output.push({date:stats.ends_on,points})}
+ return output
+}
+export function monthCells(month){
+ const first=month+'-01',start=weekStart(first)
+ const d=new Date(ms(first));d.setUTCMonth(d.getUTCMonth()+1)
+ const end=iso(d.getTime()-DAY)
+ return Array.from({length:Math.ceil(elapsedDays(start,end)/7)*7},(_,i)=>{const day=addDays(start,i);return day.startsWith(month)?day:null})
+}
+export function shiftMonth(month,delta){const d=new Date(ms(month+'-01'));d.setUTCMonth(d.getUTCMonth()+delta);return d.toISOString().slice(0,7)}
+export function weekWindow(stats,offset=0,size=12){
+ if(!elapsedDays(stats.starts_on,stats.ends_on))return []
+ const first=weekStart(stats.starts_on),last=weekStart(stats.ends_on),count=Math.floor(elapsedDays(first,last)/7)+1
+ const end=Math.max(0,count-offset*size),start=Math.max(0,end-size)
+ const {weekly}=summarizeStats(stats)
+ return Array.from({length:end-start},(_,i)=>{const date=addDays(first,(start+i)*7);return {date,points:weekly.get(date)??0}})
+}

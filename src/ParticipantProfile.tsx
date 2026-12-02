@@ -1,10 +1,12 @@
 import {useEffect,useRef,useState} from 'react'
 import {db} from './supabase'
 import {readWithTimeout} from './read-timeout.mjs'
+import ProfileStatisticsPanel from './ProfileStatisticsPanel'
+import type {ProfileStatistics} from './profile-statistics.mjs'
 import {Glyph,SportIcon} from './ui'
 import {EarnedBonusTags} from './EarnedBonusTags'
 import type {EarnedBonus} from './EarnedBonusTags'
-type Profile={history_version?:string;name:string;team:string|null;points:number;weekly_points:number;total:number;rows:{id:string;activity_date:string;label:string;unit:string;quantity:number;is_group:boolean;points:number;earned_bonuses?:EarnedBonus[]}[];bonus_rows:{id:string;activity_date:string;label:string;points:number;kind:'group'|'qr'|'automatic'}[];bonus_total:number;sport_total:number;quota_count:number;favorite_activity:{label:string;points:number}|null}
+type Profile={statistics?:ProfileStatistics|null;history_version?:string;name:string;team:string|null;points:number;weekly_points:number;total:number;rows:{id:string;activity_date:string;label:string;unit:string;quantity:number;is_group:boolean;points:number;earned_bonuses?:EarnedBonus[]}[];bonus_rows:{id:string;activity_date:string;label:string;points:number;kind:'group'|'qr'|'automatic'}[];bonus_total:number;sport_total:number;quota_count:number;favorite_activity:{label:string;points:number}|null}
 const DISPLAY_STEP = 10
 const fmt=(n:number)=>new Intl.NumberFormat('fr-CA',{maximumFractionDigits:2}).format(n)
 export default function ParticipantProfile({cid,userId,week,viewerId,onRenamed}:{cid:string;userId:string;week:string;viewerId:string;onRenamed:(name:string)=>void}){
@@ -65,6 +67,7 @@ export default function ParticipantProfile({cid,userId,week,viewerId,onRenamed}:
      const seen=new Set(data.rows.map(row=>row.id))
      if(page.total!==data.total
         || (data.history_version!==undefined && page.history_version!==data.history_version)
+        || JSON.stringify(page.bonus_rows)!==JSON.stringify(data.bonus_rows)
         || page.rows.some(row=>seen.has(row.id))
         || !page.rows.length) {
        SetHistoryChanged(true)
@@ -73,7 +76,7 @@ export default function ParticipantProfile({cid,userId,week,viewerId,onRenamed}:
      }
      const rows=[...data.rows,...page.rows]
      nextOffset.current+=page.rows.length
-     D({...page,rows})
+     D({...page,rows,statistics:data.statistics})
      SetVisibleCount(Math.min(target,rows.length,page.total))
    } catch(e) {
      if(!controller.signal.aborted) SetMoreError(e instanceof Error?e.message:typeof e==='object'&&e&&'message' in e?String(e.message):String(e))
@@ -86,6 +89,7 @@ export default function ParticipantProfile({cid,userId,week,viewerId,onRenamed}:
  }
  return <section>{loading?<p>Chargement du profil…</p>:error?<p role="alert" className="admin-error">{error} <button type="button" className="link" onClick={()=>Reload(v=>v+1)}>Réessayer</button></p>:data&&<>
  <div className="profile-identity"><div className="profile-identity-main"><div className="section-heading profile-name-heading"><h2>{data.name}</h2>{own&&!editingName&&<button type="button" className="outline" disabled={loadingMore} onClick={()=>{Name(data.name);NameError('');EditingName(true)}}>Modifier mon nom</button>}</div>{own&&editingName&&<form className="profile-name-form" onSubmit={rename}><label>Nom affiché<input required maxLength={60} value={name} onChange={e=>Name(e.target.value)} disabled={saving}/></label><div className="admin-actions"><button disabled={saving||loadingMore||!name.trim()}>Enregistrer</button><button type="button" className="outline" disabled={saving} onClick={()=>EditingName(false)}>Annuler</button></div>{nameError&&<p className="admin-error" role="alert">{nameError}</p>}</form>}<p>{data.team??'Sans équipe'}</p></div><aside className="profile-favorite" aria-label="Activité favorite"><span className="favorite-sport-icon">{data.favorite_activity?<SportIcon label={data.favorite_activity.label}/>:<Glyph name="trophy" size={24}/>}</span><div><small>Activité favorite</small><strong>{data.favorite_activity?.label??'À découvrir'}</strong><span>{data.favorite_activity?fmt(data.favorite_activity.points)+' pts cumulés':'Aucun point sportif pour le moment'}</span></div>{data.favorite_activity&&<Glyph name="trophy" size={21}/>}</aside></div><div className="profile-scores"><div><small>Points cumulés</small><strong>{fmt(data.points)} pts</strong></div><div><small>Semaine sélectionnée</small><strong>{fmt(data.weekly_points)} pts</strong></div><div><small>Quotas hebdomadaires atteints</small><strong>{fmt(data.quota_count)}</strong></div></div>
+ {data.statistics&&<ProfileStatisticsPanel key={cid+'|'+userId+'|'+reload} stats={data.statistics} total={data.total} bonusTotal={data.bonus_total} bonusCount={data.bonus_rows?.length??0}/>}
  <div className="section-heading profile-table-heading"><h3 className="profile-subtitle"><Glyph name="activity" size={19}/> Activités ({data.total})</h3><strong>{fmt(data.sport_total??0)} pts</strong></div>
  {data.rows.length?<div className="scroll"><table className="profile-history-table"><colgroup><col className="profile-date"/><col className="profile-label"/><col className="profile-detail"/><col className="profile-points"/></colgroup><thead><tr><th>Date</th><th>Sport</th><th>Quantité</th><th>Points</th></tr></thead><tbody>{data.rows.slice(0,visibleCount).map(r=><tr key={r.id} className={r.earned_bonuses?.length?'bonus-earned-row':undefined}><td>{r.activity_date}</td><td><span className="sport-name"><SportIcon label={r.label}/>{r.label}</span>{r.is_group&&<small className="group-tag">En groupe</small>}<EarnedBonusTags bonuses={r.earned_bonuses}/></td><td>{fmt(r.quantity)} {r.unit}</td><td>{fmt(r.points)} pts</td></tr>)}</tbody><tfoot><tr><th colSpan={3}>Total des activités sportives (édition)</th><th>{fmt(data.sport_total)} pts</th></tr></tfoot></table></div>:<p>Aucune activité sportive.</p>}
  {moreError&&<p role="alert" className="admin-error">{moreError}</p>}
