@@ -413,3 +413,64 @@ footer{letter-spacing:.015em}
   .bonus-admin-category { padding: 10px; }
   .featured-event { padding: 11px; }
 }
+
+/* Shared member header: edition context stays in the greeting, not a panel. */
+.member-toolbar {
+  align-items: center;
+  gap: 12px 18px;
+}
+.member-toolbar-intro {
+  flex: 1;
+  min-width: 0;
+}
+.member-edition-context {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 3px 8px;
+  font-size: .78rem;
+  line-height: 1.5;
+  color: var(--muted);
+  margin-bottom: 4px;
+}
+.member-edition-context .eyebrow { margin: 0; }
+.member-edition-context > strong {
+  color: var(--brand);
+  font-weight: 750;
+  overflow-wrap: anywhere;
+}
+.member-edition-separator { opacity: .65; }
+.member-edition-dates {
+  font-variant-numeric: tabular-nums;
+}
+.member-toolbar-right {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+}
+.member-edition-status {
+  display: flex;
+  justify-content: flex-end;
+}
+.member-toolbar-right .greeting-actions {
+  justify-content: flex-end;
+  margin-top: 0;
+}
+.edition-intro-card {
+  border-left: 4px solid var(--brand);
+  padding: 16px 20px;
+}
+.edition-intro-card h2 { margin: 0; overflow-wrap: anywhere; }
+.edition-intro-card p {
+  color: var(--muted);
+  margin: 8px 0 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 640px) {
+  .member-toolbar-right { align-self: stretch; }
+  .member-toolbar-right .greeting-actions { flex-wrap: wrap; }
+  .member-edition-context { font-size: .73rem; }
+  .edition-intro-card { padding: 12px 14px; }
+}
