@@ -517,3 +517,85 @@ footer{letter-spacing:.015em}
   .ranking-filters { grid-template-columns: minmax(0, 1fr) auto; gap: 8px; }
   .ranking-filters > label:first-child { grid-column: 1 / -1; }
 }
+
+/* Clearly separate managing an existing edition from creating a new one. */
+.admin-challenge-layout {
+  display: grid;
+  gap: 18px;
+}
+.admin-panel .admin-challenge-card {
+  min-width: 0;
+  margin: 0;
+  padding: 18px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--surface);
+}
+.admin-panel .admin-challenge-current {
+  border-left: 4px solid var(--blue-accent);
+}
+.admin-panel .admin-challenge-new {
+  border-left: 4px solid var(--brand);
+}
+.admin-challenge-card-heading {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding-bottom: 14px;
+  margin-bottom: 14px;
+  border-bottom: 1px solid var(--line);
+}
+.admin-challenge-card-heading h3 {
+  margin: 0;
+  color: var(--blue-accent);
+}
+.admin-challenge-card-heading p {
+  margin: 4px 0 0;
+  color: var(--muted);
+  font-size: .82rem;
+}
+.admin-challenge-icon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 10px;
+  color: var(--blue-accent);
+  background: var(--blue-soft);
+}
+.admin-challenge-new .admin-challenge-card-heading h3,
+.admin-challenge-new .admin-challenge-icon {
+  color: var(--brand);
+}
+.admin-challenge-new .admin-challenge-icon {
+  background: var(--brand-soft);
+}
+.admin-selected-edition {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+  background: var(--blue-soft);
+  padding: 10px 12px;
+  border-radius: 9px;
+  font-size: .86rem;
+}
+.admin-selected-edition strong { color: var(--blue-accent); overflow-wrap: anywhere; }
+.admin-selected-edition > span:not(.status-chip) { color: var(--muted); font-variant-numeric: tabular-nums; }
+.admin-selected-edition .status-chip { margin-left: auto; }
+.admin-challenge-duplicate {
+  margin-top: 18px;
+  border-top: 1px solid var(--line);
+  padding-top: 14px;
+}
+.admin-challenge-duplicate summary {
+  color: var(--brand);
+  font-weight: 700;
+  cursor: pointer;
+}
+@media (max-width: 640px) {
+  .admin-panel .admin-challenge-card { padding: 12px; }
+  .admin-challenge-card-heading { gap: 9px; }
+  .admin-challenge-icon { width: 36px; height: 36px; }
+}
