@@ -17,3 +17,11 @@ test('gemstone finishes are named and remain distinct',()=>{
  for(const finish of ['sapphire','ruby','emerald','amethyst','rose-quartz'])assert.equal(decodeMedal('sport-row:'+finish).finish,finish)
  assert.equal(decodeMedal('trophy:ruby:extra').finish,'neutral')
 })
+
+test('new symbols round trip with all finishes',()=>{
+ for(const [key,label] of [["droplet","Goutte d’eau"],["flame-double","Flamme ardente"],["waves","Vagues"],["snowflake","Flocon"],["sunrise","Lever du soleil"],["moon","Lune"],["hourglass","Sablier"],["infinity","Infini"],["footprints","Empreintes"],["trend-up","Progression"],["handshake","Poignée de main"],["battery","Énergie"]]){
+  assert.equal(generalIcons[key],label)
+  for(const finish of Object.keys(finishes))assert.deepEqual(decodeMedal(encodeMedal(key,finish)),{key,finish})
+ }
+ assert.equal(decodeMedal('flame:ruby').key,'flame')
+})
