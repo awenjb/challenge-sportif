@@ -192,21 +192,25 @@ function BonusManagement({edition, onChange, busy, saveGroup, featureGroup}: Bon
 
   useEffect(() => {
     let active = true
+    const controller = new AbortController()
+    const timer = window.setTimeout(()=>{
+      if(active){active=false;controller.abort();setError('Le chargement des sports a pris trop de temps. Réessaie.')}
+    },15000)
     setSports(null)
     setError('')
     async function loadRules() {
       try {
         if (!db) throw Error('Supabase non configuré')
         const {data, error} = await db.from('rules').select('*')
-          .eq('challenge_id', edition.id).order('sort_order')
+          .eq('challenge_id', edition.id).order('sort_order').abortSignal(controller.signal)
         if (error) throw error
         if (active) setSports(data as Rule[])
       } catch (e) {
         if (active) setError(err(e))
-      }
+      } finally { window.clearTimeout(timer) }
     }
     void loadRules()
-    return () => { active = false }
+    return () => { active = false; window.clearTimeout(timer); controller.abort() }
   }, [edition.id, retry])
 
   return (
