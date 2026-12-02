@@ -14,13 +14,14 @@ export type FeaturedBonus = {
   weekdays: number[] | null
   frequency: 'once' | 'daily' | 'weekly'
   min_members: number | null
+  weekly_limit?: number | null
 }
 
 const fmt = (n: number) => new Intl.NumberFormat('fr-CA', {maximumFractionDigits: 2}).format(n)
 const days = ['Lun.', 'Mar.', 'Mer.', 'Jeu.', 'Ven.', 'Sam.', 'Dim.']
 
 function conditions(bonus: FeaturedBonus) {
-  if (bonus.kind === 'group') return 'Une fois par semaine · au moins ' + bonus.min_members + ' autres coéquipiers'
+  if (bonus.kind === 'group') return 'Maximum ' + (bonus.weekly_limit??1) + ' fois par semaine (un bonus par jour) · au moins ' + bonus.min_members + ' autres coéquipiers'
   if (bonus.kind === 'qr') return 'Une fois par participant · QR code fourni par l’organisation'
   const sport = bonus.sport ?? 'Tous les sports'
   const minimum = Number(bonus.min_quantity) > 0 ? ' · minimum ' + fmt(Number(bonus.min_quantity)) + ' ' + (bonus.unit??'') + ' par jour' : ''

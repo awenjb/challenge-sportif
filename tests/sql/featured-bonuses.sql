@@ -22,9 +22,9 @@ do $$begin
  begin perform public.admin_set_bonus_featured(current_setting('test.feature_c')::uuid,'group',current_setting('test.feature_c')::uuid,false);raise exception 'Unauthorized feature change' using errcode='P0002';exception when raise_exception then null;end;
 end$$;
 select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000001',true);
-do $begin
+do $$begin
  begin perform public.admin_set_bonus_featured('10000000-0000-0000-0000-000000000001','qr',current_setting('test.feature_q')::uuid,true);raise exception 'Cross-edition promotion allowed' using errcode='P0002';exception when raise_exception then null;end;
-end$;
+end$$;
 select public.admin_set_status(current_setting('test.feature_c')::uuid,'published');
 select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000002',true);
 select public.enroll(current_setting('test.feature_c')::uuid);
