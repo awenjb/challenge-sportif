@@ -599,3 +599,13 @@ footer{letter-spacing:.015em}
   .admin-challenge-card-heading { gap: 9px; }
   .admin-challenge-icon { width: 36px; height: 36px; }
 }
+
+.profile-load-more {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  margin: 12px 0 20px;
+}
+.profile-load-more button { min-width: 124px; }
+.profile-load-more small { font-variant-numeric: tabular-nums; }
