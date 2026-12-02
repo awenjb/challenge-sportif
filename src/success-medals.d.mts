@@ -1,0 +1,7 @@
+export const generalIcons:Readonly<{"trophy":"Trophée","star":"Étoile","team":"Équipe","activity":"Activité","bolt":"Éclair","check":"Réussite","medal":"Médaille","flame":"Flamme","target":"Cible","heart":"Cœur","crown":"Couronne","flag":"Drapeau","shield":"Bouclier","diamond":"Diamant","clock":"Chronomètre","calendar":"Calendrier","sun":"Soleil","mountain":"Montagne","compass":"Boussole","sparkles":"Étincelles","gift":"Cadeau","laurel":"Lauriers","rocket":"Fusée","finish":"Drapeau à damier"}>
+export const sportIcons:Readonly<{"sport-bike":"Vélo","sport-run":"Course","sport-swim":"Natation","sport-walk":"Marche","sport-hike":"Randonnée","sport-row":"Aviron","sport-strength":"Musculation","sport-plank":"Planche","sport-squat":"Squats","sport-stretch":"Étirements","sport-climb":"Escalade","sport-yoga":"Yoga","sport-circuit":"Circuit","sport-skate":"Patinage","sport-ski":"Ski","sport-pushup":"Pompes","sport-lunge":"Fentes","sport-burpee":"Burpees","sport-light":"Intensité faible","sport-moderate":"Intensité modérée","sport-high":"Intensité élevée"}>
+export const finishes:Readonly<{neutral:'Neutre';bronze:'Bronze';silver:'Argent';gold:'Or'}>
+export type MedalFinish=keyof typeof finishes
+export function decodeMedal(value:string|undefined|null):{key:string;finish:MedalFinish}
+export function encodeMedal(key:string,finish:MedalFinish):string
+export function collectMedals<T extends {id:string}>(catalog:T[],awards:{id:string;activity_date:string}[]):(T&{count:number;latest:string|null})[]

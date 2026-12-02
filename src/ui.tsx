@@ -79,6 +79,7 @@ const sportPaths:Record<string,ReactNode>={
  bolt:paths.bolt,
  activity:paths.activity
 }
+export function SportGlyph({name,size=21}:{name:string;size?:number}){return <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{sportPaths[name]??sportPaths.activity}</svg>}
 export function SportIcon({label}:{label:string}){return <svg className="sport-icon" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{sportPaths[sportKey(label)]}</svg>}
 type TeamBonus = {
   id: string
