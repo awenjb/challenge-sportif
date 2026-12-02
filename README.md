@@ -173,3 +173,7 @@ Le site est géré à titre individuel. Le champ SQL historique organization con
 Compléments 039 : exports CSV par lots de 500 (sans COUNT répété), édition administrative réutilisée depuis le contexte du compte, pas de requête de page générale après chaque modification, chargement différé des composants AdminPanel et ParticipantProfile. La migration 039 est encore en DEV et doit être appliquée dans sa version finale.
 
 040 : nom de compte dans Mon compte, nom facultatif propre à chaque inscription, réinitialisable depuis Profil. Les noms personnalisés sont utilisés dans les profils, classements, équipes, meilleurs amis, administration et exports de l’édition. Le nom du compte reste global; aucun score ni identifiant modifié. Appliquer après 039.
+
+## V0.6.6 — Contact
+
+Le champ public du responsable de la confidentialité s'appelle Contact. Il accepte un moyen de contact textuel (254 caractères maximum), sans exiger une adresse courriel. Le champ historique contact_email est conservé pour compatibilité et les valeurs déjà enregistrées ne sont pas supprimées. Appliquer 041 après 040 dans DEV puis PROD avant le déploiement. Modifier la valeur via Administration > Confidentialité pour remplacer un ancien courriel.
