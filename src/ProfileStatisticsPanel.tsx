@@ -88,7 +88,6 @@ export default function ProfileStatisticsPanel({stats,plannedEnd,total,bonusTota
       {bonusCount>0&&<div className="profile-stat-sport stat-bonus"><div><span className="sport-name"><Glyph name="bolt" size={18}/>Bonus</span><small>{bonusCount} bonus</small><strong>{fmt(bonusTotal)} pts</strong></div><div className="profile-stat-track"><span style={{width:Number(bonusTotal)/max*100+'%'}}/></div></div>}
     </div>
     <Calendar stats={stats}/>
-    <small className="profile-stat-note">Les jours actifs et séries comptent les activités sportives, pas les bonus seuls. Les points incluent les bonus et respectent les barèmes de l’édition.</small>
   </>}
   </div>
  </details>
