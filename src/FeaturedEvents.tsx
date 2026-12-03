@@ -57,7 +57,7 @@ export default function FeaturedEvents({bonuses, today, onRules}: {
               </div>
               <strong>+{fmt(Number(bonus.points))} pts</strong>
             </div>
-            <small>{bonus.starts_on} — {bonus.ends_on}</small>
+            <small>{bonus.starts_on} - {bonus.ends_on}</small>
             {bonus.description && <p>{bonus.description}</p>}
             <p>{conditions(bonus)}</p>
           </article>

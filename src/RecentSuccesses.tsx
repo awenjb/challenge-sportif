@@ -20,5 +20,5 @@ export function HonorList({rows,catalog}:{rows:Honor[];catalog:SuccessCatalog[]}
    {h.latest&&<small><time dateTime={h.latest}>{formatDate(h.latest)}</time></small>}
   </div>
   <strong>{h.label}</strong>
- </li>)}</ul>:<p className="sub">Aucun succès configuré pour cet événement.</p>}</div>
+ </li>)}</ul>:<p className="sub">Pas encore de succès pour cet événement.</p>}</div>
 }

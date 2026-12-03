@@ -42,7 +42,7 @@ function Weeks({stats,plannedEnd}:{stats:ProfileStatistics;plannedEnd?:string}){
   <h4>Points par semaine</h4>
   <div className="profile-week-scroll" tabIndex={0} role="region" aria-label="Toutes les semaines du challenge, défilement horizontal si nécessaire">
    <div className="profile-week-bars" style={{gridTemplateColumns:'repeat('+rows.length+', minmax(54px,1fr))'}}>
-    {rows.map((r,i)=><div className={'profile-week-bar'+(r.future?' future':'')+(r.current?' current':'')} key={r.date} title={'Semaine '+(i+1)+' · '+r.date+' au '+addDays(r.date,6)+' · '+(r.future?'À venir':fmt(r.points)+' pts · Activités : '+fmt(r.sportPoints)+' · Bonus : '+fmt(r.bonusPoints))} aria-label={'Semaine '+(i+1)+', du '+r.date+' au '+addDays(r.date,6)+' : '+(r.future?'à venir':fmt(r.points)+' points, activités : '+fmt(r.sportPoints)+', bonus : '+fmt(r.bonusPoints))}>{r.future?<strong>—</strong>:<strong>{fmt(r.points)}</strong>}<div className="profile-week-track"><span className="week-sport" style={{height:Math.max(0,r.sportPoints/max*100)+'%'}}/><span className="week-bonus" style={{height:Math.max(0,r.bonusPoints/max*100)+'%'}}/></div><small>Sem. {i+1}</small><small>{short(r.date)}</small></div>)}
+    {rows.map((r,i)=><div className={'profile-week-bar'+(r.future?' future':'')+(r.current?' current':'')} key={r.date} title={'Semaine '+(i+1)+' · '+r.date+' au '+addDays(r.date,6)+' · '+(r.future?'À venir':fmt(r.points)+' pts · Activités : '+fmt(r.sportPoints)+' · Bonus : '+fmt(r.bonusPoints))} aria-label={'Semaine '+(i+1)+', du '+r.date+' au '+addDays(r.date,6)+' : '+(r.future?'à venir':fmt(r.points)+' points, activités : '+fmt(r.sportPoints)+', bonus : '+fmt(r.bonusPoints))}>{r.future?<strong>-</strong>:<strong>{fmt(r.points)}</strong>}<div className="profile-week-track"><span className="week-sport" style={{height:Math.max(0,r.sportPoints/max*100)+'%'}}/><span className="week-bonus" style={{height:Math.max(0,r.bonusPoints/max*100)+'%'}}/></div><small>Sem. {i+1}</small><small>{short(r.date)}</small></div>)}
    </div>
   </div>
   <div className="profile-week-legend"><span><i className="week-sport"/>Activités</span><span><i className="week-bonus"/>Bonus</span></div>
@@ -79,7 +79,7 @@ function StreakBonusPanel({stats}:{stats:ProfileStatistics}){
    const goal=Number(b.threshold)
    return <article className="team-bonus-progress-card" key={b.id}>
     <div className="section-heading"><strong>{b.title}</strong><strong className="member-bonus-points">+{fmt(Number(b.points))} pts</strong></div>
-    <p className="sub">{goal} jours actifs consécutifs · {short(b.starts_on)} — {short(b.ends_on)}</p>
+    <p className="sub">{goal} jours actifs consécutifs · {short(b.starts_on)} - {short(b.ends_on)}</p>
     <div className="section-heading"><strong>{progress} / {goal} jours</strong>{complete||progress===goal&&earned>0?<span className="team-bonus-complete"><Glyph name="check" size={16}/> Bonus obtenu</span>:upcoming?<small>À venir</small>:ended?<small>Période terminée</small>:null}</div>
     <Progress value={progress} limit={goal} label={b.title+' : jours actifs consécutifs'}/>
     {b.frequency==='daily'&&earned>0&&<small>{earned} bonus obtenu{earned>1?'s':''} · +{fmt(earned*Number(b.points))} pts cumulés</small>}
