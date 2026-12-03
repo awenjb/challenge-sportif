@@ -12,3 +12,12 @@ export function rankMovement(row,mode){
  const n=Number(delta),a=Math.abs(n)
  return n===0?{kind:'stable',text:'–',label:'Position stable depuis hier'}:{kind:n>0?'up':'down',text:(n>0?'↑ ':'↓ ')+a,label:a+' place'+(a===1?'':'s')+(n>0?' gagnée':' perdue')+(a===1?'':'s')+' depuis hier'}
 }
+
+// Filter an already sorted ranking without losing the official positions.
+export function rankingWindow(rows,display,ownId){
+ const index=ownId==null?-1:rows.findIndex(r=>r.id===ownId)
+ const fallback=display==='near'&&index<0
+ const start=display==='near'&&!fallback?Math.max(0,index-5):0
+ const end=display==='near'&&!fallback?Math.min(rows.length,index+6):display==='top'||fallback?Math.min(rows.length,10):rows.length
+ return {entries:rows.slice(start,end).map((row,i)=>({row,rank:start+i+1})),ownRank:index<0?null:index+1,fallback}
+}
