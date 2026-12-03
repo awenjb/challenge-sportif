@@ -749,10 +749,8 @@ footer{letter-spacing:.015em}
 .medal-slot>strong{font-size:.85rem}
 .medal-slot .medal-info-trigger{display:inline-grid;place-items:center;padding:0;border:0;background:transparent;color:inherit;border-radius:50%;min-height:0;cursor:help;box-shadow:none}
 .medal-slot .medal-info-trigger:focus-visible{outline:3px solid var(--focus);outline-offset:3px}
-.medal-tooltip{position:absolute;inset-inline:0;top:calc(100% - 4px);z-index:12;display:flex;flex-direction:column;align-items:center;gap:5px;padding:10px 7px;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:9px;box-shadow:0 6px 20px #0002;visibility:hidden;opacity:0;pointer-events:none;text-align:center;overflow-wrap:anywhere}
+.medal-tooltip{display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:9px;box-shadow:0 6px 20px #0002;text-align:center;overflow-wrap:anywhere}
 .medal-tooltip>strong{font-size:.83rem}.medal-tooltip small{font-size:.75rem}
-.medal-info-trigger:focus-visible+.medal-tooltip,.medal-tooltip.is-open{visibility:visible;opacity:1}
-@media(hover:hover){.medal-info-trigger:hover+.medal-tooltip{visibility:visible;opacity:1}}
 @media(max-width:420px){.medal-collection{grid-template-columns:repeat(3,minmax(0,1fr))}}
 
 .success-order-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px}.success-order-heading h3{margin:0;min-width:0}.success-order-number{color:var(--muted);font-size:.85rem;font-variant-numeric:tabular-nums;flex:none}.success-order-actions{display:flex;flex:none;gap:5px}.success-order-actions button.outline{min-width:38px;min-height:38px;padding:6px;font-size:1.15rem;line-height:1}
@@ -760,7 +758,7 @@ footer{letter-spacing:.015em}
 /* Compact team news, using the existing sport and reward palette. */
 .feed-icon{display:inline-grid;place-items:center;width:42px;height:42px;border-radius:10px;flex:none}.feed-sport{color:var(--brand);background:var(--brand-soft)}.feed-bonus{color:var(--reward);background:var(--reward-bg)}.feed-row .success-detail>span{font-size:.88rem}.feed-row .success-detail .link{margin:0;min-height:0;padding:3px 0;text-align:left;color:var(--ink);font-weight:750;overflow-wrap:anywhere}.feed-row .success-points{white-space:normal;text-align:right;font-size:.82rem}.feed-row .success-detail{gap:2px}.activity-feed .section-title{margin-bottom:5px}@media(max-width:420px){.feed-row{gap:8px}.feed-row .success-points{max-width:65px}}
 
-.account-editions{list-style:none;padding:0;margin:0}.account-editions li{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid var(--line)}.account-editions li:last-child{border-bottom:0}.account-editions li>div{min-width:0;overflow-wrap:anywhere}.account-edition-heading{display:flex;gap:7px;align-items:center;flex-wrap:wrap}.account-editions small{display:block;color:var(--muted);margin-top:4px}.account-editions button{flex:none}.medal-tooltip{z-index:20}.medal-slot:focus-within,.medal-slot:hover{z-index:2}@media(min-width:641px){.medal-tooltip{min-width:150px;inset-inline:auto;left:50%;transform:translateX(-50%);max-width:200px}}@media(max-width:420px){.account-editions li{align-items:flex-start}.account-editions button{padding:8px}}
+.account-editions{list-style:none;padding:0;margin:0}.account-editions li{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid var(--line)}.account-editions li:last-child{border-bottom:0}.account-editions li>div{min-width:0;overflow-wrap:anywhere}.account-edition-heading{display:flex;gap:7px;align-items:center;flex-wrap:wrap}.account-editions small{display:block;color:var(--muted);margin-top:4px}.account-editions button{flex:none}@media(max-width:420px){.account-editions li{align-items:flex-start}.account-editions button{padding:8px}}
 
 /* Gemstone finishes, shared by the picker, profile and news feed. */
 .medal-sapphire{--medal-bg:#dcecff;--medal-edge:#6396d3;--medal-ink:#245a9c;--medal-inner:var(--surface)}
@@ -1127,3 +1125,7 @@ button.team-avatar-link:focus-visible{outline-offset:2px}
 .event-app.event-theme-scope[data-event-theme="original"][data-event-style="signature"]>header{border-top:2px solid var(--design-accent)}
 .event-app.event-theme-scope[data-event-theme="original"][data-event-style="chrono"]>header{border-top:4px solid var(--design-accent)}
 .event-app.event-theme-scope[data-event-theme="original"][data-event-style="journal"]>header{border-top:4px solid var(--brand)}
+
+/* Success descriptions float outside the clipped details panel, within the viewport. */
+.medal-tooltip-floating{position:fixed;z-index:1000;left:0;top:0;width:min(260px,calc(100vw - 16px));max-height:calc(100dvh - 16px);max-height:calc(100vh - 16px);overflow:auto;visibility:hidden;pointer-events:auto;overscroll-behavior:contain}
+.event-theme-scope .medal-tooltip-floating.is-locked .medal-slot-status,.medal-tooltip-floating.is-locked .medal-slot-status{color:var(--muted)!important}
