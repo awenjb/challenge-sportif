@@ -14,7 +14,7 @@ create or replace function public.event_can_read(p_challenge uuid) returns boole
 language sql stable security definer set search_path='' as $$
  select public.app_active() and exists(select 1 from public.challenges c where c.id=p_challenge and
  (public.can_manage_event(c.id) or (c.status<>'draft' and
- ((c.access_mode='public' and c.outsider_preview) or exists(select 1 from public.memberships m where m.challenge_id=c.id and m.user_id=auth.uid())))))
+ ((c.access_mode='public' and c.listed and c.outsider_preview) or exists(select 1 from public.memberships m where m.challenge_id=c.id and m.user_id=auth.uid())))))
 $$;
 create or replace function public.event_can_enter(p_challenge uuid) returns boolean
 language sql stable security definer set search_path='' as $$
@@ -124,7 +124,7 @@ begin
   select string_agg('$'||i,',' order by i) into arglist from generate_series(1,f.pronargs) i;
   gate:=case when f.proname in ('my_edition_context','team_invitation_preview','accept_team_invitation','create_team','join_team') then 'event_can_enter' else 'event_can_read' end;
   call_sql:=format('event_private.%I(%s)',f.proname,coalesce(arglist,''));
-  body:=format('begin if exists(select 1 from public.challenges c where c.id=$1 and (c.access_mode=''private'' or not c.outsider_preview)) and not public.%I($1) then raise exception ''Accès à cet événement refusé'' using errcode=''42501''; end if; ',gate);
+  body:=format('begin if exists(select 1 from public.challenges c where c.id=$1 and (c.access_mode=''private'' or not c.listed or not c.outsider_preview)) and not public.%I($1) then raise exception ''Accès à cet événement refusé'' using errcode=''42501''; end if; ',gate);
   body:=body||case when f.proretset then 'return query select * from '||call_sql||'; ' when f.prorettype='void'::regtype then 'perform '||call_sql||'; return; ' else 'return '||call_sql||'; ' end||'end';
   volatility:=case f.provolatile when 's' then 'stable' when 'i' then 'immutable' else 'volatile' end;
   execute format('alter function public.%I(%s) set schema event_private',f.proname,f.identity_args);

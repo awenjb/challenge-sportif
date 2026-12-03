@@ -34,10 +34,10 @@ export function useTheme(){
  useEffect(()=>{document.documentElement.dataset.theme=theme;try{localStorage.setItem('challenge-theme',theme)}catch{};document.querySelector('meta[name="theme-color"]')?.setAttribute('content',theme==='dark'?'#101d29':'#f5f3ee')},[theme])
  return {theme,toggle:()=>setTheme(t=>t==='dark'?'light':'dark')}
 }
-export function MainNav({tab,isAdmin,onChange}:{tab:string;isAdmin:boolean;onChange:(name:string)=>void}){
+export function MainNav({tab,isAdmin,onChange,restricted=false}:{tab:string;isAdmin:boolean;onChange:(name:string)=>void;restricted?:boolean}){
  const tabs:{name:string;icon:IconName}[]=[{name:'Accueil',icon:'home'},{name:'Activités',icon:'activity'},{name:'Classements',icon:'trophy'},{name:'Équipe',icon:'team'},{name:'Barèmes',icon:'rules'}]
  if(isAdmin)tabs.push({name:'Administration',icon:'settings'})
- return <nav className="main-nav" aria-label="Navigation principale">{tabs.map(t=><button key={t.name} type="button" className={'nav-'+t.icon+(tab===t.name?' selected':'')} aria-current={tab===t.name?'page':undefined} onClick={()=>onChange(t.name)}><Glyph name={t.icon}/><span>{t.name}</span></button>)}</nav>
+ return <nav className="main-nav" aria-label="Navigation principale">{tabs.filter(t=>!restricted||t.name==='Accueil'||t.name==='Administration').map(t=><button key={t.name} type="button" className={'nav-'+t.icon+(tab===t.name?' selected':'')} aria-current={tab===t.name?'page':undefined} onClick={()=>onChange(t.name)}><Glyph name={t.icon}/><span>{t.name}</span></button>)}</nav>
 }
 export function Status({status,archived}:{status:string;archived?:boolean}){
  const label=archived?'Archivé':status==='draft'?'Brouillon':status==='closed'?'Clôturé':status==='published'?'Publié':status
