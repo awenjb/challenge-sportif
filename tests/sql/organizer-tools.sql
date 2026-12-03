@@ -8,6 +8,7 @@ do $$declare c uuid:='10000000-0000-0000-0000-000000000001';j jsonb;begin
  if j->>'manage' is distinct from 'true' or j->>'exports' is distinct from 'false' or j->>'rewards' is distinct from 'false' or j->>'rules' is distinct from 'false' or j->>'closure' is distinct from 'false' then raise exception 'Incorrect moderator permissions %',j;end if;
  j:=public.admin_organizer_overview(c,null);
  if j is null or j->'members' is null or j->'sports' is null then raise exception 'Overview missing %',j;end if;
+ begin perform public.admin_organizer_overview(c,null,'exports');raise exception 'Export overview allowed' using errcode='P0002';exception when insufficient_privilege then null;end;
  begin perform public.admin_organizer_export(c,'activities',null,null,0);raise exception 'Export allowed' using errcode='P0002';exception when insufficient_privilege then null;end;
  begin perform public.admin_activities_export_page(c,0);raise exception 'Legacy export allowed' using errcode='P0002';exception when insufficient_privilege then null;end;
  begin perform public.admin_set_status(c,'closed');raise exception 'Closure allowed' using errcode='P0002';exception when insufficient_privilege then null;end;
@@ -21,11 +22,19 @@ select public.admin_set_event_moderator('10000000-0000-0000-0000-000000000001','
 select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000003',true);
 do $$declare c uuid:='10000000-0000-0000-0000-000000000001';j jsonb;begin
  j:=public.admin_organizer_export(c,'activities',null,null,0);
- if jsonb_typeof(j->'rows') is distinct from 'array' then raise exception 'Export missing %',j;end if;
+ if jsonb_typeof(j->'rows') is distinct from 'array' or not exists(select 1 from jsonb_array_elements(j->'rows') a where a->>'id'='40000000-0000-0000-0000-000000000001' and (a->>'points')::numeric=20) then raise exception 'Export missing or incorrect points %',j;end if;
  perform public.admin_organizer_export(c,'bonuses',null,null,0);
  perform public.admin_organizer_export(c,'successes',null,null,0);
  perform public.admin_manage_participant(c,'00000000-0000-0000-0000-000000000002','rename','Nom CI');
- if not exists(select 1 from jsonb_array_elements(public.admin_organizer_overview(c,null)->'members') m where m->>'name'='Nom CI') then raise exception 'Rename missing';end if;
+ if not exists(select 1 from jsonb_array_elements(public.admin_organizer_overview(c,null,'participants')->'members') m where m->>'name'='Nom CI') then raise exception 'Rename missing';end if;
+ if not exists(select 1 from jsonb_array_elements(public.admin_organizer_audit(c)) a where a->>'action'='participant_rename') then raise exception 'Event audit missing';end if;
+ begin perform public.admin_manage_participant(c,'00000000-0000-0000-0000-000000000002','remove','wrong name');raise exception 'Incorrect confirmation accepted' using errcode='P0002';exception when others then if sqlstate='P0002' then raise;end if;end;
+ perform public.admin_manage_participant(c,'00000000-0000-0000-0000-000000000002','remove','Nom CI');
+ if exists(select 1 from jsonb_array_elements(public.admin_organizer_overview(c,null,'participants')->'members') m where m->>'id'='00000000-0000-0000-0000-000000000002') then raise exception 'Participant not removed';end if;
 end$$;
 reset role;
+do $$begin
+ if not exists(select 1 from public.profiles where id='00000000-0000-0000-0000-000000000002') then raise exception 'Global account removed';end if;
+ if exists(select 1 from public.activities where id='40000000-0000-0000-0000-000000000001') then raise exception 'Activity not removed';end if;
+end$$;
 rollback;

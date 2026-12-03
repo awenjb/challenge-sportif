@@ -108,7 +108,7 @@ language sql stable security definer set search_path='' set jit=off as $$
  from representatives r cross join lateral public.success_awards_for_view(p_challenge,r.user_id,true)a
 $$;
 revoke all on function organizer_private.rewards(uuid),organizer_private.honors(uuid) from public,anon,authenticated;
-create or replace function public.admin_organizer_overview(p_challenge uuid,p_week date default null) returns jsonb
+create or replace function public.admin_organizer_overview(p_challenge uuid,p_week date default null,p_section text default 'dashboard') returns jsonb
 language plpgsql volatile security definer set search_path='' set jit=off as $$
 declare c public.challenges%rowtype; wk date; result jsonb; bundle jsonb;
 begin
@@ -116,20 +116,24 @@ begin
  select * into c from public.challenges where id=p_challenge;
  if not found then return null;end if;
  wk:=date_trunc('week',coalesce(p_week,(now() at time zone 'America/Toronto')::date)::timestamp)::date;
- bundle:=public.ranking_bundle(p_challenge,wk);
+ if p_section is null or p_section not in ('dashboard','participants','exports') then raise exception 'Section inconnue';end if;
+ if p_section='exports' then
+  if not organizer_private.allowed(p_challenge,'exports') then raise exception 'Accès refusé' using errcode='42501';end if;
+  bundle:=public.ranking_bundle(p_challenge,wk);
+ end if;
  -- Draft rankings are available to the existing admin snapshot; use score_members directly here.
  with roster as materialized (
  select m.user_id,m.team_id,coalesce(m.display_name,p.display_name) name,p.suspended,s.points,s.weekly_points,t.name team
- from public.memberships m join public.profiles p on p.id=m.user_id left join public.teams t on t.id=m.team_id left join public.score_members(p_challenge,wk)s on s.user_id=m.user_id where m.challenge_id=p_challenge
+ from public.memberships m join public.profiles p on p.id=m.user_id left join public.teams t on t.id=m.team_id left join (select x.id user_id,x.points,x.weekly_points from jsonb_to_recordset(coalesce(bundle->'individual','[]'::jsonb)) x(id uuid,points numeric,weekly_points numeric) union all select s.user_id,s.points,s.weekly_points from public.score_members(p_challenge,wk)s where bundle is null) s on s.user_id=m.user_id where m.challenge_id=p_challenge
  ), acts as materialized (
  select a.*,date_trunc('week',a.activity_date::timestamp)::date monday from public.activities a where a.challenge_id=p_challenge
  ), weekly_sport as (
  select a.rule_id,a.user_id,a.monday,sum(a.quantity) quantity,count(*) activities,public.compute_rule_points(sum(a.quantity),r.units_per_point,r.full_rate_limit,r.excess_rate,r.second_rate_limit,r.final_rate,r.weekly_points_cap,r.rounding) points
- from acts a join public.rules r on r.id=a.rule_id group by a.rule_id,a.user_id,a.monday,r.id
+ from acts a join public.rules r on r.id=a.rule_id where p_section<>'participants' group by a.rule_id,a.user_id,a.monday,r.id
  ), selected as materialized (select * from acts where p_week is null or monday=wk),
  per_member as (select user_id,count(*) activities,count(distinct activity_date) active_days,max(activity_date) last_activity from selected group by user_id),
- bonus as materialized (select * from organizer_private.rewards(p_challenge) where p_week is null or activity_date between wk and wk+6),
- honors as materialized (select * from organizer_private.honors(p_challenge) where p_week is null or activity_date between wk and wk+6),
+ bonus as materialized (select * from organizer_private.rewards(p_challenge) where p_section<>'participants' and (p_week is null or activity_date between wk and wk+6)),
+ honors as materialized (select * from organizer_private.honors(p_challenge) where p_section<>'participants' and (p_week is null or activity_date between wk and wk+6)),
  sports as (select r.label,r.unit,sum(s.quantity) quantity,sum(s.activities) activities,sum(s.points) points from weekly_sport s join public.rules r on r.id=s.rule_id where p_week is null or s.monday=wk group by r.id,r.label,r.unit),
  weeks as (select a.monday,count(distinct a.user_id) active,count(*) activities from acts a group by a.monday),
  week_points as (select monday,sum(points) points from weekly_sport group by monday)
@@ -140,7 +144,7 @@ begin
  'bonus_count',(select count(*) from bonus),'success_count',(select count(*) from honors),
  'members',(select coalesce(jsonb_agg(jsonb_build_object('id',r.user_id,'name',r.name,'team_id',r.team_id,'team',r.team,'suspended',r.suspended,'points',coalesce(case when p_week is null then r.points else r.weekly_points end,0),'activities',coalesce(m.activities,0),'active_days',coalesce(m.active_days,0),'last_activity',m.last_activity) order by r.name,r.user_id),'[]'::jsonb) from roster r left join per_member m on m.user_id=r.user_id),
  'sports',(select coalesce(jsonb_agg(to_jsonb(s) order by s.points desc,s.label),'[]'::jsonb) from sports s),
- 'weeks',(select coalesce(jsonb_agg(jsonb_build_object('week',w.monday,'active',w.active,'activities',w.activities,'points',coalesce(p.points,0)) order by w.monday),'[]'::jsonb) from weeks w left join week_points p using(monday)),
+ 'weeks',(select coalesce(jsonb_agg(jsonb_build_object('week',g.monday,'active',coalesce(w.active,0),'activities',coalesce(w.activities,0),'points',coalesce(p.points,0)) order by g.monday),'[]'::jsonb) from (select d::date monday from generate_series(date_trunc('week',c.starts_on::timestamp),date_trunc('week',least(c.ends_on,(now() at time zone 'America/Toronto')::date)::timestamp),interval '7 days') d where p_section='dashboard' and c.starts_on<=(now() at time zone 'America/Toronto')::date) g left join weeks w using(monday) left join week_points p using(monday)),
  'successes',(select coalesce(jsonb_agg(to_jsonb(z) order by z.count desc,z.label),'[]'::jsonb) from (select label,kind,count(*) from honors group by label,kind)z),
  'rankings',bundle) into result;
  return result;
@@ -185,8 +189,8 @@ begin
  where a.detail->>'challenge_id'=p_challenge::text or a.target=p_challenge::text order by a.id desc limit 100
  )q);
 end$$;
-revoke all on function public.my_organizer_permissions(uuid),public.admin_event_moderators(uuid,text),public.admin_set_event_moderator(uuid,uuid,boolean,boolean,boolean,boolean,boolean),public.admin_manage_participant(uuid,uuid,text,text),public.admin_organizer_overview(uuid,date),public.admin_organizer_export(uuid,text,date,uuid,integer),public.admin_organizer_audit(uuid) from public,anon,authenticated;
-grant execute on function public.my_organizer_permissions(uuid),public.admin_event_moderators(uuid,text),public.admin_set_event_moderator(uuid,uuid,boolean,boolean,boolean,boolean,boolean),public.admin_manage_participant(uuid,uuid,text,text),public.admin_organizer_overview(uuid,date),public.admin_organizer_export(uuid,text,date,uuid,integer),public.admin_organizer_audit(uuid) to authenticated;
+revoke all on function public.my_organizer_permissions(uuid),public.admin_event_moderators(uuid,text),public.admin_set_event_moderator(uuid,uuid,boolean,boolean,boolean,boolean,boolean),public.admin_manage_participant(uuid,uuid,text,text),public.admin_organizer_overview(uuid,date,text),public.admin_organizer_export(uuid,text,date,uuid,integer),public.admin_organizer_audit(uuid) from public,anon,authenticated;
+grant execute on function public.my_organizer_permissions(uuid),public.admin_event_moderators(uuid,text),public.admin_set_event_moderator(uuid,uuid,boolean,boolean,boolean,boolean,boolean),public.admin_manage_participant(uuid,uuid,text,text),public.admin_organizer_overview(uuid,date,text),public.admin_organizer_export(uuid,text,date,uuid,integer),public.admin_organizer_audit(uuid) to authenticated;
 create or replace function public.release_schema_version() returns integer language sql stable security invoker set search_path='' as $$ select 76 $$;
 notify pgrst,'reload schema';
 commit;
