@@ -7,6 +7,7 @@ select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000002'
 select public.set_my_team_identity('10000000-0000-0000-0000-000000000964','flame:gold',' Ensemble! ');
 do $$declare c uuid:='10000000-0000-0000-0000-000000000964';begin
  if public.my_edition_context(c)->'team'->>'emblem' is distinct from 'flame:gold' then raise exception 'Identity emblem missing';end if;
+ if public.my_team_details(c,current_date)->>'motto' is distinct from 'Ensemble!' then raise exception 'Team details motto missing';end if;
  begin
   perform public.set_my_team_identity(c,'team:neutral',repeat('x',121));
   raise exception 'Invalid motto accepted' using errcode='P0002';
