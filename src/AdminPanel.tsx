@@ -4,6 +4,8 @@ import {db} from './supabase'
 import {rulePoints} from './scoring.mjs'
 import {Glyph,SportIcon,Status} from './ui'
 import {HomeEditor} from './Landing'
+import {EventAccessEditor} from './EventPortal'
+import type {EventCard} from './EventPortal'
 import {BonusAdmin} from './BonusActivities'
 import AutomaticBonusAdmin from './AutomaticBonusAdmin'
 import CollectiveBonusAdmin from './CollectiveBonusAdmin'
@@ -12,7 +14,7 @@ import {FeatureToggle} from './BonusFeatureToggle'
 import {orderSports} from './sports-order.mjs'
 import {csvText} from './admin-utils.mjs'
 import {PrivacyAdmin} from './Privacy'
-type Challenge={id:string;name:string;description?:string;starts_on:string;ends_on:string;status:string;archived?:boolean;max_team_size?:number|null;team_scoring?:string;group_bonus_points?:number;group_bonus_min_members?:number;group_bonus_featured?:boolean;group_bonus_weekly_limit?:number}
+type Challenge=EventCard&{max_team_size?:number|null;team_scoring?:string;group_bonus_points?:number;group_bonus_min_members?:number;group_bonus_featured?:boolean;group_bonus_weekly_limit?:number}
 type Rule={id:string;label:string;unit:string;units_per_point:number;full_rate_limit:number|null;excess_rate:number;second_rate_limit?:number|null;final_rate?:number;weekly_points_cap?:number|null;rounding?:'none'|'floor'|'nearest'}
 type Account={id:string;display_name:string;email:string|null;created_at:string;last_sign_in_at:string|null;suspended:boolean;is_admin:boolean;moderated_events?:number}
 type Member={user_id:string;team_id:string|null;display_name:string;suspended:boolean;points:number;weekly_points:number}
@@ -86,7 +88,7 @@ export default function AdminPanel({cid,userId,week,onChange,onHomeSaved,globalA
        <div><h3 id="selected-challenge-title">Modifier le challenge sélectionné</h3><p>Paramètres et gestion de l’édition actuellement sélectionnée.</p></div>
      </div>
      {!cid&&<p className="sub">Sélectionne une édition dans le menu en haut de la page.</p>}
-     {cid&&(!c||editionLoading)?loadNotice(editionLoading,editionError):null}{c&&!editionLoading&&<><div className="admin-selected-edition"><strong>{c.name}</strong><span>{c.starts_on} - {c.ends_on}</span><Status status={c.status} archived={c.archived}/></div><ChallengeEditor key={'challenge:'+c.id+':'+revision} c={c} busy={busy} action={action}/><div className="admin-actions">{c.status==='draft'&&<button disabled={busy} onClick={()=>{if(confirm('Publier et verrouiller dates, barèmes et paramètres?'))void status('published')}}>Publier</button>}{c.status==='published'&&<button disabled={busy} onClick={()=>{if(confirm('Clôturer cette édition?'))void status('closed')}}>Clôturer</button>}{c.status!=='draft'&&<button className="outline" disabled={busy} onClick={()=>{if(confirm(c.archived?'Désarchiver (reste clôturée)?':'Archiver et clôturer cette édition?'))void action(c.archived?'unarchive':'archive',{})}}>{c.archived?'Désarchiver':'Archiver'}</button>}{globalAdmin&&(c.archived||c.status==='draft')&&<button className="outline danger" disabled={busy} onClick={()=>{const name=prompt('Suppression définitive des activités, équipes et inscriptions de cette édition. Saisis exactement son nom :');if(name===c.name&&confirm('Confirmer la suppression définitive?'))void action('delete_challenge',{confirm_name:name})}}>Supprimer l’édition</button>}</div></>}
+     {cid&&(!c||editionLoading)?loadNotice(editionLoading,editionError):null}{c&&!editionLoading&&<><div className="admin-selected-edition"><strong>{c.name}</strong><span>{c.starts_on} - {c.ends_on}</span><Status status={c.status} archived={c.archived}/></div><ChallengeEditor key={'challenge:'+c.id+':'+revision} c={c} busy={busy} action={action}/><EventAccessEditor key={'access:'+c.id} event={c} onSaved={onChange}/><div className="admin-actions">{c.status==='draft'&&<button disabled={busy} onClick={()=>{if(confirm('Publier et verrouiller dates, barèmes et paramètres?'))void status('published')}}>Publier</button>}{c.status==='published'&&<button disabled={busy} onClick={()=>{if(confirm('Clôturer cette édition?'))void status('closed')}}>Clôturer</button>}{c.status!=='draft'&&<button className="outline" disabled={busy} onClick={()=>{if(confirm(c.archived?'Désarchiver (reste clôturée)?':'Archiver et clôturer cette édition?'))void action(c.archived?'unarchive':'archive',{})}}>{c.archived?'Désarchiver':'Archiver'}</button>}{globalAdmin&&(c.archived||c.status==='draft')&&<button className="outline danger" disabled={busy} onClick={()=>{const name=prompt('Suppression définitive des activités, équipes et inscriptions de cette édition. Saisis exactement son nom :');if(name===c.name&&confirm('Confirmer la suppression définitive?'))void action('delete_challenge',{confirm_name:name})}}>Supprimer l’édition</button>}</div></>}
    </section>
  </div>
  :tab==='Créer un événement'&&globalAdmin?

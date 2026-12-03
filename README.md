@@ -265,3 +265,6 @@ Le catalogue Barèmes présente maintenant les conditions détaillées et les bo
 
 ## V0.8.5 (DEV)
 Devise d’équipe (120 caractères), invitation par code, lien et QR local avec confirmation authentifiée; inscription et adhésion atomiques. Bilan d’équipe après clôture ou date de fin, calculé à partir des statistiques officielles; aucun stockage supplémentaire des scores. Appliquer 064 après 063. Les résultats restent recalculables par l’administration.
+
+## V0.9.0 DEV
+Catalogue multi-événements, accès public/privé indépendant de la visibilité, inscriptions ouvertes/fermées, invitations par lien/code/QR, contrôle PostgreSQL. Migration 065 après 064. Les événements existants restent publics et répertoriés. Les invitations d’équipe ne remplacent pas une invitation à un événement privé. Tests supplémentaires requis avant publication.
