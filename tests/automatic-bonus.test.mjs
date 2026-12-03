@@ -48,3 +48,14 @@ test('extended bonus results are order-independent, use real scoring and keep in
  assert.equal(automaticBonusRows(a,[{...r,criterion:'weekly_quotas',threshold:1}],rules).length,1);
  assert.equal(automaticBonusRows(a,[{...r,criterion:'selected_count',selected_rule_ids:['walk'],enabled:false}],rules).length,0);
 })
+
+test('deletion revokes diversity and quota rewards; weeks and point caps remain independent',()=>{
+ const r={...base,rule_id:null,min_quantity:0,starts_on:'2026-11-16',ends_on:'2026-11-30',threshold:3};
+ const sports=['walk','bike','row'].map(id=>({id,units_per_point:1,full_rate_limit:10,excess_rate:0,weekly_points_cap:10}));
+ const a=['2026-11-22','2026-11-23'].flatMap(activity_date=>sports.map(s=>({activity_date,rule_id:s.id,quantity:10})));
+ for(const criterion of ['daily_diversity','weekly_diversity','half_quotas','weekly_quotas']){
+  assert.equal(automaticBonusRows(a,[{...r,criterion}],sports).length,2);
+  assert.deepEqual(automaticBonusRows(a.filter(x=>!(x.activity_date==='2026-11-22'&&x.rule_id==='row')),[{...r,criterion}],sports).map(x=>x.activity_date),['2026-11-23']);
+ }
+ assert.equal(automaticBonusRows(a.map(x=>({...x,quantity:100})),[{...r,criterion:'weekly_points',threshold:31}],sports).length,0);
+})

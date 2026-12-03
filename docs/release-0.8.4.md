@@ -16,3 +16,5 @@
 - En cas de retour arrière du site, conserver les migrations compatibles et ne pas supprimer les données. Les RPC précédentes restent disponibles.
 
 - Vérifier les liens « Voir les bonus » sur Accueil et Activités, le défilement vers « Bonus possibles » et les descriptions des bonus individuels et collectifs visibles. Réexécuter la dernière 063 si elle a déjà été installée en DEV (nouveau RPC de catalogue).
+
+- Contrôler l’alignement du raccourci « Voir les bonus » à droite de « Points bonus » en mode clair/sombre et sur téléphone; les cartes passent sur une colonne sous 450 px. Vérifier que « Mes activités bonus » contient les jours de bonus de groupe, sans modifier le total des points.
