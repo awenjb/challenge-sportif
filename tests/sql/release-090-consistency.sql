@@ -22,7 +22,13 @@ select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000001'
 select public.admin_create_progress_bonus('10000000-0000-0000-0000-000000000001','Récompense équipe CI','team_points',1,10,current_date-14,current_date+7,'once',false,false);
 select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000003',true);
 select public.enroll('10000000-0000-0000-0000-000000000001');
-do $$begin
+-- A team-points reward requires at least two members who each reach the threshold.
+select public.join_team('10000000-0000-0000-0000-000000000001','team1');
+insert into public.activities(challenge_id,user_id,rule_id,activity_date,quantity)
+ values('10000000-0000-0000-0000-000000000001',auth.uid(),'20000000-0000-0000-0000-000000000001',(now() at time zone 'America/Toronto')::date,6);
+select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000001',true);
+select public.enroll('10000000-0000-0000-0000-000000000001');
+do $begin
  if exists(select 1 from jsonb_array_elements(public.event_feed_page('10000000-0000-0000-0000-000000000001','success')->'rows') r where r->>'label'='Récompense équipe CI') then raise exception 'Hidden other-team reward exposed';end if;
 end$$;
 select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000002',true);
