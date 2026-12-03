@@ -53,7 +53,7 @@ returns jsonb language sql stable security definer set search_path='' set jit=of
   from bonus_rows b join members m on m.user_id=b.user_id where not b.collective
   union all
   select distinct 'team-bonus:'||o.team_id::text||':'||replace(b.id,'-'||b.activity_date::text,':'||b.activity_date::text),'team_bonus',null::uuid,o.team_id,o.team_name,b.label,b.activity_date,null::timestamptz,null::numeric,null::text,b.points,'team'
-  from bonus_rows b cross join own o where b.collective and o.team_id is not null and exists(select 1 from public.automatic_bonuses ab where ab.id=left(b.id,36)::uuid and ab.show_team_progress)
+  from bonus_rows b cross join own o where b.collective and o.team_id is not null and exists(select 1 from public.automatic_bonuses ab where ab.id::text=left(b.id,36) and ab.show_team_progress)
   union all
   select 'collective-bonus:'||o.team_id::text||':'||a.bonus_id::text||':'||a.bucket::text,'collective_bonus',null::uuid,o.team_id,o.team_name,c.title,a.activity_date,null::timestamptz,null::numeric,null::text,a.points,'team'
   from own o cross join lateral public.collective_bonus_awards(p_challenge,o.team_id) a join public.collective_bonuses c on c.id=a.bonus_id
@@ -96,9 +96,12 @@ begin
  if not found then raise exception 'Accès à cet événement refusé' using errcode='42501';end if;
  return (
  with reps as materialized (
-  select distinct on (coalesce(m.team_id,m.user_id)) m.user_id from public.memberships m
+  select distinct on (m.team_id,case when m.team_id is null then m.user_id end) m.user_id from public.memberships m
   where m.challenge_id=p_challenge and (p_filter<>'team' or m.user_id=uid or (own_team is not null and m.team_id=own_team))
-  order by coalesce(m.team_id,m.user_id),m.user_id
+  and (exists(select 1 from public.event_successes s where s.challenge_id=p_challenge and s.enabled)
+    or exists(select 1 from public.collective_bonuses b where b.challenge_id=p_challenge and b.enabled and b.visible)
+    or exists(select 1 from public.automatic_bonuses b where b.challenge_id=p_challenge and b.enabled and b.criterion='team_points' and b.show_team_progress))
+  order by m.team_id,case when m.team_id is null then m.user_id end,m.user_id
  ), activity_rows as materialized (
   select 'activity:'||a.id::text id,coalesce(a.submitted_at,a.activity_date::timestamp at time zone 'America/Toronto') sort_at,
     jsonb_build_object('id','activity:'||a.id::text,'kind','activity','user_id',a.user_id,'team_id',null,'actor',coalesce(m.display_name,p.display_name),

@@ -1,0 +1,7 @@
+# V0.9.0 - DEV
+Appliquer les migrations 065, 066, 067 dans cet ordre, après 064. Les anciennes éditions restent publiques et répertoriées. La migration 065 installe un schéma privé pour les implémentations des RPC et des contrôles côté base; ne pas exposer ce schéma dans PostgREST. Réappliquer les migrations dans leur ordre. Les URL d’invitation doivent être autorisées par les réglages Auth, comme les QR d’équipe.
+- Tester deux événements simultanés, public/privé, répertorié/masqué, inscrit/non inscrit/administrateur/modérateur, code régénéré, inscriptions fermées et confirmation après inscription par courriel.
+- Un code d’équipe ne donne pas accès à un événement privé: le participant doit rejoindre l’événement d’abord.
+- La vue rapide de l’actualité garde son périmètre équipe; la vue complète montre les activités et les succès de l’événement. Les récompenses masquées restent exclues. Les réactions sont enregistrées sans effet sur les scores, et la pagination ne fait pas de polling.
+- La duplication copie les paramètres, barèmes et récompenses dans un nouveau brouillon. Les périodes sont décalées et tronquées si nécessaire; les récompenses entièrement hors période sont omises. Codes et QR renouvelés; aucune donnée historique copiée.
+- Valider le rendu mobile/desktop, les parcours d’authentification et la confidentialité en environnement de test avant publication. Ne pas déployer sans accord.

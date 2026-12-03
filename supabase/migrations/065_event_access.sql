@@ -113,13 +113,13 @@ declare f record; arglist text; gate text; call_sql text; body text; volatility 
 begin
  for f in select p.oid,p.proname,p.proretset,p.prorettype,p.provolatile,p.pronargs,
    pg_get_function_arguments(p.oid) args,pg_get_function_identity_arguments(p.oid) identity_args,
-   pg_get_function_result(p.oid) result_type
+   pg_get_function_result(p.oid) result_type,
+   exists(select 1 from pg_proc q join pg_namespace z on z.oid=q.pronamespace where z.nspname='event_private' and q.proname=p.proname and q.proargtypes=p.proargtypes) already_wrapped
   from pg_proc p join pg_namespace n on n.oid=p.pronamespace
   where n.nspname='public' and p.prokind='f' and p.prosecdef and p.proargnames[1]='p_challenge'
    and has_function_privilege('authenticated',p.oid,'execute')
    and left(p.proname,6)<>'admin_'
-   and p.proname not in ('can_manage_event','can_log','event_can_read','event_can_enter','enroll')
-   and not exists(select 1 from pg_proc q join pg_namespace z on z.oid=q.pronamespace where z.nspname='event_private' and q.proname=p.proname and q.proargtypes=p.proargtypes)
+   and p.proname not in ('can_manage_event','can_log','event_can_read','event_can_enter','enroll','event_feed_page','set_feed_reaction')
  loop
   select string_agg('$'||i,',' order by i) into arglist from generate_series(1,f.pronargs) i;
   gate:=case when f.proname in ('my_edition_context','team_invitation_preview','accept_team_invitation','create_team','join_team') then 'event_can_enter' else 'event_can_read' end;
@@ -127,9 +127,9 @@ begin
   body:=format('begin if exists(select 1 from public.challenges c where c.id=$1 and (c.access_mode=''private'' or not c.listed or not c.outsider_preview)) and not public.%I($1) then raise exception ''Accès à cet événement refusé'' using errcode=''42501''; end if; ',gate);
   body:=body||case when f.proretset then 'return query select * from '||call_sql||'; ' when f.prorettype='void'::regtype then 'perform '||call_sql||'; return; ' else 'return '||call_sql||'; ' end||'end';
   volatility:=case f.provolatile when 's' then 'stable' when 'i' then 'immutable' else 'volatile' end;
-  execute format('alter function public.%I(%s) set schema event_private',f.proname,f.identity_args);
+  if not f.already_wrapped then execute format('alter function public.%I(%s) set schema event_private',f.proname,f.identity_args);end if;
   execute format('revoke all on function event_private.%I(%s) from public,anon,authenticated',f.proname,f.identity_args);
-  execute format('create function public.%I(%s) returns %s language plpgsql %s security definer set search_path='''' as %L',f.proname,f.args,f.result_type,volatility,body);
+  execute format('create or replace function public.%I(%s) returns %s language plpgsql %s security definer set search_path='''' as %L',f.proname,f.args,f.result_type,volatility,body);
   execute format('revoke all on function public.%I(%s) from public,anon,authenticated',f.proname,f.identity_args);
   execute format('grant execute on function public.%I(%s) to authenticated',f.proname,f.identity_args);
  end loop;
