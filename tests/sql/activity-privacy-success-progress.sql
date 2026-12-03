@@ -8,7 +8,8 @@ insert into public.memberships(challenge_id,user_id,team_id) values
 insert into public.activities(id,challenge_id,user_id,rule_id,activity_date,quantity) values('40000000-0000-0000-0000-000000000973','10000000-0000-0000-0000-000000000973','00000000-0000-0000-0000-000000000002','20000000-0000-0000-0000-000000000973',(now() at time zone 'America/Toronto')::date,4);
 insert into public.event_successes(id,challenge_id,title,scope,criterion,threshold,starts_on,ends_on,frequency) values
  ('50000000-0000-0000-0000-000000000973','10000000-0000-0000-0000-000000000973','Première activité CI','personal','activity_count',1,current_date-7,current_date+7,'once'),
- ('50000000-0000-0000-0000-000000000974','10000000-0000-0000-0000-000000000973','Deux activités CI','personal','activity_count',2,current_date-7,current_date+7,'once');
+ ('50000000-0000-0000-0000-000000000974','10000000-0000-0000-0000-000000000973','Deux activités CI','personal','activity_count',2,current_date-7,current_date+7,'once'),
+ ('50000000-0000-0000-0000-000000000975','10000000-0000-0000-0000-000000000973','Trois membres CI','team','team_size',3,current_date-7,current_date+7,'once');
 set local role authenticated;
 select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000002',true);
 do $$declare c uuid:='10000000-0000-0000-0000-000000000973'; j jsonb;begin
@@ -17,6 +18,7 @@ do $$declare c uuid:='10000000-0000-0000-0000-000000000973'; j jsonb;begin
  if public.set_my_activity_visibility('private') is distinct from 'private' then raise exception 'Private setting failed';end if;
  j:=public.participant_profile(c,auth.uid(),current_date,0);
  if j->>'activity_visibility' is distinct from 'private' or j->>'can_view_activities' is distinct from 'true' or jsonb_array_length(j->'rows') is distinct from 1 or (j->'success_progress'->'50000000-0000-0000-0000-000000000974'->>'value')::numeric is distinct from 1::numeric then raise exception 'Own history or exact success progress failed %',j;end if;
+ if (j->'success_progress'->'50000000-0000-0000-0000-000000000975'->>'target')::numeric is distinct from 3::numeric or (j->'success_progress'->'50000000-0000-0000-0000-000000000975'->>'value')::numeric is distinct from 1::numeric then raise exception 'Team size progress failed %',j;end if;
  if public.export_my_data()->'account'->>'activity_visibility' is distinct from 'private' then raise exception 'Preference missing from export';end if;
  begin perform public.set_my_activity_visibility('invalid');raise exception 'Invalid visibility accepted' using errcode='P0002';exception when others then if sqlstate='P0002' then raise;end if;end;
 end$$;

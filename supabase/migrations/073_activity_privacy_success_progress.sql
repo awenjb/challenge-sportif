@@ -115,8 +115,12 @@ returns jsonb language sql stable security definer set search_path='' set jit=of
  from amounts a join definitions d on d.id=a.id where d.scope='team' group by a.id,a.bucket
  ), team as (
  select d.id,coalesce(max(b.value),0) value,greatest(2,(select count(*) from members))::numeric target,'members'::text kind
- from definitions d left join team_buckets b on b.id=d.id where d.scope='team' group by d.id
- ), result as (select * from personal union all select * from team)
+ from definitions d left join team_buckets b on b.id=d.id where d.scope='team' and d.criterion<>'team_size' group by d.id
+ ), team_size as (
+ select d.id,(select count(*)::numeric from public.memberships m where m.challenge_id=p_challenge and m.team_id=o.team_id and m.team_joined_on<=eligible.last_day) value,d.threshold target,'members'::text kind
+ from definitions d cross join own o cross join lateral (select max(least(d.ends_on,(now() at time zone 'America/Toronto')::date)-g.n) last_day from generate_series(0,6) g(n) where least(d.ends_on,(now() at time zone 'America/Toronto')::date)-g.n>=d.starts_on and extract(isodow from least(d.ends_on,(now() at time zone 'America/Toronto')::date)-g.n)::smallint=any(d.weekdays)) eligible
+ where d.criterion='team_size'
+ ), result as (select * from personal union all select * from team union all select * from team_size)
  select coalesce(jsonb_object_agg(id::text,jsonb_build_object('value',least(value,target),'target',target,'kind',kind)),'{}'::jsonb) from result
 $$;
 revoke all on function event_private.success_progress(uuid,uuid,boolean,jsonb) from public,anon,authenticated;

@@ -10,10 +10,11 @@ const formatDate=(d:string)=>new Intl.DateTimeFormat('fr-CA',{day:'numeric',mont
 export type SuccessProgress={value:number;target:number;kind:'criterion'|'members'}
 export function HonorList({rows,catalog,title='Succès',progress,own=true}:{rows:Honor[];catalog:SuccessCatalog[];title?:string;progress?:Record<string,SuccessProgress>|null;own?:boolean}){
  const all=collectMedals(catalog,rows),items=own?all:all.filter(h=>h.count>0),earned=items.filter(h=>h.count>0).length
+ const medals=items.filter(h=>h.count||!progress?.[h.id])
  const upcoming=items.filter(h=>!h.count&&progress?.[h.id]).sort((a,b)=>(progress![b.id].value/progress![b.id].target)-(progress![a.id].value/progress![a.id].target))
  const [open,Open]=useState<string|null>(null)
  return <div className="profile-successes"><div className="section-heading"><h3 className="profile-subtitle reward-subtitle"><Glyph name="trophy"/> {title}</h3><strong>{own?earned+' / '+items.length:earned} obtenus</strong></div>
- {items.length?<ul className="medal-collection">{items.filter(h=>h.count||!progress?.[h.id]).map(h=><li key={h.id} className={'medal-slot'+(h.count?'':' medal-slot-locked')}>
+ {medals.length?<ul className="medal-collection">{medals.map(h=><li key={h.id} className={'medal-slot'+(h.count?'':' medal-slot-locked')}>
   <button type="button" className="medal-info-trigger" aria-label={h.label} aria-describedby={'medal-info-'+h.id} onClick={()=>Open(old=>old===h.id?null:h.id)} onBlur={()=>Open(old=>old===h.id?null:old)} onKeyDown={e=>{if(e.key==='Escape'){Open(null);e.currentTarget.blur()}}}><Medal icon={h.icon} earned={h.count>0} size={64} showTitle={false}/></button>
   <div id={'medal-info-'+h.id} role="tooltip" className={'medal-tooltip'+(open===h.id?' is-open':'')}>
    <strong>{h.label}</strong><small>{h.scope==='team'?'Succès d’équipe':'Succès personnel'}</small>
@@ -22,5 +23,5 @@ export function HonorList({rows,catalog,title='Succès',progress,own=true}:{rows
    {h.latest&&<small><time dateTime={h.latest}>{formatDate(h.latest)}</time></small>}
   </div>
   <strong>{h.label}</strong>
- </li>)}</ul>:<p className="sub">Pas encore de succès pour cet événement.</p>}{own&&upcoming.length>0&&<div className="success-progress-list"><h4>Succès à obtenir</h4><p className="sub">Meilleure progression sur une période admissible. Les succès d’équipe comptent les membres ayant atteint l’objectif.</p>{upcoming.map(h=>{const p=progress![h.id];return <div className="success-progress-row" key={h.id}><Medal icon={h.icon} earned={false} size={48} showTitle={false}/><div><strong>{h.label}</strong>{h.description&&<small>{h.description}</small>}<Progress value={p.value} limit={p.target} label={h.label}/><small>{new Intl.NumberFormat('fr-CA',{maximumFractionDigits:2}).format(p.value)} / {p.target}{p.kind==='members'?' membres':''}</small></div></div>})}</div>}</div>
+ </li>)}</ul>:<p className="sub">{upcoming.length?'Aucun succès obtenu pour le moment.':'Pas encore de succès pour cet événement.'}</p>}{own&&upcoming.length>0&&<div className="success-progress-list"><h4>Succès à obtenir</h4><p className="sub">Meilleure progression sur une période admissible. Pour les succès d’équipe, la progression est exprimée en nombre de membres.</p>{upcoming.map(h=>{const p=progress![h.id];return <div className="success-progress-row" key={h.id}><Medal icon={h.icon} earned={false} size={48} showTitle={false}/><div><strong>{h.label}</strong>{h.description&&<small>{h.description}</small>}<Progress value={p.value} limit={p.target} label={h.label}/><small>{new Intl.NumberFormat('fr-CA',{maximumFractionDigits:2}).format(p.value)} / {p.target}{p.kind==='members'?' membres':''}</small></div></div>})}</div>}</div>
 }
