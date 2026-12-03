@@ -45,15 +45,15 @@ export default function SportRecap({event,final=false,defaultOpen=true,revision}
  const weeks=recapWeeks(event.starts_on,event.ends_on,today())
  const [open,O]=useState(defaultOpen),[selected,S]=useState(''),[retry,R]=useState(0)
  const week=weeks.some(w=>w.week===selected)?selected:weeks.at(-1)?.week??''
- const [result,Result]=useState<{key:string;data:Recap|null;error:string}|null>(null)
+ const [results,Results]=useState<{key:string;data:Recap|null;error:string}[]>([])
  const key=JSON.stringify([event.id,final?null:week,revision,retry])
- const current=result?.key===key?result:null
+ const current=results.find(r=>r.key===key)??null
  const enabled=open&&(final||!!week)
- useEffect(()=>{if(!enabled||!db||current)return;const c=new AbortController();async function load(){try{const {data,error}=await readWithTimeout(db!.rpc('my_sport_recap',{p_challenge:event.id,p_week:final?null:week}),20000,c.signal);if(error)throw error;if(!c.signal.aborted)Result({key,data:data as Recap|null,error:''})}catch(e){if(!c.signal.aborted)Result({key,data:null,error:err(e)})}}void load();return()=>c.abort()},[enabled,key,event.id,final,week,current])
+ useEffect(()=>{if(!enabled||!db||current)return;const c=new AbortController();async function load(){try{const {data,error}=await readWithTimeout(db!.rpc('my_sport_recap',{p_challenge:event.id,p_week:final?null:week}),20000,c.signal);if(error)throw error;if(!c.signal.aborted)Results(old=>[{key,data:data as Recap|null,error:''},...old.filter(r=>r.key!==key)].slice(0,6))}catch(e){if(!c.signal.aborted)Results(old=>[{key,data:null,error:err(e)},...old.filter(r=>r.key!==key)].slice(0,6))}}void load();return()=>c.abort()},[enabled,key,event.id,final,week,current])
  return <details className="profile-statistics sport-recap" open={open} onToggle={e=>O(e.currentTarget.open)}><summary className="profile-statistics-title"><Glyph name={final?'trophy':'calendar'} size={21}/><strong>{final?'Mon bilan sportif':'Ma semaine'}</strong><span aria-hidden="true">⌄</span></summary><div className="profile-statistics-body">
  {open&&<>{!final&&!week?<p className="sub">Le challenge n’a pas encore commencé.</p>:<>
   {!final&&<label className="recap-week-picker">Semaine<select value={week} onChange={e=>S(e.target.value)}>{weeks.map(w=><option value={w.week} key={w.week}>Semaine {w.number} · {w.week.slice(8,10)}/{w.week.slice(5,7)}</option>)}</select></label>}
-  {!current?<p role="status">Chargement du bilan…</p>:current.error?<p role="alert" className="admin-error">Bilan momentanément indisponible. <button type="button" className="link" onClick={()=>R(v=>v+1)}>Réessayer</button></p>:current.data?<RecapBody data={current.data} final={final}/>:<p className="sub">Ce bilan n’est pas disponible.</p>}
+  {!current?<p role="status">Chargement du bilan…</p>:current.error?<p role="alert" className="admin-error">Bilan momentanément indisponible. <button type="button" className="link" onClick={()=>R(v=>v+1)}>Réessayer</button></p>:current.data?<><RecapBody data={current.data} final={final}/><button type="button" className="link" onClick={()=>R(v=>v+1)}>Actualiser le bilan</button></>:<p className="sub">Ce bilan n’est pas disponible.</p>}
  </>}</>}
  </div></details>
 }
