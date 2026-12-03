@@ -268,3 +268,5 @@ Devise d’équipe (120 caractères), invitation par code, lien et QR local avec
 
 ## V0.9.0 DEV
 Catalogue multi-événements, accès public/privé indépendant de la visibilité, inscriptions ouvertes/fermées, invitations par lien/code/QR, contrôle PostgreSQL. Migration 065 après 064. Les événements existants restent publics et répertoriés. Les invitations d’équipe ne remplacent pas une invitation à un événement privé. Tests supplémentaires requis avant publication.
+
+V0.9.0 : actualité rapide (6 activités et 2 récompenses), réactions, vue complète par événement avec filtres Tout / Mon équipe / Succès et pagination par curseur. Migration 066 après 065. La vue complète est chargée seulement à la demande, sans polling. Les réactions ne rapportent pas de points.
