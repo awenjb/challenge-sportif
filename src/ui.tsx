@@ -126,7 +126,7 @@ export type TeamDetails = {
   success_catalog?: import('./RecentSuccesses').SuccessCatalog[]
 }
 
-function initials(name: string) {
+export function initials(name: string) {
   return name.trim().split(/\s+/).slice(0, 2)
     .map(word => word[0] ?? '').join('').toUpperCase() || '?'
 }
@@ -279,13 +279,6 @@ export function TeamOverview({ details, userId, chart, collective, onProfile }: 
       {chart}
 
       <h3 className="team-members-title">Membres de l’équipe</h3>
-      <div className="team-avatars">
-        {details.members.map(member => (
-          <span key={member.id} className="team-avatar" title={member.name}>
-            {initials(member.name)}
-          </span>
-        ))}
-      </div>
       <div className="section-heading">
         <small>Points de la semaine et cumul de l’édition</small>
         <button
