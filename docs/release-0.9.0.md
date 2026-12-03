@@ -9,3 +9,5 @@ Appliquer les migrations 065, 066, 067, 068, 069 dans cet ordre, après 064. Les
 - Les événements répertoriés non archivés restent visibles après clôture, avec un statut rouge. L’emblème reprend le catalogue des médailles; il est configurable par les gestionnaires et copié lors de la duplication. Les inscriptions restent fermées après la date de fin.
 
 - Nombre d’inscrits affiché sur toutes les cartes autorisées, y compris les événements privés/archivés du participant. Aucun RPC supplémentaire; zéro est affiché explicitement.
+
+- Confirmation courriel : dans Authentication > URL Configuration, Site URL = https://awenjb.github.io/challenge-sportif/ ; Redirect URLs = https://awenjb.github.io/challenge-sportif/ et https://awenjb.github.io/challenge-sportif/?** (voir docs/auth-email.md). Les liens utilisent la racine GitHub Pages avec marqueur auth et paramètres d’invitation. Tester sur un nouveau compte, y compris sur un autre appareil.
