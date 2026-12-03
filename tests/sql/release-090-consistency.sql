@@ -28,7 +28,7 @@ insert into public.activities(challenge_id,user_id,rule_id,activity_date,quantit
  values('10000000-0000-0000-0000-000000000001',auth.uid(),'20000000-0000-0000-0000-000000000001',(now() at time zone 'America/Toronto')::date,6);
 select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000001',true);
 select public.enroll('10000000-0000-0000-0000-000000000001');
-do $begin
+do $$begin
  if exists(select 1 from jsonb_array_elements(public.event_feed_page('10000000-0000-0000-0000-000000000001','success')->'rows') r where r->>'label'='Récompense équipe CI') then raise exception 'Hidden other-team reward exposed';end if;
 end$$;
 select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000002',true);
