@@ -262,3 +262,6 @@ Les migrations 061 et 062 sont réexécutables pour mettre à niveau une install
 Préparation de la publication : [liste de contrôle 0.8.4](docs/release-0.8.4.md). La migration 063 est réexécutable et ne génère aucun bonus sur les éditions existantes. Les bonus automatiques peuvent être créés ou désactivés; les bonus collectifs peuvent aussi être modifiés. Les nouvelles conditions sont affichées aux participants, y compris les sports admissibles.
 
 Le catalogue Barèmes présente maintenant les conditions détaillées et les bonus collectifs visibles; les raccourcis depuis Accueil et Activités pointent directement vers cette section. Réexécuter la dernière 063 si une version DEV antérieure a été installée.
+
+## V0.8.5 (DEV)
+Devise d’équipe (120 caractères), invitation par code, lien et QR local avec confirmation authentifiée; inscription et adhésion atomiques. Bilan d’équipe après clôture ou date de fin, calculé à partir des statistiques officielles; aucun stockage supplémentaire des scores. Appliquer 064 après 063. Les résultats restent recalculables par l’administration.
