@@ -23,7 +23,7 @@ const paths:Record<IconName,ReactNode>={
  star:<path d="m12 3 2.8 5.7 6.3.9-4.55 4.45 1.08 6.28L12 17.35l-5.63 2.98 1.08-6.28L2.9 9.6l6.3-.9z"/>
 }
 export function Glyph({name,size=20}:{name:IconName;size?:number}){return <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">{paths[name]}</svg>}
-export function Brand(){return <div className="brand"><span className="brand-mark"><Glyph name="bolt" size={24}/></span><span className="brand-text">ZeChallenge<span> sportif</span><small>BOUGER ENSEMBLE, ALLER PLUS LOIN</small><span className="brand-sports" aria-hidden="true">{["Course","Vélo","Aviron","Natation"].map(label=><SportIcon key={label} label={label}/>)}</span></span></div>}
+export function Brand(){return <div className="brand"><span className="brand-mark"><Glyph name="bolt" size={24}/></span><span className="brand-text">ZeChallenge<span> sportif</span><small>TOUTES LES ACTIVITÉS COMPTENT</small><span className="brand-sports" aria-hidden="true">{["Course","Vélo","Aviron","Natation"].map(label=><SportIcon key={label} label={label}/>)}</span></span></div>}
 type Theme='light'|'dark'
 function initialTheme():Theme{
  try{const saved=localStorage.getItem('challenge-theme');if(saved==='light'||saved==='dark')return saved}catch{}
