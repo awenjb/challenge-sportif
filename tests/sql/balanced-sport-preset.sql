@@ -14,9 +14,13 @@ do $$declare c uuid:=current_setting('test.balanced')::uuid;cl uuid:=current_set
  if (select count(*) from public.rules where challenge_id='10000000-0000-0000-0000-000000000001')<>1 then raise exception 'Existing edition changed';end if;
  j:=public.admin_successes(c);
  if jsonb_array_length(j)<>22 or not exists(select 1 from jsonb_array_elements(j) e join public.rules sr on sr.id=(e->>'rule_id')::uuid where e->>'title'='Ça rame!' and sr.challenge_id=c and sr.label='Aviron') then raise exception 'Default successes not preserved';end if;
+end$;
+reset role;
+do $declare c uuid:=current_setting('test.balanced')::uuid;cl uuid:=current_setting('test.classic')::uuid;r public.rules%rowtype;begin
  select * into r from public.rules where challenge_id=c and label='Course';
  if public.compute_rule_points(60,r.units_per_point,r.full_rate_limit,r.excess_rate,r.second_rate_limit,r.final_rate,r.weekly_points_cap,r.rounding)<>55 then raise exception 'Over-quota scoring incorrect';end if;
  select * into r from public.rules where challenge_id=cl and label='Course';
  if public.compute_rule_points(60,r.units_per_point,r.full_rate_limit,r.excess_rate,r.second_rate_limit,r.final_rate,r.weekly_points_cap,r.rounding)<>50 then raise exception 'Classic over-quota scoring incorrect';end if;
-end$$;
+ if public.compute_rule_points(50,1,30,0.5,null,0.5,null,'none')<>40 then raise exception 'Walking scoring incorrect';end if;
+end$;
 rollback;

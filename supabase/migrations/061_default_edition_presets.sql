@@ -1,7 +1,7 @@
 -- 061: optional default edition content and reusable single-session / multi-sport successes.
 begin;
-alter table public.event_successes add column required_rule_ids uuid[] not null default '{}'::uuid[];
-alter table public.event_successes drop constraint event_successes_criterion_check;
+alter table public.event_successes add column if not exists required_rule_ids uuid[] not null default '{}'::uuid[];
+alter table public.event_successes drop constraint if exists event_successes_criterion_check;
 alter table public.event_successes add constraint event_successes_criterion_check check(criterion in ('first_activity','activity','activity_count','diversity','weekly_days','streak','sport_points','bonus_count','quota_count','success_count','team_size','single_activity','specific_sports'));
 -- The two original anonymous checks restrict a single rule and decimal thresholds.
 do $$declare r record;begin
@@ -12,17 +12,24 @@ do $$declare r record;begin
   end if;
  end loop;
 end$$;
+alter table public.event_successes drop constraint if exists success_rule_criterion_check;
 alter table public.event_successes add constraint success_rule_criterion_check check(criterion in ('first_activity','activity','activity_count','single_activity') or rule_id is null);
+alter table public.event_successes drop constraint if exists success_threshold_integral_check;
 alter table public.event_successes add constraint success_threshold_integral_check check(criterion in ('activity','sport_points','single_activity') or threshold=trunc(threshold));
+alter table public.event_successes drop constraint if exists success_specific_sports_check;
 alter table public.event_successes add constraint success_specific_sports_check check(
  (criterion='specific_sports' and rule_id is null and cardinality(required_rule_ids)>=2 and threshold=cardinality(required_rule_ids) and array_position(required_rule_ids,null) is null)
  or (criterion<>'specific_sports' and cardinality(required_rule_ids)=0));
+alter table public.event_successes drop constraint if exists success_single_rule_check;
 alter table public.event_successes add constraint success_single_rule_check check(criterion<>'single_activity' or rule_id is not null);
 -- Validate all requested sports against the same edition; mirror the existing
 -- single-rule ON DELETE CASCADE when a required sport is removed.
-create function public.validate_success_sports() returns trigger language plpgsql security definer set search_path='' as $$
+create or replace function public.validate_success_sports() returns trigger language plpgsql security definer set search_path='' as $$
 begin
  if new.criterion='specific_sports' then
+  if tg_op='UPDATE' then
+   if new.criterion=old.criterion and new.required_rule_ids=old.required_rule_ids and new.challenge_id=old.challenge_id then return new;end if;
+  end if;
   perform r.id from public.rules r where r.challenge_id=new.challenge_id and r.id=any(new.required_rule_ids) order by r.id for key share;
   if (select count(*) from public.rules r where r.challenge_id=new.challenge_id and r.id=any(new.required_rule_ids))<>cardinality(new.required_rule_ids) then
    raise exception 'Choisir des sports différents de cette édition' using errcode='23514';
@@ -30,12 +37,14 @@ begin
  end if;
  return new;
 end$$;
+drop trigger if exists validate_success_sports on public.event_successes;
 create trigger validate_success_sports before insert or update of criterion,required_rule_ids,challenge_id on public.event_successes for each row execute function public.validate_success_sports();
-create function public.remove_multisport_successes() returns trigger language plpgsql security definer set search_path='' as $$
+create or replace function public.remove_multisport_successes() returns trigger language plpgsql security definer set search_path='' as $$
 begin
  delete from public.event_successes where challenge_id=old.challenge_id and old.id=any(required_rule_ids);
  return old;
 end$$;
+drop trigger if exists remove_multisport_successes on public.rules;
 create trigger remove_multisport_successes before delete on public.rules for each row execute function public.remove_multisport_successes();
 revoke execute on function public.validate_success_sports(),public.remove_multisport_successes() from public,anon,authenticated;
 create or replace function public.base_success_awards_from_bonuses(p_challenge uuid,p_user uuid,p_include_peers boolean,p_bonus_rows jsonb)
@@ -127,7 +136,7 @@ language sql stable security definer set search_path='' set jit=off as $$
  from ordered a join config c on c.id=a.id where c.frequency<>'once' or a.rn=1
  order by a.activity_date desc,c.title,c.id,a.bucket
 $$;
-create function public.admin_save_success_v2(p_challenge uuid,p_id uuid,p_title text,p_description text,p_scope text,p_criterion text,p_rule uuid,p_threshold numeric,p_start date,p_end date,p_weekdays smallint[],p_frequency text,p_icon text,p_required_rules uuid[])
+create or replace function public.admin_save_success_v2(p_challenge uuid,p_id uuid,p_title text,p_description text,p_scope text,p_criterion text,p_rule uuid,p_threshold numeric,p_start date,p_end date,p_weekdays smallint[],p_frequency text,p_icon text,p_required_rules uuid[])
 returns uuid language plpgsql security definer set search_path='' as $$
 declare c public.challenges%rowtype; saved uuid;
 begin
@@ -149,7 +158,7 @@ end$$;
 revoke execute on function public.admin_save_success_v2(uuid,uuid,text,text,text,text,uuid,numeric,date,date,smallint[],text,text,uuid[]) from public,anon,authenticated;
 grant execute on function public.admin_save_success_v2(uuid,uuid,text,text,text,text,uuid,numeric,date,date,smallint[],text,text,uuid[]) to authenticated;
 -- Keep the original API unchanged for existing clients and integration tests.
-create function public.admin_create_edition_v2(p_name text,p_start date,p_end date,p_description text,p_default_rules boolean,p_personal_successes boolean,p_team_successes boolean)
+create or replace function public.admin_create_edition_v2(p_name text,p_start date,p_end date,p_description text,p_default_rules boolean,p_personal_successes boolean,p_team_successes boolean)
 returns uuid language plpgsql security definer set search_path='' as $$
 declare c uuid; max_size integer;
 begin

@@ -1,6 +1,6 @@
 -- 062: balanced weekly sport preset for new editions. Existing editions stay unchanged.
 begin;
-create function public.balanced_sport_preset()
+create or replace function public.balanced_sport_preset()
 returns table(label text,unit text,units_per_point numeric,full_rate_limit numeric,sort_order integer)
 language sql immutable set search_path='' as $$
  values
@@ -40,7 +40,7 @@ language sql immutable set search_path='' as $$
  ('Intensité élevée','min',4::numeric,300::numeric,34)
 $$;
 revoke execute on function public.balanced_sport_preset() from public,anon,authenticated;
-create function public.admin_create_edition_v3(p_name text,p_start date,p_end date,p_description text,p_sport_preset text,p_personal_successes boolean,p_team_successes boolean)
+create or replace function public.admin_create_edition_v3(p_name text,p_start date,p_end date,p_description text,p_sport_preset text,p_personal_successes boolean,p_team_successes boolean)
 returns uuid language plpgsql security definer set search_path='' as $$
 declare c uuid; extra_rate numeric;
 begin

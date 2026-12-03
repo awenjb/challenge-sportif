@@ -252,3 +252,6 @@ Préparation du déploiement : [liste de contrôle 0.8.1](docs/release-0.8.1.md)
 
 ## V0.8.3 (DEV)
 062 : preset Équilibré (34 sports, un quota hebdomadaire par sport et 50 % au-delà sans plafond), preset Classique (les mêmes 34 sports, barèmes et quotas, 0 % au-delà), ou aucun barème. Préserve les identifiants des sports nécessaires aux succès et n’affecte aucune édition existante. Les valeurs sont une proposition ajustable, pas une équivalence physiologique validée. Appliquer après 061. Une séance ne doit être déclarée que dans une catégorie.
+
+### Publication 0.8.3
+Les migrations 061 et 062 sont réexécutables pour mettre à niveau une installation DEV antérieure. Exécuter 061 puis 062 après 060, sur le projet Supabase approprié et après sauvegarde. Les configurations des éditions déjà créées ne sont pas régénérées. Les tests de CI réappliquent les deux migrations. Le workflow Pages ne migre pas Supabase.
