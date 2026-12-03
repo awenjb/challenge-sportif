@@ -7,3 +7,5 @@ Assistant en cinq étapes : choix du modèle, informations, identité, fonctionn
 Migration 077 après 076. Publication bloquée tant que le schéma n’est pas à 77. Vérifier visuellement l’interface avant déploiement.
 
 L’aperçu des barèmes sur invitation n’est fourni que pour les événements publics dont la consultation est autorisée. Les modèles intégrés sont stables; la personnalisation du modèle Club d’aviron sera faite avec l’organisateur, ou enregistrée comme modèle personnalisé. Un brouillon déjà créé n’est pas recréé si son ouverture échoue.
+
+Modèles supplémentaires : Endurance (12 activités), Remise en forme (16 activités et régularité à 4 jours/semaine), Par équipe (34 sports, moyenne, taille maximale initiale 6 et bonus de coopération supplémentaire), Découverte (34 sports, bonus de diversité de 5 sports/semaine et succès de 12 sports sur la période). Les taux et quotas des sports retenus restent ceux du multisport. Les récompenses liées aux sports retirés sont adaptées par les contraintes et triggers existants. Toutes les catégories de bonus restent disponibles, sans nouveau moteur de bonus.

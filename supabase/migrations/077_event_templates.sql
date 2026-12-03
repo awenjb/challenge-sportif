@@ -56,12 +56,39 @@ begin
 end$$;
 create or replace function public.admin_create_from_template(p_template text,p_name text,p_start date,p_end date,p_description text,p_theme text,p_motto text,p_emblem text,p_mode text,p_listed boolean,p_preview boolean,p_registration boolean,p_team_size integer,p_scoring text) returns uuid
 language plpgsql security definer set search_path='' as $$
-declare cfg jsonb; e jsonb; new_id uuid; new_rule uuid; b jsonb; ids jsonb:='{}'::jsonb; mapped jsonb; tbl text; col text; shifted_start date; shifted_end date; original_start date; original_end date;
+declare cfg jsonb; e jsonb; new_id uuid; new_rule uuid; b jsonb; ids jsonb:='{}'::jsonb; mapped jsonb; tbl text; col text; shifted_start date; shifted_end date; original_start date; original_end date; keep_sports text[]; sport_count integer;
 begin
  if not public.app_active() or not public.is_admin() then raise exception 'Accès refusé' using errcode='42501';end if;
  if p_name is null or length(btrim(p_name)) not between 1 and 100 or p_start is null or p_end is null or p_end<p_start or p_end-p_start>3660 or length(coalesce(p_description,''))>3000 or p_mode is null or p_mode not in ('public','private') or p_scoring is null or p_scoring not in ('sum','average') or (p_team_size is not null and p_team_size not between 1 and 10000) or p_listed is null or p_preview is null or p_registration is null then raise exception 'Configuration invalide';end if;
- if p_template in ('multisport','classic','rowing-club','blank') then
+ if p_template in ('multisport','classic','rowing-club','blank','endurance','fitness','team','discovery') then
   new_id:=public.admin_create_edition_v4(btrim(p_name),p_start,p_end,coalesce(p_description,''),case p_template when 'classic' then 'classic' when 'blank' then 'none' else 'balanced' end,p_template<>'blank',p_template<>'blank',p_template<>'blank',true,p_template<>'blank');
+  -- Reuse the established scoring rates, then select sports for the themed drafts.
+  -- Deletion triggers remove sport-specific rewards and remap multi-sport references.
+  keep_sports:=case p_template
+   when 'endurance' then array['Course','Natation','Marche','Vélo','Randonnée','Aviron','Kayak / canot','Ski de fond','Raquette','Patinage','Musculation','Étirements']
+   when 'fitness' then array['Marche','Course','Natation','Vélo','Musculation','Entraînement en circuit','Corde à sauter','Push-ups','Squats','Fentes','Burpees','Planche','Danse','Pilates','Yoga','Étirements']
+   else null end;
+  if keep_sports is not null then
+   delete from public.rules where challenge_id=new_id and not(label=any(keep_sports));
+   select count(*) into sport_count from public.rules where challenge_id=new_id;
+   delete from public.event_successes where challenge_id=new_id and criterion='diversity' and threshold>sport_count;
+   delete from public.automatic_bonuses where challenge_id=new_id and criterion in ('weekly_diversity','daily_diversity','event_diversity') and threshold>sport_count;
+   delete from public.collective_bonuses where challenge_id=new_id and criterion='diversity' and threshold>sport_count;
+  end if;
+  if p_template='fitness' then
+   delete from public.automatic_bonuses where challenge_id=new_id and title='La régularité paie';
+   insert into public.automatic_bonuses(challenge_id,title,criterion,threshold,points,starts_on,ends_on,weekdays,frequency)
+   select new_id,'La régularité paie','weekly_days',4,10,p_start,p_end,array[1,2,3,4,5,6,7]::smallint[],'daily'
+   where exists(select 1 from generate_series(0,p_end-p_start) g group by date_trunc('week',(p_start+g)::timestamp) having count(*)>=4);
+  elsif p_template='team' then
+   insert into public.collective_bonuses(challenge_id,title,description,criterion,threshold,points,starts_on,ends_on,frequency,participation_mode)
+   values(new_id,'Ensemble sur le terrain','Chaque membre déclare deux activités de groupe dans la semaine.','group_activity',2,20,p_start,p_end,'weekly','all');
+  elsif p_template='discovery' then
+   insert into public.automatic_bonuses(challenge_id,title,criterion,threshold,points,starts_on,ends_on,weekdays,frequency)
+   values(new_id,'Curiosité sportive','weekly_diversity',5,15,p_start,p_end,array[1,2,3,4,5,6,7]::smallint[],'daily');
+   insert into public.event_successes(challenge_id,title,description,scope,criterion,threshold,icon,starts_on,ends_on,frequency)
+   values(new_id,'Grand explorateur','Pratiquer 12 sports différents pendant le challenge.','personal','diversity',12,'compass:gold',p_start,p_end,'once');
+  end if;
  else
   select configuration into cfg from public.event_templates where id::text=p_template;
   if not found then raise exception 'Modèle introuvable';end if;

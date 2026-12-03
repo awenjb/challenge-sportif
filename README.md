@@ -284,3 +284,4 @@ Administration organisateur : tableau de bord par période, participants, centre
 
 ## V0.9.6 DEV
 Bibliothèque de modèles, création assistée, identité visuelle et contrôles du brouillon. Migration 077 après 076. Le modèle Club d’aviron est provisoire, basé sur le multisport actuel. Tous les modules de bonus restent disponibles.
+La bibliothèque inclut aussi les modèles Endurance, Remise en forme, Par équipe et Découverte.

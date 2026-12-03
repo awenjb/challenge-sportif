@@ -1,6 +1,6 @@
 begin;
 select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000001',true);
-do $$declare c uuid; t uuid; clone uuid; club uuid; j jsonb;begin
+do $$declare c uuid; t uuid; clone uuid; club uuid; j jsonb; themed uuid; kind text; expected integer;begin
  c:=public.admin_create_from_template('multisport','Multi CI',current_date,current_date+29,'Description','ocean','Devise','trophy:emerald','private',false,false,true,5,'average');
  if (select status from public.challenges where id=c)<>'draft' or (select count(*) from public.rules where challenge_id=c)<>34 then raise exception 'Multisport mismatch';end if;
  perform public.admin_create_bonus(c,'QR CI','test',5,current_date,current_date+1);
@@ -20,6 +20,18 @@ do $$declare c uuid; t uuid; clone uuid; club uuid; j jsonb;begin
  if public.admin_event_validation(clone)->>'sports' is distinct from '34' then raise exception 'Validation missing';end if;
  club:=public.admin_create_from_template('rowing-club','Club CI',current_date,current_date+29,'','ocean','','sport-row:sapphire','public',true,true,true,null,'sum');
  if (select count(*) from public.rules where challenge_id=club)<>34 then raise exception 'Club provisional baseline changed';end if;
+ foreach kind in array array['endurance','fitness','team','discovery'] loop
+  expected:=case kind when 'endurance' then 12 when 'fitness' then 16 else 34 end;
+  themed:=public.admin_create_from_template(kind,'Thème CI',current_date,current_date+29,'','forest','','trophy:emerald','public',true,true,true,case when kind='team' then 6 end,case when kind='team' then 'average' else 'sum' end);
+  if (select count(*) from public.rules where challenge_id=themed)<>expected or (select status from public.challenges where id=themed)<>'draft' then raise exception 'Themed preset mismatch: %',kind;end if;
+  if exists(select 1 from public.automatic_bonuses b cross join lateral unnest(b.selected_rule_ids) x(id) where b.challenge_id=themed and not exists(select 1 from public.rules r where r.id=x.id and r.challenge_id=themed)) then raise exception 'Invalid bonus sport: %',kind;end if;
+  if exists(select 1 from public.event_successes b cross join lateral unnest(b.required_rule_ids) x(id) where b.challenge_id=themed and not exists(select 1 from public.rules r where r.id=x.id and r.challenge_id=themed)) then raise exception 'Invalid success sport: %',kind;end if;
+  if not exists(select 1 from public.automatic_bonuses where challenge_id=themed) or not exists(select 1 from public.collective_bonuses where challenge_id=themed) or (select group_bonus_points from public.challenges where id=themed)<=0 then raise exception 'Bonus modules missing: %',kind;end if;
+  if kind='fitness' and not exists(select 1 from public.automatic_bonuses where challenge_id=themed and criterion='weekly_days' and threshold=4) then raise exception 'Fitness regularity missing';end if;
+  if kind='team' and not exists(select 1 from public.collective_bonuses where challenge_id=themed and title='Ensemble sur le terrain') then raise exception 'Team reward missing';end if;
+  if kind='discovery' and not exists(select 1 from public.event_successes where challenge_id=themed and title='Grand explorateur') then raise exception 'Discovery success missing';end if;
+  perform public.admin_create_bonus(themed,'Test QR','',5,current_date,current_date+1);
+ end loop;
  perform public.admin_delete_event_template(t);
  if not exists(select 1 from public.challenges where id=clone) then raise exception 'Deleting template deleted event';end if;
  if exists(select 1 from jsonb_array_elements(public.event_catalog()) x where x->>'id' in (c::text,clone::text,club::text)) then raise exception 'Draft exposed';end if;
