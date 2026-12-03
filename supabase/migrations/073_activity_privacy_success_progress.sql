@@ -320,7 +320,7 @@ end$$;
 revoke all on function public.scoped_activity_feed(uuid,uuid) from public,anon,authenticated;
 revoke all on function public.participant_profile(uuid,uuid,date,integer),public.my_team_details(uuid,date),public.my_team_timeline(uuid),public.event_feed_page(uuid,text,timestamptz,text,integer),public.set_feed_reaction(uuid,text,text) from public,anon,authenticated;
 grant execute on function public.participant_profile(uuid,uuid,date,integer),public.my_team_details(uuid,date),public.my_team_timeline(uuid),public.event_feed_page(uuid,text,timestamptz,text,integer),public.set_feed_reaction(uuid,text,text) to authenticated;
-create or replace function public.export_my_data() returns jsonb language sql stable security definer set search_path='' as $
+create or replace function public.export_my_data() returns jsonb language sql stable security definer set search_path='' as $$
  select jsonb_build_object(
  'format_version',5,'exported_at',now(),
  'account',jsonb_build_object('id',p.id,'display_name',p.display_name,'email',u.email,'created_at',u.created_at,'last_sign_in_at',u.last_sign_in_at,'suspended',p.suspended,'activity_visibility',p.activity_visibility),
@@ -332,6 +332,6 @@ create or replace function public.export_my_data() returns jsonb language sql st
  'reactions',(select coalesce(jsonb_agg(jsonb_build_object('challenge_id',r.challenge_id,'entry_id',r.entry_id,'reaction',r.reaction) order by r.challenge_id,r.entry_id),'[]'::jsonb) from public.feed_reactions r where r.user_id=p.id),
  'deletion_requested_at',(select d.requested_at from public.account_deletion_requests d where d.user_id=p.id)
  ) from public.profiles p join auth.users u on u.id=p.id where p.id=auth.uid()
-$;
+$$;
 notify pgrst,'reload schema';
 commit;
