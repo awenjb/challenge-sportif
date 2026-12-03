@@ -219,3 +219,7 @@ QR générés via chargement dynamique de la bibliothèque ; SDK Supabase dans u
 051 : cinq finitions de médailles supplémentaires (Saphir, Rubis, Émeraude, Améthyste, Quartz rose), adaptées aux deux thèmes, compatibles avec toutes les icônes. Appliquer après 050 ; les anciennes finitions restent valides.
 
 052 : douze nouveaux symboles (goutte d’eau, flamme ardente, vagues, flocon, lever du soleil, lune, sablier, infini, empreintes, progression, poignée de main, énergie) compatibles avec les neuf finitions. Appliquer après 051.
+
+## V0.8.0 - Équipes
+
+053 : emblème d’équipe personnalisé à partir des symboles et couleurs des succès. Chaque membre de l’équipe peut le modifier si l’événement est ouvert; pas de rôle capitaine. Statistiques collectives, semaines prévues avec points sportifs et bonus, médailles d’équipe et répartition des points via my_team_details, sans RPC de lecture supplémentaire. En mode moyenne, le graphique hebdomadaire affiche la somme brute, explicitement indiquée. Les points officiels restent inchangés.

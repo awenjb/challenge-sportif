@@ -118,6 +118,12 @@ export type TeamDetails = {
   weekly_points: number
   members: TeamMember[]
   bonus_progress?: TeamBonusProgress[]
+  activity_count?: number
+  active_days?: number
+  sports_count?: number
+  weekly_totals?: {week:string;sport_points:number;bonus_points:number}[]
+  honors?: import('./RecentSuccesses').Honor[]
+  success_catalog?: import('./RecentSuccesses').SuccessCatalog[]
 }
 
 function initials(name: string) {
@@ -243,10 +249,11 @@ type TeamOverviewProps = {
   details: TeamDetails
   userId: string
   chart?: ReactNode
+  collective?: ReactNode
   onProfile?: (id: string) => void
 }
 
-export function TeamOverview({ details, userId, chart, onProfile }: TeamOverviewProps) {
+export function TeamOverview({ details, userId, chart, collective, onProfile }: TeamOverviewProps) {
   const [expanded, setExpanded] = useState(false)
   const teamLabel = details.mode === 'average' ? 'MOYENNE DE L’ÉQUIPE' : 'TOTAL DE L’ÉQUIPE'
 
@@ -267,6 +274,7 @@ export function TeamOverview({ details, userId, chart, onProfile }: TeamOverview
         </div>
       </div>
 
+      {collective}
       <TeamBonusProgressPanel bonuses={details.bonus_progress??[]}/>
       {chart}
 
