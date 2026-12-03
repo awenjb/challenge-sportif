@@ -13,9 +13,9 @@ do $$declare c uuid:='10000000-0000-0000-0000-000000000001'; u uuid:='00000000-0
  if has_function_privilege('authenticated','public.scoped_activity_feed(uuid,uuid)','execute') or has_function_privilege('authenticated','public.scoped_successes(uuid,uuid)','execute') then raise exception 'Private helper exposed';end if;
 end$$;
 reset role;
-do $begin
+do $$begin
  if has_schema_privilege('authenticated','event_private','usage') or has_function_privilege('authenticated','event_private.participant_profile(uuid,uuid,date,integer)','execute') then raise exception 'Private schema exposed';end if;
-end$;
+end$$;
 set local role anon;
 do $$begin
  if public.release_schema_version()<>75 then raise exception 'Wrong release contract';end if;
