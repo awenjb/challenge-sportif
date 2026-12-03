@@ -119,9 +119,10 @@ type TeamMember = {
   automatic_bonus?: number
   bonus_rows?: TeamBonus[]
   activities: TeamSport[]
+  activity_hidden?: boolean
 }
 
-export type TeamBonusProgress={id:string;title:string;threshold:number;points:number;frequency:'once'|'daily';starts_on:string;ends_on:string;members:{id:string;name:string;points:number;earned:boolean;earned_before:boolean}[]}
+export type TeamBonusProgress={id:string;title:string;threshold:number;points:number;frequency:'once'|'daily';starts_on:string;ends_on:string;reached_count?:number;all_earned?:boolean;all_earned_before?:boolean;members:{id:string;name:string;points:number|null;earned:boolean|null;earned_before:boolean|null;activity_hidden?:boolean}[]}
 export type TeamDetails = {
   team_id: string
   emblem?: string
@@ -237,8 +238,8 @@ function MemberCard({ member, own, expanded, onProfile }: MemberCardProps) {
           <small>cette semaine</small>
         </div>
       </div>
-      {expanded && <MemberActivities activities={member.activities}/>}
-      <MemberBonuses member={member} expanded={expanded}/>
+      {member.activity_hidden?<p className="sub">Activités privées.</p>:<>{expanded && <MemberActivities activities={member.activities}/>}
+      <MemberBonuses member={member} expanded={expanded}/></>}
     </article>
   )
 }
@@ -248,15 +249,15 @@ function TeamBonusProgressPanel({bonuses}:{bonuses:TeamBonusProgress[]}) {
   return <div className="team-bonus-progress">
     <h3 className="section-title section-title-gold"><Glyph name="bolt"/>Objectifs bonus de l’équipe</h3>
     {bonuses.map(b=>{
-      const goal=Number(b.threshold),reached=b.members.filter(m=>Number(m.points)>=goal).length
-      const earned=b.members.length>=2&&b.members.every(m=>m.earned)
-      const earnedBefore=b.frequency==='once'&&b.members.length>=2&&b.members.every(m=>m.earned_before)
+      const goal=Number(b.threshold),reached=b.reached_count??b.members.filter(m=>!m.activity_hidden&&Number(m.points)>=goal).length
+      const earned=b.all_earned??(b.members.length>=2&&b.members.every(m=>m.earned))
+      const earnedBefore=b.frequency==='once'&&(b.all_earned_before??(b.members.length>=2&&b.members.every(m=>m.earned_before)))
       return <article className="team-bonus-progress-card" key={b.id}>
         <div className="section-heading"><h4>{b.title}</h4><strong className="member-bonus-points">+{fmt(Number(b.points))} pts / membre</strong></div>
         <p className="sub">{fmt(goal)} pts sportifs par membre · {b.starts_on} - {b.ends_on}</p>
         <div className="section-heading"><strong>{reached} / {b.members.length} membres ont atteint l’objectif</strong>{earned?<span className="team-bonus-complete"><Glyph name="check" size={16}/> Bonus obtenu</span>:earnedBefore?<span className="team-bonus-complete"><Glyph name="check" size={16}/> Déjà obtenu</span>:null}</div>
         {b.members.length<2&&<p className="sub">Au moins deux membres sont nécessaires pour obtenir ce bonus.</p>}
-        {b.members.map(m=><div className="team-bonus-member-progress" key={m.id}><div><span>{m.name}{Number(m.points)>=goal&&<Glyph name="check" size={15}/>}</span><strong>{fmt(Number(m.points))} / {fmt(goal)} pts</strong></div><Progress value={Number(m.points)} limit={goal} label={m.name+' : progression vers '+b.title}/></div>)}
+        {b.members.map(m=>m.activity_hidden?<p className="sub" key={m.id}>{m.name} · Progression privée</p>:<div className="team-bonus-member-progress" key={m.id}><div><span>{m.name}{Number(m.points)>=goal&&<Glyph name="check" size={15}/>}</span><strong>{fmt(Number(m.points))} / {fmt(goal)} pts</strong></div><Progress value={Number(m.points)} limit={goal} label={m.name+' : progression vers '+b.title}/></div>)}
       </article>
     })}
   </div>
