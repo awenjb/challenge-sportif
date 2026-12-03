@@ -275,3 +275,6 @@ V0.9.0 : duplication complète via migration 067, en brouillon, sans activités 
 
 ## V0.9.3 DEV
 Confidentialité des activités globale au compte et progression des succès. Appliquer les migrations manquantes 071, 072 puis 073 dans l’ordre, sur DEV avant PROD. La visibilité par défaut reste celle des participants de l’événement; les points, classements et succès obtenus sont indépendants du réglage. Voir [la note de version](docs/release-0.9.3.md). Le workflow ne migre pas Supabase.
+
+## V0.9.4 DEV
+Bilans sportifs privés (ma semaine, mon bilan d’événement terminé), classement officiel et agrégats collectifs. Migration 074 après 073, chargement à la demande, aucun polling ni changement de barème. Voir [la note de version](docs/release-0.9.4.md).
