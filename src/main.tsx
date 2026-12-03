@@ -270,7 +270,7 @@ function App(){
  const validQuantity=Number.isFinite(Number(quantity))&&Number(quantity)>0&&Number(quantity)<=1000000
  const validActivityDate=!!challenge&&/^\d{4}-\d{2}-\d{2}$/.test(date)&&date>=challenge.starts_on&&date<=challenge.ends_on&&date<=today()
  const candidate={id:edit||'preview',rule_id:ruleId,activity_date:date,quantity:Number(quantity),group_member_ids:groupIds}
- const automaticRows=useMemo(()=>automaticBonusRows(activities,automaticRules),[activities,automaticRules])
+ const automaticRows=useMemo(()=>automaticBonusRows(activities,automaticRules,rules),[activities,automaticRules,rules])
  const automaticTotal=useMemo(()=>automaticRows.reduce((s,b)=>s+b.points,0),[automaticRows])
  const automaticWeekly=useMemo(()=>automaticRows.filter(b=>weekStart(b.activity_date)===week).reduce((s,b)=>s+b.points,0),[automaticRows,week])
  const groupTotal=useMemo(()=>groupBonus(activities,bonusPoints,bonusMin,bonusLimit),[activities,bonusPoints,bonusMin,bonusLimit])
@@ -283,7 +283,7 @@ function App(){
    if(tab!=='Activités'||!dataReady||!activeRule||!validActivityDate||!validQuantity||!groupValid)return null
    const after=[...activities.filter(a=>a.id!==candidate.id),candidate]
    const nextGroupTotal=groupBonus(after,bonusPoints,bonusMin,bonusLimit)
-   return {groupDelta:nextGroupTotal-groupTotal,delta:scoreBreakdown(after,rules).reduce((s,b)=>s+b.points,0)+nextGroupTotal-activityTotal+automaticBonusRows(after,automaticRules).reduce((s,b)=>s+b.points,0)-automaticTotal}
+   return {groupDelta:nextGroupTotal-groupTotal,delta:scoreBreakdown(after,rules).reduce((s,b)=>s+b.points,0)+nextGroupTotal-activityTotal+automaticBonusRows(after,automaticRules,rules).reduce((s,b)=>s+b.points,0)-automaticTotal}
  },[tab,dataReady,activeRule,date,validActivityDate,validQuantity,groupValid,activities,edit,ruleId,quantity,groupIds,rules,bonusPoints,bonusMin,bonusLimit,groupTotal,activityTotal,automaticRules,automaticTotal])
  const weeklyRows=useMemo(()=>rules.map(r=>({rule:r,quantity:weeklyDetails.get(r.id)?.quantity??0,points:weeklyDetails.get(r.id)?.points??0})).filter(row=>row.quantity>0),[rules,weeklyDetails])
  const sortedBonusHistory=useMemo(()=>[...bonusActivities,...automaticRows].sort((a,b)=>b.activity_date.localeCompare(a.activity_date)||a.id.localeCompare(b.id)),[bonusActivities,automaticRows])
