@@ -49,7 +49,7 @@ create or replace function public.my_app_context() returns jsonb language sql st
 $$;
 create or replace function public.event_catalog() returns jsonb language sql stable security definer set search_path='' as $$
  select coalesce(jsonb_agg(jsonb_build_object('id',c.id,'name',c.name,'description',c.description,'starts_on',c.starts_on,'ends_on',c.ends_on,
- 'access_mode',c.access_mode,'registration_open',c.registration_open,'status',c.status,'participant_count',(select count(*) from public.memberships m where m.challenge_id=c.id)) order by c.starts_on,c.id),'[]'::jsonb)
+ 'access_mode',c.access_mode,'outsider_preview',c.outsider_preview,'registration_open',c.registration_open,'status',c.status,'participant_count',(select count(*) from public.memberships m where m.challenge_id=c.id)) order by c.starts_on,c.id),'[]'::jsonb)
  from public.challenges c where c.listed and not c.archived and c.status='published' and c.ends_on>=(now() at time zone 'America/Toronto')::date
 $$;
 create or replace function public.admin_event_access(p_challenge uuid) returns jsonb language plpgsql stable security definer set search_path='' as $$

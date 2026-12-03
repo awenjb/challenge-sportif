@@ -19,6 +19,7 @@ do $$declare c uuid:='10000000-0000-0000-0000-000000000967';j jsonb;k jsonb;entr
  k:=public.event_feed_page(c,'all',(j->'next'->>'at')::timestamptz,j->'next'->>'id',1);
  if jsonb_array_length(k->'rows')<>1 or k->'rows'->0->>'id'=j->'rows'->0->>'id' then raise exception 'Repeated page';end if;
  if public.set_feed_reaction(c,entry,'flame')->>'flame' is distinct from '1' then raise exception 'Reaction missing';end if;
+ if not exists(select 1 from jsonb_array_elements(public.export_my_data()->'reactions') r where r->>'entry_id'=entry and r->>'reaction'='flame') then raise exception 'Reaction not exported';end if;
  if public.set_feed_reaction(c,entry,'clap')->>'flame' is distinct from '0' then raise exception 'Multiple reactions';end if;
  if public.set_feed_reaction(c,entry,null)->>'clap' is distinct from '0' then raise exception 'Reaction not removed';end if;
  if jsonb_array_length(public.event_feed_page(c,'success')->'rows')<>0 then raise exception 'Success filter wrong';end if;
