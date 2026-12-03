@@ -179,7 +179,7 @@ begin
   (14,'Triathlète','Déclarer au moins une activité de natation, de course et de vélo.','personal','specific_sports',3,'medal:emerald',null,'once'),
   (15,'Marche ou crève','Marcher au moins 5 km en une seule activité.','personal','single_activity',5,'footprints:amethyst','Marche','once'),
   (16,'Le duo','Former une équipe d’au moins 2 membres.','team','team_size',2,'team:bronze',null,'once'),
-  (17,'La bande des quatre','Former une équipe d’au moins 4 membres.','team','team_size',4,'team:silver',null,'once'),
+  (17,'Puissance 4','Former une équipe d’au moins 4 membres.','team','team_size',4,'team:silver',null,'once'),
   (18,'Plus on est de fous, plus on rit!','Former une équipe d’au moins 6 membres.','team','team_size',6,'crown:gold',null,'once'),
   (19,'Tous en mouvement','Chaque membre déclare une première activité.','team','first_activity',1,'flag:sapphire',null,'once'),
   (20,'Unis dans l’effort','Chaque membre est actif 3 jours consécutifs.','team','streak',3,'flame:ruby',null,'once'),
