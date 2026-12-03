@@ -21,3 +21,14 @@ export function rankingWindow(rows,display,ownId){
  const end=display==='near'&&!fallback?Math.min(rows.length,index+6):display==='top'||fallback?Math.min(rows.length,10):rows.length
  return {entries:rows.slice(start,end).map((row,i)=>({row,rank:start+i+1})),ownRank:index<0?null:index+1,fallback}
 }
+
+// Neighbour gaps use the complete authoritative order, not the visible page.
+export function rankingGaps(sorted,ownId,mode){
+ if(mode==='quotas'||ownId==null)return null
+ const i=sorted.findIndex(r=>r.id===ownId)
+ if(i<0)return null
+ const value=r=>r==null?null:r[mode==='week'?'weekly_points':'points']==null?null:Number(r[mode==='week'?'weekly_points':'points'])
+ const own=value(sorted[i]);if(own==null||!Number.isFinite(own))return null
+ const gap=(r,sign)=>{const n=value(r);return n==null||!Number.isFinite(n)?null:Math.max(0,Math.round((n-own)*sign*100)/100)}
+ return {ahead:gap(sorted[i-1],1),behind:gap(sorted[i+1],-1),leader:gap(sorted[0],1),position:i+1,total:sorted.length}
+}

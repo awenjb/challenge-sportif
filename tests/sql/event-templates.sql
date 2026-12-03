@@ -1,0 +1,65 @@
+begin;
+set local role anon;
+do $$begin if public.release_096_ready() is distinct from true then raise exception 'Final 077 readiness probe missing';end if;end$$;
+reset role;
+select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000001',true);
+do $$declare c uuid; t uuid; clone uuid; club uuid; j jsonb; themed uuid; kind text; expected integer;begin
+ c:=public.admin_create_from_template('multisport','Multi CI',current_date,current_date+29,'Description','ocean','Devise','trophy:emerald','private',false,false,true,5,'average','signature');
+ if (select status from public.challenges where id=c)<>'draft' or (select count(*) from public.rules where challenge_id=c)<>34 then raise exception 'Multisport mismatch';end if;
+ perform public.admin_create_bonus(c,'QR CI','test',5,current_date,current_date+1);
+ insert into public.memberships(challenge_id,user_id) values(c,'00000000-0000-0000-0000-000000000002');
+ t:=public.admin_save_event_template(c,'Modèle CI','description',null);
+ update public.rules set units_per_point=999 where challenge_id=c and label='Course';
+ j:=public.admin_event_template_defaults(t);
+ if j->>'visual_theme' is distinct from 'ocean' or j->>'motto' is distinct from 'Devise' or j->>'visual_style' is distinct from 'signature' then raise exception 'Identity snapshot missing';end if;
+ clone:=public.admin_create_from_template(t::text,'Copie CI',current_date+30,current_date+59,'Description','ocean','Devise','trophy:emerald','private',false,false,true,5,'average',j->>'visual_style');
+ if (select visual_style from public.challenges where id=clone) is distinct from 'signature' then raise exception 'Style not copied';end if;
+ if (select units_per_point from public.rules where challenge_id=clone and label='Course') is distinct from 1::numeric then raise exception 'Snapshot was modified by source edits';end if;
+ if (select count(*) from public.rules where challenge_id=clone)<>34 or exists(select 1 from public.rules x join public.rules y using(id) where x.challenge_id=c and y.challenge_id=clone) then raise exception 'Rules not independent';end if;
+ if (select count(*) from public.event_successes where challenge_id=clone)<>(select count(*) from public.event_successes where challenge_id=c) or (select count(*) from public.automatic_bonuses where challenge_id=clone)<>(select count(*) from public.automatic_bonuses where challenge_id=c) then raise exception 'Rewards missing';end if;
+ if exists(select 1 from public.memberships where challenge_id=clone) then raise exception 'Members copied';end if;
+ if (select count(*) from public.bonus_events where challenge_id=clone)<>1 or exists(select 1 from public.bonus_events x join public.bonus_events y using(token) where x.challenge_id=c and y.challenge_id=clone) then raise exception 'QR tokens not renewed';end if;
+ if exists(select 1 from public.event_templates where id=t and configuration->'bonus_events'->0 ? 'token') then raise exception 'Template contains QR token';end if;
+ if exists(select 1 from public.event_invitation_codes x join public.event_invitation_codes y using(code) where x.challenge_id=c and y.challenge_id=clone) then raise exception 'Invitation not renewed';end if;
+ if public.admin_event_validation(clone)->>'sports' is distinct from '34' then raise exception 'Validation missing';end if;
+ club:=public.admin_create_from_template('sports-club','Club CI',current_date,current_date+29,'','ocean','','shield:sapphire','public',true,true,true,null,'sum');
+ if (select count(*) from public.rules where challenge_id=club)<>34 then raise exception 'Sports club baseline changed';end if;
+ foreach kind in array array['endurance','fitness','team','discovery'] loop
+  expected:=case kind when 'endurance' then 12 when 'fitness' then 16 else 34 end;
+  themed:=public.admin_create_from_template(kind,'Thème CI',current_date,current_date+29,'','forest','','trophy:emerald','public',true,true,true,case when kind='team' then 6 end,case when kind='team' then 'average' else 'sum' end);
+  if (select count(*) from public.rules where challenge_id=themed)<>expected or (select status from public.challenges where id=themed)<>'draft' then raise exception 'Themed preset mismatch: %',kind;end if;
+  if exists(select 1 from public.automatic_bonuses b cross join lateral unnest(b.selected_rule_ids) x(id) where b.challenge_id=themed and not exists(select 1 from public.rules r where r.id=x.id and r.challenge_id=themed)) then raise exception 'Invalid bonus sport: %',kind;end if;
+  if exists(select 1 from public.event_successes b cross join lateral unnest(b.required_rule_ids) x(id) where b.challenge_id=themed and not exists(select 1 from public.rules r where r.id=x.id and r.challenge_id=themed)) then raise exception 'Invalid success sport: %',kind;end if;
+  if not exists(select 1 from public.automatic_bonuses where challenge_id=themed) or not exists(select 1 from public.collective_bonuses where challenge_id=themed) or (select group_bonus_points from public.challenges where id=themed)<=0 then raise exception 'Bonus modules missing: %',kind;end if;
+  if kind='fitness' and not exists(select 1 from public.automatic_bonuses where challenge_id=themed and criterion='weekly_days' and threshold=4) then raise exception 'Fitness regularity missing';end if;
+  if kind='team' and not exists(select 1 from public.collective_bonuses where challenge_id=themed and title='Ensemble sur le terrain') then raise exception 'Team reward missing';end if;
+  if kind='discovery' and not exists(select 1 from public.event_successes where challenge_id=themed and title='Grand explorateur') then raise exception 'Discovery success missing';end if;
+  perform public.admin_create_bonus(themed,'Test QR','',5,current_date,current_date+1);
+ end loop;
+ foreach kind in array array['original','halloween','christmas'] loop
+  perform public.admin_set_event_identity(club,kind,'Devise CI');
+  if (select visual_theme from public.challenges where id=club) is distinct from kind then raise exception 'Theme not persisted: %',kind;end if;
+ end loop;
+ begin perform public.admin_set_event_identity(club,'invalid-theme','');raise exception 'Unknown theme accepted' using errcode='P0002';exception when check_violation then null;end;
+ if (select visual_theme from public.challenges where id='10000000-0000-0000-0000-000000000001') is distinct from 'original' then raise exception 'Existing event default identity changed';end if;
+ foreach kind in array array['standard','signature','chrono','journal'] loop
+  perform public.admin_set_event_identity(club,'halloween','Devise CI',kind);
+  if (select visual_style from public.challenges where id=club) is distinct from kind then raise exception 'Style not persisted: %',kind;end if;
+ end loop;
+ perform public.admin_set_event_identity(club,'signature','Devise CI','signature');
+ if (select visual_theme from public.challenges where id=club) is distinct from 'signature' then raise exception 'Signature palette missing';end if;
+ themed:=public.admin_duplicate_event(club,'Copie style CI',current_date,current_date+29);
+ if not exists(select 1 from public.challenges where id=themed and visual_theme='signature' and visual_style='signature') then raise exception 'Duplication lost design';end if;
+ begin perform public.admin_set_event_identity(club,'signature','','invalid-style');raise exception 'Unknown style accepted' using errcode='P0002';exception when check_violation then null;end;
+ perform public.admin_delete_event_template(t);
+ if not exists(select 1 from public.challenges where id=clone) then raise exception 'Deleting template deleted event';end if;
+ if exists(select 1 from jsonb_array_elements(public.event_catalog()) x where x->>'id' in (c::text,clone::text,club::text)) then raise exception 'Draft exposed';end if;
+end$$;
+set local role authenticated;
+select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000002',true);
+do $$begin
+ begin perform public.admin_event_templates();raise exception 'Library exposed' using errcode='P0002';exception when insufficient_privilege then null;end;
+ begin perform public.admin_save_event_template('10000000-0000-0000-0000-000000000001','test','',null);raise exception 'Template write allowed' using errcode='P0002';exception when insufficient_privilege then null;end;
+end$$;
+reset role;
+rollback;
