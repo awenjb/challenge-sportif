@@ -22,7 +22,7 @@ function RecapMedals({data}:{data:Recap}){return data.medals.length?<div classNa
 function RecapBody({data,final}:{data:Recap;final:boolean}){
  const delta=recapChange(data.points,data.previous_points),max=Math.max(1,...data.sports.map(s=>Number(s.points)))
  return <div className="recap-content">
-  {final?<div className="recap-final-hero"><Glyph name="trophy" size={30}/><small>MON BILAN SPORTIF</small><h3>{data.name}</h3><p>{formatEventDates(data.starts_on,data.ends_on)}</p><strong>{fmt(data.points)} pts</strong><span>{rank(data.rank)} sur {fmt(data.participant_count)} participants</span></div>:<p className="sub recap-period">{formatEventDates(data.from_day,data.to_day)}</p>}
+  {final?<div className="recap-final-hero"><Glyph name="trophy" size={30}/><small>MON BILAN SPORTIF</small><h3>{data.name}</h3><p>{formatEventDates(data.starts_on,data.ends_on)}</p><strong>{fmt(data.points)} pts</strong><span>{rank(data.rank)} sur {fmt(data.participant_count)} participant{data.participant_count===1?'':'s'}</span></div>:<p className="sub recap-period">{formatEventDates(data.from_day,data.to_day)}</p>}
   <div className="recap-metrics">
    {!final&&<Metric label="Points obtenus" value={fmt(data.points)+' pts'} detail={delta?delta.percent===null?signed(delta.delta)+' pts vs semaine précédente':signed(delta.percent)+' % vs semaine précédente':undefined}/>}
    {!final&&<Metric label="Classement hebdomadaire" value={rank(data.rank)} detail={'Sur '+fmt(data.participant_count)+' participants'}/>}
@@ -31,9 +31,9 @@ function RecapBody({data,final}:{data:Recap;final:boolean}){
    <Metric label="Sports différents" value={fmt(data.sports_count)}/>
    <Metric label="Succès différents obtenus" value={fmt(data.success_count)}/>
    {final&&<Metric label="Meilleure semaine" value={data.best_week?fmt(data.best_week.points)+' pts':'–'} detail={data.best_week?'Du '+data.best_week.monday:undefined}/>}
-   {final&&<Metric label="Classement équipe" value={rank(data.team_rank)} detail={data.team_name??'Sans équipe'}/>}
+   {final&&<Metric label="Classement équipe" value={rank(data.team_rank)} detail={data.team_name?(data.team_name+' · '+fmt(data.team_count)+' équipe'+(data.team_count===1?'':'s')):'Sans équipe'}/>}
   </div>
-  {!final&&data.week&&<div className="recap-week-days" aria-label="Jours actifs">{recapDays(data.week,data.from_day,data.to_day,data.active_dates).map((d,i)=><div key={d.date}><span className={'recap-day'+(d.active?' is-active':'')+(!d.available?' is-unavailable':'')} aria-label={d.date+(d.active?' : actif':d.available?' : aucune activité':' : hors période')}><Glyph name={d.active?'check':'calendar'} size={16}/></span><small>{weekDays[i]}</small></div>)}</div>}
+  {!final&&data.week&&<div className="recap-week-days" aria-label="Jours actifs">{recapDays(data.week,data.from_day,data.to_day,data.active_dates).map((d,i)=><div key={d.date}><span className={'recap-day'+(d.active?' is-active':'')+(!d.available?' is-unavailable':'')} role="img" aria-label={d.date+(d.active?' : actif':d.available?' : aucune activité':' : hors période')} title={d.date+(d.active?' : actif':d.available?' : aucune activité':' : hors période')}><Glyph name={d.active?'check':'calendar'} size={16}/></span><small>{weekDays[i]}</small></div>)}</div>}
   <PointSplit data={data}/>
   {final&&data.sports.length>0&&<div className="recap-sports"><h4>Mes sports</h4>{data.sports.map(s=><div key={s.rule_id} className="profile-stat-sport"><div><span className="sport-name"><SportIcon label={s.label}/>{s.label}</span><small>{fmt(s.quantity)} {s.unit}</small><strong>{fmt(s.points)} pts</strong></div><div className="profile-stat-track"><span style={{width:Math.max(0,Number(s.points))/max*100+'%'}}/></div></div>)}</div>}
   <RecapMedals data={data}/>
