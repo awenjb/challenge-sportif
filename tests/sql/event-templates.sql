@@ -1,15 +1,16 @@
 begin;
 select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000001',true);
 do $$declare c uuid; t uuid; clone uuid; club uuid; j jsonb; themed uuid; kind text; expected integer;begin
- c:=public.admin_create_from_template('multisport','Multi CI',current_date,current_date+29,'Description','ocean','Devise','trophy:emerald','private',false,false,true,5,'average');
+ c:=public.admin_create_from_template('multisport','Multi CI',current_date,current_date+29,'Description','ocean','Devise','trophy:emerald','private',false,false,true,5,'average','signature');
  if (select status from public.challenges where id=c)<>'draft' or (select count(*) from public.rules where challenge_id=c)<>34 then raise exception 'Multisport mismatch';end if;
  perform public.admin_create_bonus(c,'QR CI','test',5,current_date,current_date+1);
  insert into public.memberships(challenge_id,user_id) values(c,'00000000-0000-0000-0000-000000000002');
  t:=public.admin_save_event_template(c,'Modèle CI','description',null);
  update public.rules set units_per_point=999 where challenge_id=c and label='Course';
  j:=public.admin_event_template_defaults(t);
- if j->>'visual_theme' is distinct from 'ocean' or j->>'motto' is distinct from 'Devise' then raise exception 'Identity snapshot missing';end if;
- clone:=public.admin_create_from_template(t::text,'Copie CI',current_date+30,current_date+59,'Description','ocean','Devise','trophy:emerald','private',false,false,true,5,'average');
+ if j->>'visual_theme' is distinct from 'ocean' or j->>'motto' is distinct from 'Devise' or j->>'visual_style' is distinct from 'signature' then raise exception 'Identity snapshot missing';end if;
+ clone:=public.admin_create_from_template(t::text,'Copie CI',current_date+30,current_date+59,'Description','ocean','Devise','trophy:emerald','private',false,false,true,5,'average',j->>'visual_style');
+ if (select visual_style from public.challenges where id=clone) is distinct from 'signature' then raise exception 'Style not copied';end if;
  if (select units_per_point from public.rules where challenge_id=clone and label='Course') is distinct from 1::numeric then raise exception 'Snapshot was modified by source edits';end if;
  if (select count(*) from public.rules where challenge_id=clone)<>34 or exists(select 1 from public.rules x join public.rules y using(id) where x.challenge_id=c and y.challenge_id=clone) then raise exception 'Rules not independent';end if;
  if (select count(*) from public.event_successes where challenge_id=clone)<>(select count(*) from public.event_successes where challenge_id=c) or (select count(*) from public.automatic_bonuses where challenge_id=clone)<>(select count(*) from public.automatic_bonuses where challenge_id=c) then raise exception 'Rewards missing';end if;
@@ -38,6 +39,15 @@ do $$declare c uuid; t uuid; clone uuid; club uuid; j jsonb; themed uuid; kind t
  end loop;
  begin perform public.admin_set_event_identity(club,'invalid-theme','');raise exception 'Unknown theme accepted' using errcode='P0002';exception when check_violation then null;end;
  if (select visual_theme from public.challenges where id='10000000-0000-0000-0000-000000000001') is distinct from 'original' then raise exception 'Existing event default identity changed';end if;
+ foreach kind in array array['standard','signature','chrono','journal'] loop
+  perform public.admin_set_event_identity(club,'halloween','Devise CI',kind);
+  if (select visual_style from public.challenges where id=club) is distinct from kind then raise exception 'Style not persisted: %',kind;end if;
+ end loop;
+ perform public.admin_set_event_identity(club,'signature','Devise CI','signature');
+ if (select visual_theme from public.challenges where id=club) is distinct from 'signature' then raise exception 'Signature palette missing';end if;
+ themed:=public.admin_duplicate_event(club,'Copie style CI',current_date,current_date+29);
+ if not exists(select 1 from public.challenges where id=themed and visual_theme='signature' and visual_style='signature') then raise exception 'Duplication lost design';end if;
+ begin perform public.admin_set_event_identity(club,'signature','','invalid-style');raise exception 'Unknown style accepted' using errcode='P0002';exception when check_violation then null;end;
  perform public.admin_delete_event_template(t);
  if not exists(select 1 from public.challenges where id=clone) then raise exception 'Deleting template deleted event';end if;
  if exists(select 1 from jsonb_array_elements(public.event_catalog()) x where x->>'id' in (c::text,clone::text,club::text)) then raise exception 'Draft exposed';end if;

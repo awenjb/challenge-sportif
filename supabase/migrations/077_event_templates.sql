@@ -2,9 +2,12 @@
 begin;
 alter table public.challenges add column if not exists visual_theme text not null default 'original';
 alter table public.challenges alter column visual_theme set default 'original';
+alter table public.challenges add column if not exists visual_style text not null default 'standard';
+alter table public.challenges drop constraint if exists challenges_visual_style_check;
+alter table public.challenges add constraint challenges_visual_style_check check(visual_style in ('standard','signature','chrono','journal'));
 alter table public.challenges add column if not exists motto text not null default '';
 alter table public.challenges drop constraint if exists challenges_visual_theme_check;
-alter table public.challenges add constraint challenges_visual_theme_check check(visual_theme in ('original','halloween','christmas','forest','ocean','volcano','aurora','eclipse','boreal'));
+alter table public.challenges add constraint challenges_visual_theme_check check(visual_theme in ('original','halloween','christmas','forest','ocean','volcano','aurora','eclipse','boreal','signature'));
 alter table public.challenges drop constraint if exists challenges_motto_check;
 alter table public.challenges add constraint challenges_motto_check check(length(motto)<=120);
 create table if not exists public.event_templates(
@@ -17,7 +20,7 @@ revoke all on public.event_templates from public,anon,authenticated;
 create or replace function public.admin_event_templates() returns jsonb language plpgsql stable security definer set search_path='' as $$
 begin
  if not public.app_active() or not public.is_admin() then raise exception 'Accès refusé' using errcode='42501';end if;
- return coalesce((select jsonb_agg(jsonb_build_object('id',t.id,'name',t.name,'description',t.description,'theme',t.configuration->'event'->>'visual_theme','motto',t.configuration->'event'->>'motto','emblem',t.configuration->'event'->>'emblem','sport_count',jsonb_array_length(t.configuration->'rules'),'duration',(t.configuration->'event'->>'ends_on')::date-(t.configuration->'event'->>'starts_on')::date+1,'updated_at',t.updated_at) order by t.name,t.id) from public.event_templates t),'[]'::jsonb);
+ return coalesce((select jsonb_agg(jsonb_build_object('id',t.id,'name',t.name,'description',t.description,'theme',t.configuration->'event'->>'visual_theme','style',coalesce(t.configuration->'event'->>'visual_style','standard'),'motto',t.configuration->'event'->>'motto','emblem',t.configuration->'event'->>'emblem','sport_count',jsonb_array_length(t.configuration->'rules'),'duration',(t.configuration->'event'->>'ends_on')::date-(t.configuration->'event'->>'starts_on')::date+1,'updated_at',t.updated_at) order by t.name,t.id) from public.event_templates t),'[]'::jsonb);
 end$$;
 create or replace function public.admin_save_event_template(p_challenge uuid,p_name text,p_description text,p_template uuid default null) returns uuid
 language plpgsql security definer set search_path='' as $$
@@ -28,7 +31,7 @@ begin
  select * into c from public.challenges where id=p_challenge for share;
  if not found then raise exception 'Événement introuvable';end if;
  -- Explicit whitelist for event config. No source event ID, members, invites or QR tokens.
- select jsonb_build_object('event',jsonb_build_object('description',c.description,'starts_on',c.starts_on,'ends_on',c.ends_on,'max_team_size',c.max_team_size,'team_scoring',c.team_scoring,'group_bonus_points',c.group_bonus_points,'group_bonus_min_members',c.group_bonus_min_members,'group_bonus_weekly_limit',c.group_bonus_weekly_limit,'group_bonus_featured',c.group_bonus_featured,'access_mode',c.access_mode,'listed',c.listed,'outsider_preview',c.outsider_preview,'registration_open',c.registration_open,'emblem',c.emblem,'visual_theme',c.visual_theme,'motto',c.motto),
+ select jsonb_build_object('event',jsonb_build_object('description',c.description,'starts_on',c.starts_on,'ends_on',c.ends_on,'max_team_size',c.max_team_size,'team_scoring',c.team_scoring,'group_bonus_points',c.group_bonus_points,'group_bonus_min_members',c.group_bonus_min_members,'group_bonus_weekly_limit',c.group_bonus_weekly_limit,'group_bonus_featured',c.group_bonus_featured,'access_mode',c.access_mode,'listed',c.listed,'outsider_preview',c.outsider_preview,'registration_open',c.registration_open,'emblem',c.emblem,'visual_theme',c.visual_theme,'visual_style',c.visual_style,'motto',c.motto),
  'rules',coalesce((select jsonb_agg(to_jsonb(r)-'challenge_id' order by r.sort_order,r.id) from public.rules r where r.challenge_id=c.id),'[]'::jsonb),
  'automatic_bonuses',coalesce((select jsonb_agg(to_jsonb(b)-'challenge_id'-'created_at' order by b.id) from public.automatic_bonuses b where b.challenge_id=c.id),'[]'::jsonb),
  'bonus_events',coalesce((select jsonb_agg(to_jsonb(b)-'challenge_id'-'token'-'created_at' order by b.id) from public.bonus_events b where b.challenge_id=c.id),'[]'::jsonb),
@@ -48,14 +51,16 @@ begin
  if not found then raise exception 'Modèle introuvable';end if;
  insert into public.admin_audit(actor,action,target) values(auth.uid(),'delete_event_template',p_template::text);
 end$$;
-create or replace function public.admin_set_event_identity(p_challenge uuid,p_theme text,p_motto text) returns void language plpgsql security definer set search_path='' as $$
+drop function if exists public.admin_set_event_identity(uuid,text,text);
+create or replace function public.admin_set_event_identity(p_challenge uuid,p_theme text,p_motto text,p_style text default 'standard') returns void language plpgsql security definer set search_path='' as $$
 begin
  if not public.can_manage_event(p_challenge) then raise exception 'Accès refusé' using errcode='42501';end if;
- update public.challenges set visual_theme=p_theme,motto=btrim(coalesce(p_motto,'')) where id=p_challenge and not archived;
+ update public.challenges set visual_theme=p_theme,visual_style=p_style,motto=btrim(coalesce(p_motto,'')) where id=p_challenge and not archived;
  if not found then raise exception 'Événement non modifiable';end if;
  insert into public.admin_audit(actor,action,target,detail) values(auth.uid(),'event_identity',p_challenge::text,jsonb_build_object('challenge_id',p_challenge));
 end$$;
-create or replace function public.admin_create_from_template(p_template text,p_name text,p_start date,p_end date,p_description text,p_theme text,p_motto text,p_emblem text,p_mode text,p_listed boolean,p_preview boolean,p_registration boolean,p_team_size integer,p_scoring text) returns uuid
+drop function if exists public.admin_create_from_template(text,text,date,date,text,text,text,text,text,boolean,boolean,boolean,integer,text);
+create or replace function public.admin_create_from_template(p_template text,p_name text,p_start date,p_end date,p_description text,p_theme text,p_motto text,p_emblem text,p_mode text,p_listed boolean,p_preview boolean,p_registration boolean,p_team_size integer,p_scoring text,p_style text default 'standard') returns uuid
 language plpgsql security definer set search_path='' as $$
 declare cfg jsonb; e jsonb; new_id uuid; new_rule uuid; b jsonb; ids jsonb:='{}'::jsonb; mapped jsonb; tbl text; col text; shifted_start date; shifted_end date; original_start date; original_end date; keep_sports text[]; sport_count integer;
 begin
@@ -123,7 +128,7 @@ begin
    end loop;
   end loop;
  end if;
- update public.challenges set visual_theme=p_theme,motto=btrim(coalesce(p_motto,'')),emblem=p_emblem,max_team_size=p_team_size,team_scoring=p_scoring,access_mode=p_mode,listed=p_listed,outsider_preview=p_preview and p_mode='public',registration_open=p_registration where id=new_id and status='draft';
+ update public.challenges set visual_theme=p_theme,visual_style=p_style,motto=btrim(coalesce(p_motto,'')),emblem=p_emblem,max_team_size=p_team_size,team_scoring=p_scoring,access_mode=p_mode,listed=p_listed,outsider_preview=p_preview and p_mode='public',registration_open=p_registration where id=new_id and status='draft';
  if p_mode='private' then insert into public.event_invitation_codes(challenge_id) values(new_id) on conflict do nothing;end if;
  insert into public.admin_audit(actor,action,target,detail) values(auth.uid(),'create_from_template',new_id::text,jsonb_build_object('challenge_id',new_id,'template',p_template));
  return new_id;
@@ -152,12 +157,12 @@ begin
  return jsonb_build_object('errors',errors,'warnings',warnings,'sports',n);
 end$$;
 create or replace function public.event_catalog() returns jsonb language sql stable security definer set search_path='' as $$
- select coalesce(jsonb_agg(jsonb_build_object('id',c.id,'name',c.name,'emblem',c.emblem,'visual_theme',c.visual_theme,'motto',c.motto,'description',c.description,'starts_on',c.starts_on,'ends_on',c.ends_on,
+ select coalesce(jsonb_agg(jsonb_build_object('id',c.id,'name',c.name,'emblem',c.emblem,'visual_theme',c.visual_theme,'visual_style',c.visual_style,'motto',c.motto,'description',c.description,'starts_on',c.starts_on,'ends_on',c.ends_on,
  'access_mode',c.access_mode,'outsider_preview',c.outsider_preview,'registration_open',c.registration_open,'status',c.status,'participant_count',(select count(*) from public.memberships m where m.challenge_id=c.id)) order by c.starts_on,c.id),'[]'::jsonb)
  from public.challenges c where c.listed and not c.archived and c.status in ('published','closed')
 $$;
 create or replace function public.event_invitation_preview(p_event uuid,p_code text) returns jsonb language sql stable security definer set search_path='' as $$
- select jsonb_build_object('id',c.id,'name',c.name,'emblem',c.emblem,'visual_theme',c.visual_theme,'motto',c.motto,'description',c.description,'starts_on',c.starts_on,'ends_on',c.ends_on,
+ select jsonb_build_object('id',c.id,'name',c.name,'emblem',c.emblem,'visual_theme',c.visual_theme,'visual_style',c.visual_style,'motto',c.motto,'description',c.description,'starts_on',c.starts_on,'ends_on',c.ends_on,
  'access_mode',c.access_mode,'enrolled',exists(select 1 from public.memberships m where m.challenge_id=c.id and m.user_id=auth.uid()),'max_team_size',c.max_team_size,'team_scoring',c.team_scoring,
  'preview_rules',case when c.access_mode='public' and c.outsider_preview and public.event_can_read(c.id) then coalesce((select jsonb_agg(jsonb_build_object('label',r.label,'unit',r.unit,'units_per_point',r.units_per_point,'full_rate_limit',r.full_rate_limit,'excess_rate',r.excess_rate) order by r.sort_order,r.id) from public.rules r where r.challenge_id=c.id),'[]'::jsonb) else '[]'::jsonb end)
  from public.challenges c left join public.event_invitation_codes i on i.challenge_id=c.id
@@ -176,8 +181,8 @@ begin
  if p_name is null or length(btrim(p_name)) not between 1 and 100 or p_start is null or p_end is null or p_end<p_start then raise exception 'Nom ou période invalide';end if;
  select * into c from public.challenges where id=p_challenge for share;
  if not found then raise exception 'Événement introuvable';end if;
- insert into public.challenges(name,description,starts_on,ends_on,max_team_size,team_scoring,group_bonus_points,group_bonus_min_members,group_bonus_weekly_limit,group_bonus_featured,access_mode,listed,outsider_preview,registration_open,emblem,visual_theme,motto)
- values(btrim(p_name),c.description,p_start,p_end,c.max_team_size,c.team_scoring,c.group_bonus_points,c.group_bonus_min_members,c.group_bonus_weekly_limit,c.group_bonus_featured,c.access_mode,c.listed,c.outsider_preview,c.registration_open,c.emblem,c.visual_theme,c.motto)
+ insert into public.challenges(name,description,starts_on,ends_on,max_team_size,team_scoring,group_bonus_points,group_bonus_min_members,group_bonus_weekly_limit,group_bonus_featured,access_mode,listed,outsider_preview,registration_open,emblem,visual_theme,visual_style,motto)
+ values(btrim(p_name),c.description,p_start,p_end,c.max_team_size,c.team_scoring,c.group_bonus_points,c.group_bonus_min_members,c.group_bonus_weekly_limit,c.group_bonus_featured,c.access_mode,c.listed,c.outsider_preview,c.registration_open,c.emblem,c.visual_theme,c.visual_style,c.motto)
  returning id into new_id;
  if c.access_mode='private' then insert into public.event_invitation_codes(challenge_id) values(new_id);end if;
  for r in select * from public.rules where challenge_id=p_challenge order by sort_order,id loop
@@ -212,8 +217,8 @@ begin
  return new_id;
 end$$;
 
-revoke all on function public.admin_event_templates(),public.admin_save_event_template(uuid,text,text,uuid),public.admin_delete_event_template(uuid),public.admin_set_event_identity(uuid,text,text),public.admin_create_from_template(text,text,date,date,text,text,text,text,text,boolean,boolean,boolean,integer,text),public.admin_event_template_defaults(uuid),public.admin_event_validation(uuid) from public,anon,authenticated;
-grant execute on function public.admin_event_templates(),public.admin_save_event_template(uuid,text,text,uuid),public.admin_delete_event_template(uuid),public.admin_set_event_identity(uuid,text,text),public.admin_create_from_template(text,text,date,date,text,text,text,text,text,boolean,boolean,boolean,integer,text),public.admin_event_template_defaults(uuid),public.admin_event_validation(uuid) to authenticated;
+revoke all on function public.admin_event_templates(),public.admin_save_event_template(uuid,text,text,uuid),public.admin_delete_event_template(uuid),public.admin_set_event_identity(uuid,text,text,text),public.admin_create_from_template(text,text,date,date,text,text,text,text,text,boolean,boolean,boolean,integer,text,text),public.admin_event_template_defaults(uuid),public.admin_event_validation(uuid) from public,anon,authenticated;
+grant execute on function public.admin_event_templates(),public.admin_save_event_template(uuid,text,text,uuid),public.admin_delete_event_template(uuid),public.admin_set_event_identity(uuid,text,text,text),public.admin_create_from_template(text,text,date,date,text,text,text,text,text,boolean,boolean,boolean,integer,text,text),public.admin_event_template_defaults(uuid),public.admin_event_validation(uuid) to authenticated;
 create or replace function public.release_schema_version() returns integer language sql stable security invoker set search_path='' as $$ select 77 $$;
 notify pgrst,'reload schema';
 commit;
