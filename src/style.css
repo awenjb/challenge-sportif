@@ -903,3 +903,27 @@ button.team-avatar-link:focus-visible{outline-offset:2px}
 .event-theme-scope tr.bonus-earned-row>td:first-child{border-left-color:var(--sport-color)}
 .event-theme-scope .earned-bonus-tag{color:var(--sport-color)}
 @media(max-width:640px){.member-edition-emblem .success-medal{width:26px!important;height:26px!important}.event-theme-scope .member-edition-context>strong{font-size:.82rem}}
+
+/* Original ZeChallenge identity and seasonal palettes. */
+[data-event-theme="original"]{--event-bg:#12374a;--event-accent:#c0e1de}
+[data-event-theme="halloween"]{--event-bg:#30213e;--event-accent:#ffb36b}
+[data-event-theme="christmas"]{--event-bg:#184b37;--event-accent:#ffd6ce}
+.event-theme-scope[data-event-theme="original"]{--brand:#0b695d;--brand-ink:#fff;--brand-soft:#e1f2ee;--event-page-bg:#f5f3ee;--surface-2:#f7f5ef;--line:#dedfd5;--hero:#12374a;--hero-end:#175c59;--hero-text:#fff;--hero-muted:#c0e1de;--blue-accent:#28556b;--blue-soft:#e7eff2;--blue-line:#b9cfd8}
+:root[data-theme=dark] .event-theme-scope[data-event-theme="original"]{--brand:#70d9c2;--brand-ink:#10372f;--brand-soft:#193f3d;--event-page-bg:#101d29;--surface-2:#203445;--line:#334b5c;--hero:#15483f;--hero-end:#196057;--hero-text:#f2fff9;--hero-muted:#c4e6de;--blue-accent:#b2dce9;--blue-soft:#223c4d;--blue-line:#44667a}
+.event-theme-scope[data-event-theme="halloween"]{--brand:#99440d;--brand-ink:#fff;--brand-soft:#fcebd9;--event-page-bg:#f8f1ea;--surface-2:#f5e8de;--line:#dfcdbf;--hero:#30213e;--hero-end:#49304b;--hero-text:#fff;--hero-muted:#ffb36b;--blue-accent:var(--brand);--blue-soft:var(--brand-soft);--blue-line:var(--line)}
+:root[data-theme=dark] .event-theme-scope[data-event-theme="halloween"]{--brand:#ffb36b;--brand-ink:#39200f;--brand-soft:#483026;--event-page-bg:#201a28;--surface-2:#362a3d;--line:#5b455a}
+.event-theme-scope[data-event-theme="christmas"]{--brand:#982f3d;--brand-ink:#fff;--brand-soft:#f9e9e9;--event-page-bg:#f1f5ee;--surface-2:#edf2e9;--line:#d2dfce;--hero:#184b37;--hero-end:#26563d;--hero-text:#fff;--hero-muted:#ffd6ce;--blue-accent:var(--brand);--blue-soft:var(--brand-soft);--blue-line:var(--line)}
+:root[data-theme=dark] .event-theme-scope[data-event-theme="christmas"]{--brand:#ffabb5;--brand-ink:#401b23;--brand-soft:#492c32;--event-page-bg:#15231e;--surface-2:#253b31;--line:#405b4b}
+/* Keep the original multi-colour section and navigation treatment intact. */
+.event-app.event-theme-scope[data-event-theme="original"]>header{border-top:0}
+.event-theme-scope[data-event-theme="original"] .section-title-green{background:var(--brand-soft);color:var(--brand)}
+.event-theme-scope[data-event-theme="original"] .section-title-blue{background:var(--blue-soft);color:var(--blue-accent)}
+.event-theme-scope[data-event-theme="original"] .section-title-gold{background:var(--reward-bg);color:var(--reward)}
+.event-theme-scope[data-event-theme="original"] .main-nav .nav-trophy>svg{color:var(--reward)}
+.event-theme-scope[data-event-theme="original"] .main-nav :is(.nav-team,.nav-rules,.nav-settings)>svg{color:var(--blue-accent)}
+.event-theme-scope[data-event-theme="original"] .main-nav :is(.nav-trophy.selected,.nav-trophy.selected:hover){background:var(--reward-bg);color:var(--reward);box-shadow:inset 0 -2px var(--reward-line)}
+.event-theme-scope[data-event-theme="original"] .main-nav :is(.nav-team,.nav-rules,.nav-settings).selected,.event-theme-scope[data-event-theme="original"] .main-nav :is(.nav-team,.nav-rules,.nav-settings).selected:hover{background:var(--blue-soft);color:var(--blue-accent);box-shadow:inset 0 -2px var(--blue-accent)}
+.event-theme-scope[data-event-theme="original"] .member-toolbar-intro .sub{color:var(--muted)}
+/* Festive accents are decorative only; no animation or layout changes. */
+.event-identity-preview[data-event-theme="halloween"],.event-theme-scope[data-event-theme="halloween"] .score-card{background-image:radial-gradient(circle at 95% 5%,#ffb36b20 0 10%,transparent 10.5%),linear-gradient(120deg,#30213e,#49304b)}
+.event-identity-preview[data-event-theme="christmas"],.event-theme-scope[data-event-theme="christmas"] .score-card{background-image:radial-gradient(circle at 10% 10%,#ffffff24 0 2px,transparent 3px),radial-gradient(circle at 88% 22%,#ffffff24 0 3px,transparent 4px),linear-gradient(120deg,#184b37,#26563d)}

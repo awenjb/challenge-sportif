@@ -32,6 +32,12 @@ do $$declare c uuid; t uuid; clone uuid; club uuid; j jsonb; themed uuid; kind t
   if kind='discovery' and not exists(select 1 from public.event_successes where challenge_id=themed and title='Grand explorateur') then raise exception 'Discovery success missing';end if;
   perform public.admin_create_bonus(themed,'Test QR','',5,current_date,current_date+1);
  end loop;
+ foreach kind in array array['original','halloween','christmas'] loop
+  perform public.admin_set_event_identity(club,kind,'Devise CI');
+  if (select visual_theme from public.challenges where id=club) is distinct from kind then raise exception 'Theme not persisted: %',kind;end if;
+ end loop;
+ begin perform public.admin_set_event_identity(club,'invalid-theme','');raise exception 'Unknown theme accepted' using errcode='P0002';exception when check_violation then null;end;
+ if (select visual_theme from public.challenges where id='10000000-0000-0000-0000-000000000001') is distinct from 'original' then raise exception 'Existing event default identity changed';end if;
  perform public.admin_delete_event_template(t);
  if not exists(select 1 from public.challenges where id=clone) then raise exception 'Deleting template deleted event';end if;
  if exists(select 1 from jsonb_array_elements(public.event_catalog()) x where x->>'id' in (c::text,clone::text,club::text)) then raise exception 'Draft exposed';end if;

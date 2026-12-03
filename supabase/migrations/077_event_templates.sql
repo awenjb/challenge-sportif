@@ -1,9 +1,10 @@
 -- 077: versioned template library, independent drafts, and event identity.
 begin;
-alter table public.challenges add column if not exists visual_theme text not null default 'forest';
+alter table public.challenges add column if not exists visual_theme text not null default 'original';
+alter table public.challenges alter column visual_theme set default 'original';
 alter table public.challenges add column if not exists motto text not null default '';
 alter table public.challenges drop constraint if exists challenges_visual_theme_check;
-alter table public.challenges add constraint challenges_visual_theme_check check(visual_theme in ('forest','ocean','volcano','aurora','eclipse','boreal'));
+alter table public.challenges add constraint challenges_visual_theme_check check(visual_theme in ('original','halloween','christmas','forest','ocean','volcano','aurora','eclipse','boreal'));
 alter table public.challenges drop constraint if exists challenges_motto_check;
 alter table public.challenges add constraint challenges_motto_check check(length(motto)<=120);
 create table if not exists public.event_templates(
