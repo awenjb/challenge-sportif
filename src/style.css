@@ -844,3 +844,7 @@ button.team-avatar-link:focus-visible{outline-offset:2px}
 
 /* Account-wide activity visibility and success progress. */
 .activity-privacy{border:1px solid var(--line);border-radius:12px;padding:14px;margin:16px 0}.activity-privacy .section-heading{justify-content:space-between;margin:0}.activity-privacy h3{font-size:1rem;margin:0}.activity-privacy .sub{margin:6px 0}.activity-privacy fieldset{border:0;padding:0;margin:12px 0}.activity-privacy legend{font-weight:700}.activity-privacy-option{display:flex;flex-direction:row;align-items:center;gap:12px;padding:9px;border:1px solid var(--line);border-radius:9px}.activity-privacy-option input{width:18px;height:18px;min-height:0;accent-color:var(--brand)}.activity-privacy-option small,.success-progress-row small{display:block;color:var(--muted);font-weight:400}.success-progress-list{margin-top:16px}.success-progress-row{display:grid;grid-template-columns:48px minmax(0,1fr);gap:12px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}.success-progress-row>div{display:grid;gap:5px;min-width:0}
+
+/* Success collection uses the same native disclosure as personal statistics. */
+.profile-successes .profile-successes-title{background:var(--reward-bg);color:var(--reward)}
+.profile-successes-count{margin-left:auto;font-weight:700;text-align:right;line-height:1.25}.profile-successes .profile-successes-title>span{margin-left:0}.profile-successes-body{gap:10px}.profile-successes-body .medal-collection{margin-top:0}
