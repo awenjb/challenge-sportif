@@ -151,5 +151,14 @@ begin
 end$$;
 revoke execute on function public.set_my_team_motto(uuid,text),public.team_invitation_preview(uuid,text),public.accept_team_invitation(uuid,text) from public,anon,authenticated;
 grant execute on function public.set_my_team_motto(uuid,text),public.team_invitation_preview(uuid,text),public.accept_team_invitation(uuid,text) to authenticated;
+-- Save both identity fields in one transaction; legacy RPCs remain compatible.
+create or replace function public.set_my_team_identity(p_challenge uuid,p_emblem text,p_motto text) returns void
+language plpgsql security definer set search_path='' as $$
+begin
+ perform public.set_my_team_emblem(p_challenge,p_emblem);
+ perform public.set_my_team_motto(p_challenge,p_motto);
+end$$;
+revoke execute on function public.set_my_team_identity(uuid,text,text) from public,anon,authenticated;
+grant execute on function public.set_my_team_identity(uuid,text,text) to authenticated;
 notify pgrst,'reload schema';
 commit;

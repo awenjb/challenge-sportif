@@ -4,7 +4,15 @@ insert into public.teams(id,challenge_id,name,invite_code) values('30000000-0000
 insert into public.memberships(challenge_id,user_id,team_id) values('10000000-0000-0000-0000-000000000964','00000000-0000-0000-0000-000000000002','30000000-0000-0000-0000-000000000964');
 set local role authenticated;
 select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000002',true);
-select public.set_my_team_motto('10000000-0000-0000-0000-000000000964',' Ensemble! ');
+select public.set_my_team_identity('10000000-0000-0000-0000-000000000964','flame:gold',' Ensemble! ');
+do $$declare c uuid:='10000000-0000-0000-0000-000000000964';begin
+ if public.my_edition_context(c)->'team'->>'emblem' is distinct from 'flame:gold' then raise exception 'Identity emblem missing';end if;
+ begin
+  perform public.set_my_team_identity(c,'team:neutral',repeat('x',121));
+  raise exception 'Invalid motto accepted' using errcode='P0002';
+ exception when raise_exception then null;end;
+ if public.my_edition_context(c)->'team'->>'emblem' is distinct from 'flame:gold' then raise exception 'Partial identity update';end if;
+end$$;
 do $$begin
  if public.my_edition_context('10000000-0000-0000-0000-000000000964')->'team'->>'motto' is distinct from 'Ensemble!' then raise exception 'Motto missing';end if;
 end$$;
