@@ -1,6 +1,6 @@
 {
   "name": "challenge-sportif",
-  "version": "0.8.1",
+  "version": "0.8.3",
   "private": true,
   "type": "module",
   "scripts": {
