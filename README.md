@@ -278,3 +278,6 @@ Confidentialité des activités globale au compte et progression des succès. Ap
 
 ## V0.9.4 DEV
 Bilans sportifs privés (ma semaine, mon bilan d’événement terminé), classement officiel et agrégats collectifs. Migration 074 après 073, chargement à la demande, aucun polling ni changement de barème. Voir [la note de version](docs/release-0.9.4.md).
+
+## V0.9.5 DEV
+Administration organisateur : tableau de bord par période, participants, centre d’exports CSV, permissions de modération par événement et journal événementiel. Migration 076 après 075. Voir [note de version](docs/release-0.9.5.md).
