@@ -5,7 +5,8 @@ import {TeamIdentity,TeamCollective} from './TeamUpgrade'
 import {Glyph,initials} from './ui'
 import type {TeamDetails} from './ui'
 type Profile=Omit<TeamDetails,'members'|'collective_bonuses'|'bonus_progress'>&{name:string;emblem:string;members:{id:string;name:string;points:number;weekly_points:number}[];visible_collective_awards:{id:string;title:string;points:number;activity_date:string}[]}
-const fmt=(n:number)=>new Intl.NumberFormat('fr-CA',{maximumFractionDigits:2}).format(Number(n))
+const formatter=new Intl.NumberFormat('fr-CA',{maximumFractionDigits:2})
+const fmt=(n:number)=>formatter.format(Number(n))
 export default function TeamProfile({cid,teamId,week,currentWeek,onWeek,onProfile,onBack,onOwn,own}:{cid:string;teamId:string;week:string;currentWeek:string;onWeek:(w:string)=>void;onProfile:(id:string)=>void;onBack:()=>void;onOwn:()=>void;own:boolean}){
  const [data,D]=useState<Profile|null>(null),[error,E]=useState(''),[loading,L]=useState(true),[reload,R]=useState(0)
  useEffect(()=>{const controller=new AbortController();L(true);E('');D(null);async function load(){try{

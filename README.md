@@ -1,6 +1,6 @@
 # Challenge sportif
 
-Application React / TypeScript / Vite + Supabase PostgreSQL, en français. Version en préparation : 0.5.
+Application React / TypeScript / Vite + Supabase PostgreSQL, en français. Version en préparation : 0.8.1.
 
 ## Local
 Node.js 22. Copier .env.example vers .env.local, remplir les variables, puis npm install, npm test, npm run dev et npm run build. Sans configuration Supabase, une page de prévisualisation affiche les barèmes uniquement.
@@ -244,3 +244,5 @@ Les semaines du graphique sont cliquables et synchronisées avec la semaine affi
 060 : audit V0.8.1. Les histogrammes hebdomadaires affichent désormais les scores officiels (en mode moyenne, diviser uniquement les points individuels, puis ajouter les bonus collectifs). Les intitulés des bonus collectifs masqués ne sont plus publiés dans le fil, mais leurs points restent acquis. Les cartes utilisent un seul calcul de progression pour déterminer les récompenses visibles. Le graphique de progression individuelle des membres charge son historique seulement à l’ouverture, puis utilise le rafraîchissement visible; l’accueil déduplique et mémorise son fil. Appliquer après 059.
 
 V0.8.1 : filtres d’affichage Top 10 (par défaut), Autour de moi (5 places avant et après) et Tous, appliqués aux deux classements dans tous les modes de score. Positions absolues, podium inchangé, surlignage et rappel de la position du participant ou de son équipe. Sans position, le mode Autour de moi affiche le Top 10. Filtrage local, aucune requête ou migration supplémentaire.
+
+Préparation du déploiement : [liste de contrôle 0.8.1](docs/release-0.8.1.md).
