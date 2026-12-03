@@ -87,6 +87,7 @@ begin
   if p_name is distinct from old_name then raise exception 'Nom de confirmation incorrect';end if;
   -- Preserve other members' declarations but remove the withdrawn participant from them.
   update public.activities set group_member_ids=array_remove(group_member_ids,p_user) where challenge_id=p_challenge and p_user=any(group_member_ids);
+  delete from public.feed_reactions where challenge_id=p_challenge and user_id=p_user;
   delete from public.memberships where challenge_id=p_challenge and user_id=p_user;
  else raise exception 'Action inconnue';end if;
  insert into public.admin_audit(actor,action,target,detail) values(auth.uid(),'participant_'||p_action,p_user::text,jsonb_build_object('challenge_id',p_challenge,'before_name',old_name,'name',case when p_action='rename' then btrim(p_name) end));
@@ -96,7 +97,7 @@ language sql stable security definer set search_path='' set jit=off as $$
  select b.id::text,b.user_id,null::uuid,b.activity_date,e.title,'QR',b.points from public.bonus_claims b join public.bonus_events e on e.id=b.event_id where b.challenge_id=p_challenge
  union all select 'group-'||b.activity_date,b.user_id,null::uuid,b.activity_date,'Bonus de groupe','Groupe',b.points from public.group_bonus_days(p_challenge)b
  union all select b.bonus_id::text||'-'||b.activity_date,b.user_id,null::uuid,b.activity_date,b.title,'Automatique',b.points from public.automatic_bonus_days(p_challenge)b
- union all select a.id::text,null::uuid,a.team_id,a.activity_date,a.title,'Collectif',a.points from public.collective_bonus_awards(p_challenge,null)a
+ union all select a.bonus_id::text||'-'||a.bucket::text,null::uuid,a.team_id,a.activity_date,c.title,'Collectif',a.points from public.collective_bonus_awards(p_challenge,null)a join public.collective_bonuses c on c.id=a.bonus_id and c.challenge_id=p_challenge
 $$;
 create or replace function organizer_private.honors(p_challenge uuid) returns table(id text,user_id uuid,team_id uuid,activity_date date,label text,kind text,points numeric)
 language sql stable security definer set search_path='' set jit=off as $$
@@ -133,7 +134,7 @@ begin
  weeks as (select a.monday,count(distinct a.user_id) active,count(*) activities from acts a group by a.monday),
  week_points as (select monday,sum(points) points from weekly_sport group by monday)
  select jsonb_build_object('name',c.name,'participants',(select count(*) from roster),'teams',(select count(*) from public.teams where challenge_id=p_challenge),
- 'active',(select count(*) from per_member),'without_team',(select count(*) from roster where team_id is null),'activities',(select count(*) from selected),
+ 'active',(select count(*) from per_member),'without_team',(select count(*) from roster where team_id is null),'team_options',(select coalesce(jsonb_agg(jsonb_build_object('id',id,'name',name) order by name,id),'[]'::jsonb) from public.teams where challenge_id=p_challenge),'activities',(select count(*) from selected),
  'points',(select coalesce(sum(case when p_week is null then points else weekly_points end),0) from roster),
  'bonus_points',(select coalesce(sum(points) filter(where user_id is not null),0) from bonus),'collective_points',(select coalesce(sum(points) filter(where team_id is not null),0) from bonus),
  'bonus_count',(select count(*) from bonus),'success_count',(select count(*) from honors),
