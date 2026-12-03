@@ -37,3 +37,14 @@ test('weekly diversity, same-day diversity, points, half quotas and selected act
  assert.equal(automaticBonusRows(a,[{...r,criterion:'event_diversity',frequency:'once'}],rules).length,1);
  assert.equal(automaticBonusRows(a,[{...r,criterion:'selected_count',selected_rule_ids:['walk']}],rules).length,0);
 })
+
+test('extended bonus results are order-independent, use real scoring and keep input unchanged',()=>{
+ const r={...base,rule_id:null,min_quantity:0,starts_on:'2026-11-17',ends_on:'2026-11-30',threshold:2};
+ const rules=[{id:'walk',units_per_point:1,full_rate_limit:10,excess_rate:.5}];
+ const a=[{rule_id:'walk',activity_date:'2026-11-18',quantity:2},{rule_id:'walk',activity_date:'2026-11-16',quantity:10},{rule_id:'walk',activity_date:'2026-11-17',quantity:2}];
+ const before=JSON.stringify(a);
+ assert.deepEqual(automaticBonusRows(a,[{...r,criterion:'weekly_points'}],rules).map(x=>x.activity_date),['2026-11-18']);
+ assert.equal(JSON.stringify(a),before);
+ assert.equal(automaticBonusRows(a,[{...r,criterion:'weekly_quotas',threshold:1}],rules).length,1);
+ assert.equal(automaticBonusRows(a,[{...r,criterion:'selected_count',selected_rule_ids:['walk'],enabled:false}],rules).length,0);
+})

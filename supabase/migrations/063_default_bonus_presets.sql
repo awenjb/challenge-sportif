@@ -99,15 +99,15 @@ language sql stable security definer set search_path='' set jit=off as $$
  select * from config where criterion in ('weekly_diversity','daily_diversity','event_diversity','weekly_points','weekly_quotas','half_quotas','selected_count')
  ), extra_daily as materialized (
  select a.user_id,a.rule_id,a.activity_date,date_trunc('week',a.activity_date::timestamp)::date wk,sum(a.quantity) q,count(*) n
- from target_activities a where exists(select 1 from extra_config)
+ from target_activities a where a.activity_date between (select date_trunc('week',min(starts_on)::timestamp)::date from extra_config) and (select max(ends_on) from extra_config)
  group by 1,2,3,4
  ), extra_running as (
  select d.*,sum(d.q) over(partition by d.user_id,d.rule_id,d.wk order by d.activity_date rows unbounded preceding) cumulative_q
  from extra_daily d where exists(select 1 from extra_config where criterion in ('weekly_points','weekly_quotas','half_quotas'))
  ), extra_scores as materialized (
  select d.*,r.full_rate_limit,r.weekly_points_cap,
- public.compute_rule_points(d.cumulative_q,r.units_per_point,r.full_rate_limit,r.excess_rate,r.second_rate_limit,r.final_rate,r.weekly_points_cap,r.rounding) pts,
- public.compute_rule_points(d.cumulative_q-d.q,r.units_per_point,r.full_rate_limit,r.excess_rate,r.second_rate_limit,r.final_rate,r.weekly_points_cap,r.rounding) before_pts
+ case when r.weekly_points_cap is not null or exists(select 1 from extra_config where criterion='weekly_points') then public.compute_rule_points(d.cumulative_q,r.units_per_point,r.full_rate_limit,r.excess_rate,r.second_rate_limit,r.final_rate,r.weekly_points_cap,r.rounding) end pts,
+ case when exists(select 1 from extra_config where criterion='weekly_points') then public.compute_rule_points(d.cumulative_q-d.q,r.units_per_point,r.full_rate_limit,r.excess_rate,r.second_rate_limit,r.final_rate,r.weekly_points_cap,r.rounding) end before_pts
  from extra_running d join public.rules r on r.id=d.rule_id
  ), extra_signals as (
  select b.id,d.user_id,d.activity_date,
@@ -243,7 +243,7 @@ begin
  select * into c from public.challenges where id=p_challenge and not archived and status in ('draft','published') for share;
  if not found then raise exception 'Édition non modifiable';end if;
  if p_start is null or p_end is null or p_start<c.starts_on or p_end>c.ends_on or p_end<p_start then raise exception 'Période hors de l’édition';end if;
- if p_criterion not in ('weekly_diversity','daily_diversity','event_diversity','weekly_points','weekly_quotas','half_quotas','selected_count') then raise exception 'Critère inconnu';end if;
+ if p_criterion is null or p_criterion not in ('weekly_diversity','daily_diversity','event_diversity','weekly_points','weekly_quotas','half_quotas','selected_count') then raise exception 'Critère inconnu';end if;
  insert into public.automatic_bonuses(challenge_id,title,criterion,threshold,points,starts_on,ends_on,frequency,selected_rule_ids)
  values(p_challenge,btrim(p_title),p_criterion,p_threshold,p_points,p_start,p_end,p_frequency,coalesce(p_selected_rules,'{}'::uuid[])) returning id into new_id;
  insert into public.admin_audit(actor,action,target,detail) values(auth.uid(),'create_extended_bonus',new_id::text,jsonb_build_object('challenge_id',p_challenge));
@@ -421,6 +421,42 @@ create or replace function public.participant_profile(p_challenge uuid,p_user uu
  'honors',case when x.can_view_statistics then (select coalesce(jsonb_agg(to_jsonb(h) order by h.activity_date desc,h.label,h.id),'[]'::jsonb) from public.scoped_successes(p_challenge,p_user) h) else '[]'::jsonb end,
  'bonus_total',case when x.can_view_statistics then bt.total else null end)
  from allowed x cross join sport_totals st cross join bonus_totals bt
+$$;
+create or replace function public.featured_bonuses(p_challenge uuid)
+returns jsonb language sql stable security definer set search_path = '' as $$
+  with allowed as (
+    select c.* from public.challenges c
+    where c.id = p_challenge and not c.archived
+      and c.ends_on >= (now() at time zone 'America/Toronto')::date
+      and public.app_active()
+      and (c.status = 'published' or (c.status = 'draft' and public.is_admin()))
+  ), offers as (
+    select e.id, 'qr'::text kind, e.title, e.description, e.points,
+      e.starts_on, e.ends_on, null::uuid rule_id, null::text sport,
+      null::text unit, null::numeric min_quantity, null::smallint[] weekdays,
+      'once'::text frequency, null::integer min_members, null::integer weekly_limit, null::text criterion, null::numeric threshold, '{}'::text[] selected_sports
+    from public.bonus_events e join allowed c on c.id = e.challenge_id
+    where e.featured and e.enabled
+      and e.ends_on >= (now() at time zone 'America/Toronto')::date
+
+    union all
+    select b.id, 'automatic', b.title, '', b.points, b.starts_on, b.ends_on,
+      b.rule_id, r.label, r.unit, b.min_quantity, b.weekdays, b.frequency, null::integer, null::integer, b.criterion, b.threshold,
+      array(select sr.label from public.rules sr where sr.challenge_id=b.challenge_id and sr.id=any(b.selected_rule_ids) order by sr.label)
+    from public.automatic_bonuses b join allowed c on c.id = b.challenge_id
+    left join public.rules r on r.id = b.rule_id
+    where b.featured and b.enabled
+      and b.ends_on >= (now() at time zone 'America/Toronto')::date
+
+    union all
+    select c.id, 'group', 'Bonus de groupe', '', c.group_bonus_points,
+      c.starts_on, c.ends_on, null::uuid, null::text, null::text,
+      null::numeric, null::smallint[], 'weekly', c.group_bonus_min_members, c.group_bonus_weekly_limit, null::text, null::numeric, '{}'::text[]
+    from allowed c
+    where c.group_bonus_featured and c.group_bonus_points > 0
+  )
+  select coalesce(jsonb_agg(to_jsonb(o) order by o.starts_on, o.title, o.kind, o.id), '[]'::jsonb)
+  from offers o;
 $$;
 notify pgrst,'reload schema';
 commit;

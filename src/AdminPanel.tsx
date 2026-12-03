@@ -216,11 +216,11 @@ function BonusManagement({edition, onChange, busy, saveGroup, featureGroup}: Bon
         <BonusAdmin edition={edition} onChange={onChange}/>
       </section>
       <section className="bonus-admin-category">
-        {sports ? <AutomaticBonusAdmin edition={edition} sports={sports} onChange={onChange}/>
+        {sports ? <AutomaticBonusAdmin key={edition.id} edition={edition} sports={sports} onChange={onChange}/>
           : error ? <p className="admin-error" role="alert">{error} <button type="button" className="link" onClick={()=>setRetry(v=>v+1)}>Réessayer</button></p>
           : <p role="status">Chargement des sports…</p>}
       </section>
-      {sports&&<section className="bonus-admin-category"><CollectiveBonusAdmin edition={edition} sports={sports} onChange={onChange}/></section>}
+      {sports&&<section className="bonus-admin-category"><CollectiveBonusAdmin key={edition.id} edition={edition} sports={sports} onChange={onChange}/></section>}
       <section className="bonus-admin-category">
         <h3>Bonus de groupe</h3>
         <article className="admin-block">

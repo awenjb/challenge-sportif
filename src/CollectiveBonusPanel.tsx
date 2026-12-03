@@ -16,7 +16,7 @@ export default function CollectiveBonusPanel({cards,total,weekly,onProfile}:{car
    const required=Number(b.required_members??Math.max(2,b.members.length))
    return <article className="collective-bonus-card" key={b.id+'|'+b.bucket}>
     <div className="section-heading team-section-heading"><h4>{b.title}</h4><strong className="member-bonus-points">+{fmt(Number(b.points))} pts</strong></div>
-    <p>{sizeOnly?'Condition de l’équipe : ':'Condition par membre : '}{collectiveCondition(b.criterion,Number(b.threshold),b.sport,b.unit).toLocaleLowerCase('fr-CA')}.</p>
+    <p>{sizeOnly||b.criterion==='same_day'?'Condition de l’équipe : ':'Condition par membre : '}{collectiveCondition(b.criterion,Number(b.threshold),b.sport,b.unit).toLocaleLowerCase('fr-CA')}.</p>
     {!sizeOnly&&<p><strong>{collectiveParticipationLabel(b.participation_mode,b.minimum_members)}</strong> · {required} membre{required!==1?'s':''} requis sur {b.members.length}</p>}
     {b.description&&<p className="sub">{b.description}</p>}
     <small>{b.frequency==='daily'?short(b.bucket):b.frequency==='weekly'||b.criterion==='weekly_days'?'Semaine du '+short(b.bucket):short(b.starts_on)+' - '+short(b.ends_on)} · {b.frequency==='once'?'Une fois sur la période':b.frequency==='weekly'?'Une fois par semaine':'Une fois par jour'}</small>

@@ -258,3 +258,5 @@ Les migrations 061 et 062 sont réexécutables pour mettre à niveau une install
 
 ## V0.8.4 (DEV)
 063 : jusqu’à 12 bonus personnels, 1 bonus de groupe (+10, 3 autres coéquipiers, 2 jours/semaine), 6 bonus collectifs; options indépendantes à la création. Les nouveaux critères sont configurables. Une activité de groupe pour Esprit de famille exige une déclaration personnelle avec au moins un coéquipier. Tous pour un exige une date commune, pas seulement la même semaine. Les bonus sont cumulables; les bonus collectifs ne comptent pas dans les scores individuels. Aucune modification des événements existants. Appliquer 063 après 062.
+
+Préparation de la publication : [liste de contrôle 0.8.4](docs/release-0.8.4.md). La migration 063 est réexécutable et ne génère aucun bonus sur les éditions existantes. Les bonus automatiques peuvent être créés ou désactivés; les bonus collectifs peuvent aussi être modifiés. Les nouvelles conditions sont affichées aux participants, y compris les sports admissibles.

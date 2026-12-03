@@ -10,6 +10,22 @@ do $$declare c uuid:=current_setting('test.bonus_c')::uuid;e uuid:=current_setti
  if jsonb_array_length(public.automatic_bonus_rules(e))<>0 or jsonb_array_length(public.admin_collective_bonuses(e))<>0 then raise exception 'Opt out failed';end if;
  if exists(select 1 from public.challenges where id=e and group_bonus_points<>0) then raise exception 'Group opt out failed';end if;
 end$$;
+-- New RPCs may not accept foreign or duplicate sports, and a featured selected bonus must name its sports.
+do $$declare c uuid:=current_setting('test.bonus_c')::uuid; rid uuid; bid uuid;j jsonb;begin
+ select r.id into rid from public.rules r where r.challenge_id=c and r.label='Yoga';
+ begin
+  perform public.admin_create_extended_bonus(c,'Invalid','selected_count',1,5,current_setting('test.bonus_today')::date,current_setting('test.bonus_today')::date,'daily',array[rid,rid]);
+  raise exception 'Duplicate sports accepted' using errcode='P0002';
+ exception when check_violation then null;end;
+ begin
+  perform public.admin_create_extended_bonus(c,'Invalid','selected_count',1,5,current_setting('test.bonus_today')::date,current_setting('test.bonus_today')::date,'daily',array[gen_random_uuid()]);
+  raise exception 'Unknown sport accepted' using errcode='P0002';
+ exception when check_violation then null;end;
+ select (b->>'id')::uuid into bid from jsonb_array_elements(public.automatic_bonus_rules(c)) b where b->>'title'='Qui va piano va sano';
+ perform public.admin_set_bonus_featured(c,'automatic',bid,true);
+ j:=public.featured_bonuses(c);
+ if not exists(select 1 from jsonb_array_elements(j) b where b->>'id'=bid::text and b->'selected_sports' @> '["Yoga","Pilates","Étirements"]'::jsonb) then raise exception 'Featured sports missing: %',j;end if;
+end$$;
 select public.admin_set_status(current_setting('test.bonus_c')::uuid,'published');
 select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000002',true);
 select public.enroll(current_setting('test.bonus_c')::uuid);
@@ -20,6 +36,13 @@ reset role;
 do $$declare c uuid:=current_setting('test.bonus_c')::uuid; u uuid:='00000000-0000-0000-0000-000000000002';begin
  if (select count(*) from public.scoped_automatic_bonus_days(c,u,null) where title in ('Jamais deux sans trois','Sur tous les fronts','À moitié plein'))<>3 then raise exception 'New personal bonus evaluation failed';end if;
  if exists(select 1 from public.scoped_automatic_bonus_days(c,u,null) where title in ('La semaine parfaite','Le compte est bon','Tour du propriétaire')) then raise exception 'Premature bonus';end if;
+end$$;
+-- Crossing all quotas and doing three different sports on two days must not duplicate weekly awards.
+insert into public.activities(challenge_id,user_id,rule_id,activity_date,quantity)
+select r.challenge_id,'00000000-0000-0000-0000-000000000002',r.id,current_setting('test.bonus_today')::date,case r.label when 'Course' then 25 when 'Vélo' then 62.5 else 5000 end
+from public.rules r where r.challenge_id=current_setting('test.bonus_c')::uuid and r.label in ('Course','Vélo','Natation');
+do $$declare c uuid:=current_setting('test.bonus_c')::uuid;u uuid:='00000000-0000-0000-0000-000000000002';begin
+ if (select count(*) from public.scoped_automatic_bonus_days(c,u,null) where title in ('Jamais deux sans trois','Sur tous les fronts','À moitié plein','La semaine parfaite','Le compte est bon'))<>5 then raise exception 'Weekly quota or score thresholds wrong';end if;
 end$$;
 -- Use the previous complete calendar week to distinguish same-day from same-week.
 insert into public.teams(id,challenge_id,name,invite_code) values('30000000-0000-0000-0000-000000000963',current_setting('test.bonus_c')::uuid,'Bonus test','bonus963');

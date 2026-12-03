@@ -19,6 +19,7 @@ export type FeaturedBonus = {
   weekly_limit?: number | null
   criterion?: BonusCriterion
   threshold?: number
+  selected_sports?: string[]
 }
 
 const fmt = (n: number) => new Intl.NumberFormat('fr-CA', {maximumFractionDigits: 2}).format(n)
@@ -28,11 +29,11 @@ function conditions(bonus: FeaturedBonus) {
   if (bonus.kind === 'group') return 'Maximum ' + (bonus.weekly_limit??1) + ' fois par semaine (un bonus par jour) · au moins ' + bonus.min_members + ' autres coéquipiers'
   if (bonus.kind === 'qr') return 'Une fois par participant · QR code fourni par l’organisation'
   const progress=progressConditions(bonus.criterion,bonus.threshold,bonus.frequency)
-  if(progress)return progress
+  if(progress)return progress+(bonus.selected_sports?.length?' · '+bonus.selected_sports.join(', '):'')
   const sport = bonus.sport ?? 'Tous les sports'
   const minimum = Number(bonus.min_quantity) > 0 ? ' · minimum ' + fmt(Number(bonus.min_quantity)) + ' ' + (bonus.unit??'') + ' par jour' : ''
   const schedule = bonus.weekdays?.length === 7 ? 'Tous les jours' : days.filter((_,i)=>bonus.weekdays?.includes(i+1)).join(', ')
-  return [sport + minimum, schedule, bonus.frequency==='daily'?'Une fois par jour admissible':'Une fois sur la période'].filter(Boolean).join(' · ')
+  return [sport + minimum, schedule, bonus.frequency==='daily'?(bonus.weekdays?.length===1?'Une fois par semaine':'Une fois par jour admissible'):'Une fois sur la période'].filter(Boolean).join(' · ')
 }
 
 export default function FeaturedEvents({bonuses, today, onRules}: {
