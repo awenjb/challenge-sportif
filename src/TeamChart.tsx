@@ -4,7 +4,7 @@ import type {Timeline} from './site-utils.mjs'
 const colors=['#128e80','#df7840','#5084ce','#a66ac7','#c29b2e','#d85375','#56965a','#8296aa','#936b4c','#177bba']
 const fmt=(n:number)=>new Intl.NumberFormat('fr-CA',{maximumFractionDigits:2}).format(n)
 export default function TeamChart({timeline}:{timeline:Timeline}){
- const [expanded,setExpanded]=useState(true)
+ const [expanded,setExpanded]=useState(false)
  const contentId=useId()
  const {dates,series}=useMemo(()=>timelineSeries(timeline),[timeline])
  const [hidden,H]=useState<string[]>([]),[index,IX]=useState(-1)
