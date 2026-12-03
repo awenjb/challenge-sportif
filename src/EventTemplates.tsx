@@ -10,7 +10,7 @@ const builtins:Template[]=[
  {id:'multisport',name:'Challenge multisport',description:'Le modèle actuel : 34 sports, quotas hebdomadaires et 50 % du taux normal après le quota. Bonus et succès par défaut.',theme:'forest',motto:'',emblem:'trophy:emerald',sport_count:34},
  {id:'rowing-club',name:'Club d’aviron',description:'Base multisport provisoire. Les barèmes et récompenses propres au club seront définis ensemble.',theme:'ocean',motto:'',emblem:'sport-row:sapphire',sport_count:34,provisional:true},
  {id:'classic',name:'Challenge classique',description:'34 sports et quotas hebdomadaires, sans points au-delà du quota.',theme:'eclipse',motto:'',emblem:'trophy:gold',sport_count:34},
- {id:'blank',name:'Challenge personnalisé',description:'Pars sans barèmes ni récompenses prédéfinies. Tous les outils de bonus restent disponibles.',theme:'forest',motto:'',emblem:'trophy:neutral',sport_count:0}
+ {id:'blank',name:'Challenge personnalisé',description:'Pars sans barèmes ni succès prédéfinis. Tous les outils de bonus restent disponibles.',theme:'forest',motto:'',emblem:'trophy:neutral',sport_count:0}
 ]
 export const themes=[['forest','Forêt'],['ocean','Océan'],['volcano','Volcan'],['aurora','Aurore'],['eclipse','Éclipse'],['boreal','Boréal']] as const
 const err=(e:unknown)=>e instanceof Error?e.message:typeof e==='object'&&e&&'message' in e?String(e.message):String(e)

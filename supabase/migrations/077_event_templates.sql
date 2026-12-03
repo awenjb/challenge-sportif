@@ -129,7 +129,8 @@ create or replace function public.event_catalog() returns jsonb language sql sta
 $$;
 create or replace function public.event_invitation_preview(p_event uuid,p_code text) returns jsonb language sql stable security definer set search_path='' as $$
  select jsonb_build_object('id',c.id,'name',c.name,'emblem',c.emblem,'visual_theme',c.visual_theme,'motto',c.motto,'description',c.description,'starts_on',c.starts_on,'ends_on',c.ends_on,
- 'access_mode',c.access_mode,'enrolled',exists(select 1 from public.memberships m where m.challenge_id=c.id and m.user_id=auth.uid()))
+ 'access_mode',c.access_mode,'enrolled',exists(select 1 from public.memberships m where m.challenge_id=c.id and m.user_id=auth.uid()),'max_team_size',c.max_team_size,'team_scoring',c.team_scoring,
+ 'preview_rules',case when c.access_mode='public' and c.outsider_preview then coalesce((select jsonb_agg(jsonb_build_object('label',r.label,'unit',r.unit,'units_per_point',r.units_per_point,'full_rate_limit',r.full_rate_limit,'excess_rate',r.excess_rate) order by r.sort_order,r.id) from public.rules r where r.challenge_id=c.id),'[]'::jsonb) else '[]'::jsonb end)
  from public.challenges c left join public.event_invitation_codes i on i.challenge_id=c.id
  where public.app_active() and c.status='published' and not c.archived and
  (exists(select 1 from public.memberships m where m.challenge_id=c.id and m.user_id=auth.uid()) or (c.registration_open and c.ends_on>=(now() at time zone 'America/Toronto')::date))

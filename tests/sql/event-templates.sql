@@ -1,5 +1,4 @@
 begin;
-set local role authenticated;
 select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000001',true);
 do $$declare c uuid; t uuid; clone uuid; club uuid; j jsonb;begin
  c:=public.admin_create_from_template('multisport','Multi CI',current_date,current_date+29,'Description','ocean','Devise','trophy:emerald','private',false,false,true,5,'average');
@@ -12,12 +11,17 @@ do $$declare c uuid; t uuid; clone uuid; club uuid; j jsonb;begin
  if (select count(*) from public.rules where challenge_id=clone)<>34 or exists(select 1 from public.rules x join public.rules y using(id) where x.challenge_id=c and y.challenge_id=clone) then raise exception 'Rules not independent';end if;
  if (select count(*) from public.event_successes where challenge_id=clone)<>(select count(*) from public.event_successes where challenge_id=c) or (select count(*) from public.automatic_bonuses where challenge_id=clone)<>(select count(*) from public.automatic_bonuses where challenge_id=c) then raise exception 'Rewards missing';end if;
  if exists(select 1 from public.memberships where challenge_id=clone) then raise exception 'Members copied';end if;
+ if (select count(*) from public.bonus_events where challenge_id=clone)<>1 or exists(select 1 from public.bonus_events x join public.bonus_events y using(token) where x.challenge_id=c and y.challenge_id=clone) then raise exception 'QR tokens not renewed';end if;
+ if exists(select 1 from public.event_templates where id=t and configuration->'bonus_events'->0 ? 'token') then raise exception 'Template contains QR token';end if;
+ if exists(select 1 from public.event_invitation_codes x join public.event_invitation_codes y using(code) where x.challenge_id=c and y.challenge_id=clone) then raise exception 'Invitation not renewed';end if;
+ if public.admin_event_validation(clone)->>'sports' is distinct from '34' then raise exception 'Validation missing';end if;
  club:=public.admin_create_from_template('rowing-club','Club CI',current_date,current_date+29,'','ocean','','sport-row:sapphire','public',true,true,true,null,'sum');
  if (select count(*) from public.rules where challenge_id=club)<>34 then raise exception 'Club provisional baseline changed';end if;
  perform public.admin_delete_event_template(t);
  if not exists(select 1 from public.challenges where id=clone) then raise exception 'Deleting template deleted event';end if;
  if exists(select 1 from jsonb_array_elements(public.event_catalog()) x where x->>'id' in (c::text,clone::text,club::text)) then raise exception 'Draft exposed';end if;
 end$$;
+set local role authenticated;
 select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000002',true);
 do $$begin
  begin perform public.admin_event_templates();raise exception 'Library exposed' using errcode='P0002';exception when insufficient_privilege then null;end;
