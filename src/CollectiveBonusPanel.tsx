@@ -11,15 +11,16 @@ export default function CollectiveBonusPanel({cards,total,weekly,onProfile}:{car
   <div className="section-heading team-section-heading"><h3><Glyph name="bolt" size={19}/> Bonus collectifs</h3><button type="button" className="link" aria-expanded={show} onClick={()=>Show(v=>!v)}>{show?'Masquer les bonus':'Afficher les bonus'}</button></div>
   <div className="collective-bonus-totals"><strong>+{fmt(total)} pts</strong><small>pour l’équipe · +{fmt(weekly)} pts pour la semaine affichée</small></div>
   {show&&<>{!cards.length&&<p className="sub">Aucun bonus collectif visible pour cette semaine.</p>}{cards.map(b=>{
-   const achieved=b.members.filter(m=>m.complete).length
+   const sizeOnly=b.criterion==='team_size'
+   const achieved=sizeOnly?Number(b.team_size??b.members.length):b.members.filter(m=>m.complete).length
    const required=Number(b.required_members??Math.max(2,b.members.length))
    return <article className="collective-bonus-card" key={b.id+'|'+b.bucket}>
     <div className="section-heading team-section-heading"><h4>{b.title}</h4><strong className="member-bonus-points">+{fmt(Number(b.points))} pts</strong></div>
-    <p>Condition par membre : {collectiveCondition(b.criterion,Number(b.threshold),b.sport,b.unit).toLocaleLowerCase('fr-CA')}.</p>
-    <p><strong>{collectiveParticipationLabel(b.participation_mode,b.minimum_members)}</strong> · {required} membre{required!==1?'s':''} requis sur {b.members.length}</p>
+    <p>{sizeOnly?'Condition de l’équipe : ':'Condition par membre : '}{collectiveCondition(b.criterion,Number(b.threshold),b.sport,b.unit).toLocaleLowerCase('fr-CA')}.</p>
+    {!sizeOnly&&<p><strong>{collectiveParticipationLabel(b.participation_mode,b.minimum_members)}</strong> · {required} membre{required!==1?'s':''} requis sur {b.members.length}</p>}
     {b.description&&<p className="sub">{b.description}</p>}
     <small>{b.frequency==='daily'?short(b.bucket):b.frequency==='weekly'||b.criterion==='weekly_days'?'Semaine du '+short(b.bucket):short(b.starts_on)+' - '+short(b.ends_on)} · {b.frequency==='once'?'Une fois sur la période':b.frequency==='weekly'?'Une fois par semaine':'Une fois par jour'}</small>
-    {b.earned_on?<p className="team-bonus-complete"><Glyph name="check" size={16}/> Bonus obtenu le {short(b.earned_on)} · {achieved} membres sur {required} requis</p>:<>
+    {b.earned_on?<p className="team-bonus-complete"><Glyph name="check" size={16}/> Bonus obtenu le {short(b.earned_on)} · {achieved} membres sur {required} requis</p>:sizeOnly?<div className="collective-bonus-members"><Progress value={achieved} limit={required} label="Taille de l’équipe"/><small>{achieved} / {required} membres inscrits dans l’équipe.</small></div>:<>
      <div className="collective-bonus-members">{b.members.map(m=><div className="collective-bonus-member" key={m.id}>
       <button type="button" className="team-avatar team-avatar-link" title={m.name} aria-label={'Voir le profil de '+m.name} onClick={()=>onProfile(m.id)}>{initials(m.name)}</button>
       <div><small>{m.name}</small><Progress value={Number(m.progress)} limit={Number(b.threshold)} label={'Progression de '+m.name}/></div><small>{fmt(Math.min(Number(m.progress),Number(b.threshold)))}/{fmt(Number(b.threshold))}</small>{m.complete&&<Glyph name="check" size={17}/>}
