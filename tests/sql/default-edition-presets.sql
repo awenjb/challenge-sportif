@@ -13,7 +13,7 @@ do $$declare c uuid:=current_setting('test.default_c')::uuid;b uuid:=current_set
  if not exists(select 1 from jsonb_array_elements(j) e where e->>'title'='Plus on est de fous, plus on rit!') then raise exception 'Missing team title';end if;
  if not exists(select 1 from jsonb_array_elements(j) e where e->>'title'='Coureur du dimanche' and e->'weekdays'='[7]'::jsonb and e->>'frequency'='weekly') then raise exception 'Sunday config incorrect';end if;
 end$$;
-do $declare c uuid:=current_setting('test.default_c')::uuid; run_id uuid; swim_id uuid; id uuid;begin
+do $$declare c uuid:=current_setting('test.default_c')::uuid; run_id uuid; swim_id uuid; id uuid;begin
  select r.id into run_id from public.rules r where r.challenge_id=c and r.label='Course';
  select r.id into swim_id from public.rules r where r.challenge_id=c and r.label='Natation';
  begin
@@ -28,7 +28,7 @@ do $declare c uuid:=current_setting('test.default_c')::uuid; run_id uuid; swim_i
  perform public.admin_delete_success(c,id);
  id:=public.admin_save_success_v2(c,null,'Deux sports','','personal','specific_sports',null,2,current_setting('test.defaults_today')::date,current_setting('test.defaults_today')::date,array[1,2,3,4,5,6,7]::smallint[],'once','trophy',array[run_id,swim_id]);
  perform public.admin_delete_success(c,id);
-end$;
+end$$;
 select public.admin_set_status(current_setting('test.default_c')::uuid,'published');
 select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000002',true);
 select public.enroll(current_setting('test.default_c')::uuid);
