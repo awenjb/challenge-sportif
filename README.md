@@ -255,3 +255,10 @@ Préparation du déploiement : [liste de contrôle 0.8.1](docs/release-0.8.1.md)
 
 ### Publication 0.8.3
 Les migrations 061 et 062 sont réexécutables pour mettre à niveau une installation DEV antérieure. Exécuter 061 puis 062 après 060, sur le projet Supabase approprié et après sauvegarde. Les configurations des éditions déjà créées ne sont pas régénérées. Les tests de CI réappliquent les deux migrations. Le workflow Pages ne migre pas Supabase.
+
+## V0.8.4 (DEV)
+063 : jusqu’à 12 bonus personnels, 1 bonus de groupe (+10, 3 autres coéquipiers, 2 jours/semaine), 6 bonus collectifs; options indépendantes à la création. Les nouveaux critères sont configurables. Une activité de groupe pour Esprit de famille exige une déclaration personnelle avec au moins un coéquipier. Tous pour un exige une date commune, pas seulement la même semaine. Les bonus sont cumulables; les bonus collectifs ne comptent pas dans les scores individuels. Aucune modification des événements existants. Appliquer 063 après 062.
+
+Préparation de la publication : [liste de contrôle 0.8.4](docs/release-0.8.4.md). La migration 063 est réexécutable et ne génère aucun bonus sur les éditions existantes. Les bonus automatiques peuvent être créés ou désactivés; les bonus collectifs peuvent aussi être modifiés. Les nouvelles conditions sont affichées aux participants, y compris les sports admissibles.
+
+Le catalogue Barèmes présente maintenant les conditions détaillées et les bonus collectifs visibles; les raccourcis depuis Accueil et Activités pointent directement vers cette section. Réexécuter la dernière 063 si une version DEV antérieure a été installée.
