@@ -124,6 +124,8 @@ type TeamMember = {
 export type TeamBonusProgress={id:string;title:string;threshold:number;points:number;frequency:'once'|'daily';starts_on:string;ends_on:string;members:{id:string;name:string;points:number;earned:boolean;earned_before:boolean}[]}
 export type TeamDetails = {
   team_id: string
+  emblem?: string
+  motto?: string
   mode: string
   max_team_size: number | null
   points: number

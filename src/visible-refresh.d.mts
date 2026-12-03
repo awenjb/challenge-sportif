@@ -5,3 +5,5 @@ export function startVisibleRefresh(options: {
   refresh: () => Promise<unknown>
   interval?: number
 }): () => void
+
+export function screenRefreshInterval(screen:string,finished?:boolean):number

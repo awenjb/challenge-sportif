@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { startVisibleRefresh } from '../src/visible-refresh.mjs'
+import { startVisibleRefresh, screenRefreshInterval } from '../src/visible-refresh.mjs'
 
 test('no hidden refresh; focus and visibility events do not duplicate a request', async () => {
   const document = new EventTarget()
@@ -58,3 +58,11 @@ test('first scheduled tick refreshes after five minutes even if the response too
     Date.now = originalNow
   }
 })
+
+test('rankings stay fresh while overview, management and finished editions poll less',()=>{
+ assert.equal(screenRefreshInterval('Classements'),300000);
+ assert.equal(screenRefreshInterval('Accueil'),600000);
+ assert.equal(screenRefreshInterval('Équipe'),600000);
+ assert.equal(screenRefreshInterval('Administration'),300000);
+ for(const s of ['Accueil','Équipe','Classements','Timeline'])assert.equal(screenRefreshInterval(s,true),1800000);
+});

@@ -31,3 +31,10 @@ export function startVisibleRefresh({ document, window, refresh, interval = REFR
     window.removeEventListener('focus', tick)
   }
 }
+
+// Slower background reads for views where live updates are less useful.
+export function screenRefreshInterval(screen,finished=false){
+ if(screen==='Administration')return 5*60*1000;
+ if(finished)return 30*60*1000;
+ return screen==='Classements'?REFRESH_MS:10*60*1000;
+}
