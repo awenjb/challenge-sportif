@@ -950,35 +950,46 @@ button.team-avatar-link:focus-visible{outline-offset:2px}
 .event-style-header{background:var(--hero);color:var(--hero-text);padding:12px 18px;margin-bottom:16px;border-radius:var(--radius);display:grid;gap:10px}
 .event-style-header-line{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;font-size:.8rem}.event-style-header-line strong{font-weight:850;text-transform:uppercase;letter-spacing:.16em}.event-style-header-line span{color:var(--hero-muted);font-variant-numeric:tabular-nums}
 .event-style-day-track{display:flex;gap:3px}.event-style-day-track span{flex:1;min-width:0;height:4px;background:#ffffff24}.event-style-day-track span.elapsed{background:var(--design-accent)}
-/* Signature: competition editorial, asymmetrical dashboard, numbered visual rhythm. */
-.event-app[data-event-style="signature"]{--radius:7px}
-.event-app[data-event-style="signature"]>header{background:var(--hero);border-top:3px solid var(--design-accent);color:var(--hero-text)}
+/* Signature: a cohesive competition-inspired interface, without extra branding. */
+.event-app[data-event-style="signature"]{--radius:12px;--design-gap:12px}
+.event-app[data-event-style="signature"]>header{background:var(--hero);border-top:2px solid var(--design-accent);color:var(--hero-text)}
 .event-app[data-event-style="signature"]>header :is(.brand-text,.brand-text>span,.brand-text small,.header-edition>span){color:var(--hero-text)}
 .event-app[data-event-style="signature"]>header .header-actions button{color:var(--hero-text);border-color:#ffffff55}
-.event-app[data-event-style="signature"]>header .brand-mark{background:var(--design-accent);color:#162a3b;border-radius:3px}
-.event-app[data-event-style="signature"] .main-nav{background:transparent;border:0;border-bottom:1px solid var(--line);padding:0;box-shadow:none;border-radius:0}
-.event-app[data-event-style="signature"] .main-nav button{border-radius:0;background:transparent;flex-direction:column;gap:3px;white-space:normal}
-.event-app[data-event-style="signature"] .main-nav button.selected{background:transparent!important;color:var(--brand)!important;box-shadow:inset 0 -3px var(--design-accent)!important}
-.event-app[data-event-style="signature"] :is(.section-title,.profile-table-heading){border-radius:0;border-bottom:2px solid var(--line);background:transparent;color:var(--brand);padding-inline:0;letter-spacing:-.02em}
-.event-app[data-event-style="signature"] :is(section,.admin-block,.metric-card,.team-identity,.podium-card,.profile-statistics,.team-stat-block){border-radius:7px;box-shadow:none}
-.event-app[data-event-style="signature"] :is(button:not(.link),input,select,textarea){border-radius:5px}
-.event-app[data-event-style="signature"] .metrics{grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);grid-template-rows:auto auto;gap:10px}
-.event-app[data-event-style="signature"] .score-card{grid-row:span 2;display:flex;flex-direction:column;justify-content:center;min-height:260px}
-.event-app[data-event-style="signature"] .score-card::before,.event-preview-score[data-event-style="signature"]::before{background:repeating-linear-gradient(124deg,transparent 0 22px,#ffffff17 22px 23px,transparent 23px 43px);mask-image:none}
-.event-app[data-event-style="signature"] .score-card::after{content:"";position:absolute;bottom:0;left:0;right:0;height:42px;z-index:-1;pointer-events:none;background:repeating-radial-gradient(ellipse at 50% -110%,transparent 0 10px,#ffffff35 11px 12px,transparent 13px 22px);border-bottom:3px solid var(--design-accent)}
-.event-app[data-event-style="signature"] .score-value{font-size:clamp(2.8rem,7vw,5.6rem);letter-spacing:-.075em}
-.event-app[data-event-style="signature"] .metric-week{border-top:4px solid var(--design-accent)}
-.event-app[data-event-style="signature"] .metric-week .metric-value{font-size:clamp(2rem,4vw,3.3rem);letter-spacing:-.06em}
-.event-app[data-event-style="signature"] :is(.rank-num,.podium-position){border-radius:3px;font-weight:900;font-variant-numeric:tabular-nums;min-width:28px}
-.event-app[data-event-style="signature"] :is(.ranking-table,.profile-history-table) th{letter-spacing:.12em;font-size:.68rem}
+.event-app[data-event-style="signature"]>header .brand-mark{background:var(--design-accent);color:#162a3b;border-radius:9px}
+.event-app[data-event-style="signature"] .member-toolbar{gap:8px 18px}
+.event-app[data-event-style="signature"] .main-nav{background:var(--surface);border:1px solid var(--line);padding:4px;box-shadow:none;border-radius:10px;gap:4px}
+.event-app[data-event-style="signature"] .main-nav button{border-radius:7px;background:transparent;flex-direction:row;gap:7px;white-space:normal;min-height:46px}
+.event-app[data-event-style="signature"] .main-nav button.selected{background:var(--brand-soft)!important;color:var(--brand)!important;box-shadow:inset 0 -2px var(--design-accent)!important}
+.event-app[data-event-style="signature"] :is(.section-title,.profile-table-heading){border-radius:7px;background:var(--brand-soft);color:var(--brand);padding:10px 12px;letter-spacing:-.02em}
+.event-app[data-event-style="signature"] :is(section,.admin-block,.metric-card,.team-identity,.podium-card,.profile-statistics,.team-stat-block){border-radius:12px;box-shadow:none}
+.event-app[data-event-style="signature"] :is(button:not(.link),input,select,textarea){border-radius:8px}
+.event-app[data-event-style="signature"] .metrics{grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);grid-template-rows:auto auto;gap:var(--design-gap)}
+.event-app[data-event-style="signature"] .score-card{grid-row:span 2;display:flex;flex-direction:column;justify-content:center;align-items:stretch;min-height:240px;padding:24px}
+.event-app[data-event-style="signature"] .score-card .hero-action{align-self:flex-start}
+.event-app[data-event-style="signature"] .score-card::before{background:repeating-linear-gradient(124deg,transparent 0 22px,#ffffff12 22px 23px,transparent 23px 43px);mask-image:linear-gradient(90deg,transparent 35%,#000 100%)}
+.event-app[data-event-style="signature"] .score-card::after{content:"";position:absolute;bottom:0;left:0;right:0;height:30px;z-index:-1;pointer-events:none;background:repeating-radial-gradient(ellipse at 50% -110%,transparent 0 10px,#ffffff20 11px 12px,transparent 13px 22px);border-bottom:2px solid var(--design-accent)}
+.event-app[data-event-style="signature"] .score-value{font-size:clamp(2.7rem,6vw,4.7rem);letter-spacing:-.06em}
+.event-app[data-event-style="signature"] .metric-week{border-top:3px solid var(--design-accent)}
+.event-app[data-event-style="signature"] .metric-week .metric-value{font-size:clamp(1.9rem,3.5vw,2.9rem);letter-spacing:-.05em}
+.event-app[data-event-style="signature"] :is(.rank-num,.podium-position){border-radius:6px;font-weight:850;font-variant-numeric:tabular-nums;min-width:28px}
+.event-app[data-event-style="signature"] :is(.ranking-table,.profile-history-table) th{letter-spacing:.07em;font-size:.72rem}
 .event-app[data-event-style="signature"] .ranking-table tbody tr:nth-child(even){background:var(--surface-2)}
-.event-app[data-event-style="signature"] :is(.team-identity,.profile-identity-main){border-top:3px solid var(--design-accent)}
-.event-app[data-event-style="signature"] .team-avatar{border-radius:6px}
+.event-app[data-event-style="signature"] :is(.team-identity,.profile-identity-main){border-top:2px solid var(--design-accent)}
+.event-app[data-event-style="signature"] .team-avatar{border-radius:50%}
 .event-app[data-event-style="signature"] .profile-statistics-title{border-radius:0}
-.event-app[data-event-style="signature"] .event-style-header{border-radius:4px;background:linear-gradient(120deg,var(--hero),var(--hero-end));border-bottom:2px solid var(--design-accent)}
-.event-theme-scope[data-event-style="signature"].event-portal-card,.event-identity-preview[data-event-style="signature"],.event-design-preview[data-event-style="signature"]{border-radius:5px}
-.event-identity-preview[data-event-style="signature"]{background-image:repeating-linear-gradient(125deg,transparent 0 27px,#ffffff16 27px 28px,transparent 28px 48px);border-bottom:3px solid var(--event-accent)}
-.event-design-preview[data-event-style="signature"] .event-preview-metrics{grid-template-columns:1.7fr 1fr}.event-design-preview[data-event-style="signature"] .event-preview-metrics>div{border-radius:3px}.event-design-preview[data-event-style="signature"] .event-preview-score{grid-row:span 2;background-image:repeating-linear-gradient(125deg,transparent 0 22px,#ffffff16 22px 23px,transparent 23px 43px),linear-gradient(120deg,var(--hero),var(--hero-end));border-bottom:2px solid var(--design-accent)}.event-design-preview[data-event-style="signature"] .event-preview-rank{border-top:3px solid var(--design-accent)}
+.event-app[data-event-style="signature"] .event-style-header{border-radius:10px;background:var(--surface);color:var(--brand);border:1px solid var(--line);padding:10px 14px;margin-bottom:12px;gap:7px}
+.event-app[data-event-style="signature"] .event-style-header-line strong{font-weight:750;text-transform:none;letter-spacing:0}
+.event-app[data-event-style="signature"] .event-style-header-line span{color:var(--muted)}
+.event-app[data-event-style="signature"] .event-style-day-track span{background:var(--line);height:4px;border-radius:2px}
+.event-app[data-event-style="signature"] .event-style-day-track span.elapsed{background:var(--brand)}
+.event-theme-scope[data-event-style="signature"].event-portal-card,.event-identity-preview[data-event-style="signature"],.event-design-preview[data-event-style="signature"]{border-radius:10px}
+.event-identity-preview[data-event-style="signature"]{background-image:repeating-linear-gradient(125deg,transparent 0 27px,#ffffff10 27px 28px,transparent 28px 48px);border-bottom:2px solid var(--event-accent)}
+.event-design-preview[data-event-style="signature"] .event-preview-metrics{grid-template-columns:1.55fr 1fr;gap:8px}
+.event-design-preview[data-event-style="signature"] .event-preview-metrics>div{border-radius:9px}
+.event-design-preview[data-event-style="signature"] .event-preview-score{grid-row:span 2;background-image:repeating-linear-gradient(125deg,transparent 0 22px,#ffffff10 22px 23px,transparent 23px 43px),linear-gradient(120deg,var(--hero),var(--hero-end));border-bottom:2px solid var(--design-accent)}
+.event-design-preview[data-event-style="signature"] .event-preview-rank{border-top:3px solid var(--design-accent)}
+.event-style-mini[data-event-style="signature"],.event-style-mini[data-event-style="signature"] i{border-radius:5px}
+@media(max-width:640px){.event-app[data-event-style="signature"] .score-card{padding:18px}.event-app[data-event-style="signature"] .main-nav button{gap:5px;font-size:.76rem}.event-app[data-event-style="signature"] .score-value{font-size:clamp(2.6rem,11vw,4rem)}}
 /* Chrono: split timing board, compact panels and technical numbers. */
 .event-app[data-event-style="chrono"]{--radius:4px}
 .event-app[data-event-style="chrono"] :is(section,.admin-block,.main-nav,.metric-card,.podium-card,.profile-statistics,.team-identity){border-radius:4px;box-shadow:none}
