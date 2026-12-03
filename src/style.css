@@ -810,3 +810,8 @@ footer{letter-spacing:.015em}
 .podium-team-name{display:flex;align-items:center;justify-content:center;gap:7px;max-width:100%;min-width:0;text-align:left}.podium-team-name>.success-medal{flex:none;margin:0}.podium-team-name>span:last-child{min-width:0;overflow-wrap:anywhere}.podium-team-name>svg{flex:none}@media(max-width:640px){.podium-team-name{gap:4px}.podium-team-name>.success-medal{width:24px!important;height:24px!important}.podium-team-name>svg{width:24px;height:24px}}
 
 .public-team-profile>.section-heading{margin-bottom:12px}.public-team-profile .team-stat-block{margin-top:16px}.public-team-member{display:flex;align-items:center;gap:10px}.public-team-member>.profile-link{flex:1;min-width:0;text-align:left;overflow-wrap:anywhere}.public-team-member .member-points{flex:none}.public-team-profile .team-identity{margin-top:10px}
+
+/* Avatars are fixed circles, not ordinary padded action buttons. */
+button.team-avatar-link{box-sizing:border-box;display:inline-grid;place-items:center;flex:0 0 auto;width:36px;height:36px;min-width:36px;max-width:36px;min-height:36px;max-height:36px;aspect-ratio:1;padding:0;margin:0;border-radius:50%;line-height:1;letter-spacing:normal;text-align:center;box-shadow:none;white-space:nowrap}
+.team-identity-avatars button.team-avatar-link{width:44px;height:44px;min-width:44px;max-width:44px;min-height:44px;max-height:44px}
+button.team-avatar-link:focus-visible{outline-offset:2px}
