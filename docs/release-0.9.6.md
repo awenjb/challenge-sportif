@@ -21,3 +21,5 @@ Harmonisation de Signature : le nom du style reste dans le sélecteur, mais pas 
 Chrono devient un tableau de compétition : rang dominant, motif de couloirs, navigation contrastée, chiffres monospace et écarts aux concurrents immédiats et à la tête sur les classements total/hebdomadaire. Écarts calculés à partir du classement complet déjà autorisé, sans requête supplémentaire, à égalité affichée comme telle, aucune simulation de direct. Les autres styles et les barèmes restent inchangés.
 
 Carnet évolue vers un cahier d’activités ludique : quadrillage, lignes de cahier, onglets, calendrier à cases cochées (jours écoulés, non jours actifs), petits accents de ruban et tampons, journal de séances et médailles. Police manuscrite système si disponible, sans téléchargement de police ni animation. Les dix palettes et modes clair/sombre restent compatibles, aucun changement de points ou de données.
+
+Logo ZeChallenge : tracé original inchangé, pivot horaire de 25° autour du centre du pictogramme, dans l’en-tête et l’écran de connexion. Favicon SVG assorti. Les éclairs fonctionnels (bonus, points, sports, succès) restent inchangés.

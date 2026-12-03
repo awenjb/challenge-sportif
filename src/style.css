@@ -1059,7 +1059,7 @@ button.team-avatar-link:focus-visible{outline-offset:2px}
 .event-app[data-event-style="journal"],.event-design-preview[data-event-style="journal"]{--radius:13px;--journal-writing:"Comic Sans MS","Chalkboard SE","Segoe Print","Bradley Hand",cursive;--journal-grid:color-mix(in srgb,var(--brand) 12%,transparent);--journal-margin:color-mix(in srgb,var(--brand) 28%,transparent);--journal-paper:var(--surface);--journal-sticker:var(--brand-soft)}
 .event-app[data-event-style="journal"]{background-color:var(--event-page-bg,var(--bg));background-image:linear-gradient(var(--journal-grid) 1px,transparent 1px),linear-gradient(90deg,var(--journal-grid) 1px,transparent 1px);background-size:24px 24px}
 .event-app[data-event-style="journal"]>header{background:var(--surface);border-top:4px solid var(--brand);border-bottom:2px dashed var(--line)}
-.event-app[data-event-style="journal"]>header .brand-mark{border-radius:14px 10px 13px 9px;transform:rotate(-5deg)}
+.event-app[data-event-style="journal"]>header .brand-mark{border-radius:14px 10px 13px 9px}
 .event-app[data-event-style="journal"] :is(h1,h2,.score-value,.metric-value,.team-score){font-family:var(--journal-writing);letter-spacing:-.025em;font-weight:750}
 .event-app[data-event-style="journal"] :is(h1,h2){line-height:1.25}
 .event-app[data-event-style="journal"] .member-toolbar-intro h1{display:inline-block;background:linear-gradient(transparent 68%,var(--brand-soft) 68%);padding-inline:3px}
