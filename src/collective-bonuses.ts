@@ -1,6 +1,9 @@
 export type CollectiveCriterion='first_activity'|'activity'|'activity_count'|'diversity'|'weekly_days'|'streak'|'sport_points'|'bonus_count'|'quota_count'|'success_count'
+export type CollectiveParticipation='all'|'half'|'fixed'
+export const collectiveParticipationLabels:Record<CollectiveParticipation,string>={all:'Tous les membres',half:'Au moins la moitié',fixed:'Nombre minimum de membres'}
+export function collectiveParticipationLabel(mode:CollectiveParticipation='all',minimum=2){return mode==='fixed'?'Au moins '+minimum+' membres':collectiveParticipationLabels[mode]}
 export type CollectiveFrequency='once'|'daily'|'weekly'
-export type CollectiveCard={id:string;bucket:string;title:string;description:string;criterion:CollectiveCriterion;threshold:number;points:number;frequency:CollectiveFrequency;starts_on:string;ends_on:string;weekdays:number[];sport:string|null;unit:string|null;earned_on:string|null;members:{id:string;name:string;progress:number;complete:boolean}[]}
+export type CollectiveCard={id:string;bucket:string;title:string;description:string;criterion:CollectiveCriterion;threshold:number;points:number;frequency:CollectiveFrequency;starts_on:string;ends_on:string;weekdays:number[];sport:string|null;unit:string|null;earned_on:string|null;participation_mode?:CollectiveParticipation;minimum_members?:number;required_members?:number;members:{id:string;name:string;progress:number;complete:boolean}[]}
 export const collectiveCriteria:Record<CollectiveCriterion,string>={first_activity:'Première activité',activity:'Quantité d’activité',activity_count:'Nombre d’activités',diversity:'Sports différents',weekly_days:'Jours actifs dans la semaine',streak:'Jours actifs consécutifs',sport_points:'Points sportifs',bonus_count:'Bonus individuels obtenus',quota_count:'Quotas atteints',success_count:'Succès différents (hors Pro des succès)'}
 export function collectiveCondition(criterion:CollectiveCriterion,threshold:number,sport?:string|null,unit?:string|null){
  const n=new Intl.NumberFormat('fr-CA',{maximumFractionDigits:2}).format(threshold)
