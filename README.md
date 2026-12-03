@@ -282,6 +282,6 @@ Bilans sportifs privés (ma semaine, mon bilan d’événement terminé), classe
 ## V0.9.5 DEV
 Administration organisateur : tableau de bord par période, participants, centre d’exports CSV, permissions de modération par événement et journal événementiel. Migration 076 après 075. Voir [note de version](docs/release-0.9.5.md).
 
-## V0.9.6 DEV
-Bibliothèque de modèles, création assistée, identité visuelle et contrôles du brouillon. Migration 077 après 076. Le modèle Club sportif reprend la base multisport et peut être adapté dans le brouillon. Tous les modules de bonus restent disponibles.
+## V0.9.6
+Bibliothèque de modèles, création assistée, identité visuelle et contrôles du brouillon. Migration 077 après 076 (version finale du fichier requise). Le modèle Club sportif reprend la base multisport et peut être adapté dans le brouillon. Tous les modules de bonus restent disponibles.
 La bibliothèque inclut aussi les modèles Endurance, Remise en forme, Par équipe et Découverte.

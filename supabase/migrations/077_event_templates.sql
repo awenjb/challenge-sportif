@@ -219,6 +219,10 @@ end$$;
 
 revoke all on function public.admin_event_templates(),public.admin_save_event_template(uuid,text,text,uuid),public.admin_delete_event_template(uuid),public.admin_set_event_identity(uuid,text,text,text),public.admin_create_from_template(text,text,date,date,text,text,text,text,text,boolean,boolean,boolean,integer,text,text),public.admin_event_template_defaults(uuid),public.admin_event_validation(uuid) from public,anon,authenticated;
 grant execute on function public.admin_event_templates(),public.admin_save_event_template(uuid,text,text,uuid),public.admin_delete_event_template(uuid),public.admin_set_event_identity(uuid,text,text,text),public.admin_create_from_template(text,text,date,date,text,text,text,text,text,boolean,boolean,boolean,integer,text,text),public.admin_event_template_defaults(uuid),public.admin_event_validation(uuid) to authenticated;
+-- Distinguishes the final 077 contract from earlier development copies of 077.
+create or replace function public.release_096_ready() returns boolean language sql stable security invoker set search_path='' as $$ select true $$;
+revoke all on function public.release_096_ready() from public,anon,authenticated;
+grant execute on function public.release_096_ready() to anon,authenticated;
 create or replace function public.release_schema_version() returns integer language sql stable security invoker set search_path='' as $$ select 77 $$;
 notify pgrst,'reload schema';
 commit;

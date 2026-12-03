@@ -78,6 +78,8 @@ jobs:
           test -n "$SUPABASE_URL" && test -n "$SUPABASE_ANON_KEY"
           version=$(curl --fail --silent --show-error --max-time 20 -X POST "${SUPABASE_URL%/}/rest/v1/rpc/release_schema_version" -H "apikey: $SUPABASE_ANON_KEY" -H 'Content-Type: application/json' -d '{}') || { echo '::error::Appliquer les migrations Supabase manquantes jusqu’à 077 avant de publier.'; exit 1; }
           test "$version" = 77 || { echo '::error::Version de la base incompatible avec la V0.9.6.'; exit 1; }
+          ready=$(curl --fail --silent --show-error --max-time 20 -X POST "${SUPABASE_URL%/}/rest/v1/rpc/release_096_ready" -H "apikey: $SUPABASE_ANON_KEY" -H 'Content-Type: application/json' -d '{}') || { echo '::error::Appliquer la version finale de la migration 077.'; exit 1; }
+          test "$ready" = true || { echo '::error::Migration 077 finale requise.'; exit 1; }
       - name: Deploy
         id: deployment
         uses: actions/deploy-pages@v5

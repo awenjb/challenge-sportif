@@ -1,4 +1,7 @@
 begin;
+set local role anon;
+do $$begin if public.release_096_ready() is distinct from true then raise exception 'Final 077 readiness probe missing';end if;end$$;
+reset role;
 select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000001',true);
 do $$declare c uuid; t uuid; clone uuid; club uuid; j jsonb; themed uuid; kind text; expected integer;begin
  c:=public.admin_create_from_template('multisport','Multi CI',current_date,current_date+29,'Description','ocean','Devise','trophy:emerald','private',false,false,true,5,'average','signature');
