@@ -50,7 +50,7 @@ returns jsonb language sql stable security definer set search_path='' set jit=of
  ), honors as materialized (
   select * from public.success_awards_from_bonuses(p_challenge,p_user,true,
     (select coalesce(jsonb_agg(jsonb_build_object('user_id',b.user_id,'activity_date',b.activity_date)),'[]'::jsonb) from bonus_rows b))
- ), entries as (
+ ), entries(id,kind,user_id,team_id,actor,label,activity_date,occurred_at,quantity,unit,points,icon) as (
   select distinct 'team-bonus:'||o.team_id::text||':'||replace(b.id,'-'||b.activity_date::text,':'||b.activity_date::text),'team_bonus',null::uuid,o.team_id,o.team_name,b.label,b.activity_date,null::timestamptz,null::numeric,null::text,b.points,'team'
   from bonus_rows b cross join own o where b.collective and o.team_id is not null
   union all
