@@ -178,6 +178,7 @@ begin
   (13,'Coureur du dimanche','Déclarer une activité de course un dimanche.','personal','activity_count',1,'sport-run:gold','Course','weekly'),
   (14,'Triathlète','Déclarer au moins une activité de natation, de course et de vélo.','personal','specific_sports',3,'medal:emerald',null,'once'),
   (15,'Marche ou crève','Marcher au moins 5 km en une seule activité.','personal','single_activity',5,'footprints:amethyst','Marche','once'),
+  (15.5,'Ça rame!','Déclarer une première activité d’aviron.','personal','first_activity',1,'sport-row:sapphire','Aviron','once'),
   (16,'Le duo','Former une équipe d’au moins 2 membres.','team','team_size',2,'team:bronze',null,'once'),
   (17,'Puissance 4','Former une équipe d’au moins 4 membres.','team','team_size',4,'team:silver',null,'once'),
   (18,'Plus on est de fous, plus on rit!','Former une équipe d’au moins 6 membres.','team','team_size',6,'crown:gold',null,'once'),

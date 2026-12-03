@@ -248,4 +248,4 @@ V0.8.1 : filtres d’affichage Top 10 (par défaut), Autour de moi (5 places ava
 Préparation du déploiement : [liste de contrôle 0.8.1](docs/release-0.8.1.md).
 
 ## V0.8.2 (DEV)
-061 : options de création d’édition (21 barèmes, jusqu’à 15 succès personnels, jusqu’à 6 succès d’équipe), activées par défaut. Les événements existants ne changent pas. Les succès liés à un sport absent, une série trop longue ou un dimanche absent sont omis. Les nouveaux critères de succès permettent une quantité minimale sur une seule activité ou une activité de chacun des sports choisis dans la période; aucune modification des scores. Appliquer après 060.
+061 : options de création d’édition (21 barèmes, jusqu’à 16 succès personnels, jusqu’à 6 succès d’équipe), activées par défaut. Les événements existants ne changent pas. Les succès liés à un sport absent, une série trop longue ou un dimanche absent sont omis. Les nouveaux critères de succès permettent une quantité minimale sur une seule activité ou une activité de chacun des sports choisis dans la période; aucune modification des scores. Appliquer après 060.
