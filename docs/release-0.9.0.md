@@ -11,3 +11,5 @@ Appliquer les migrations 065, 066, 067, 068, 069 dans cet ordre, après 064. Les
 - Nombre d’inscrits affiché sur toutes les cartes autorisées, y compris les événements privés/archivés du participant. Aucun RPC supplémentaire; zéro est affiché explicitement.
 
 - Confirmation courriel : dans Authentication > URL Configuration, Site URL = https://awenjb.github.io/challenge-sportif/ ; Redirect URLs = https://awenjb.github.io/challenge-sportif/ et https://awenjb.github.io/challenge-sportif/?** (voir docs/auth-email.md). Les liens utilisent la racine GitHub Pages avec marqueur auth et paramètres d’invitation. Tester sur un nouveau compte, y compris sur un autre appareil.
+
+- Revue DEV : interface réservée aux inscrits, catalogue isolé par compte, sélection d’un événement inscrit par défaut, affichage des chargements et erreurs, QR invalidés à la modification du lien, réactions protégées contre les réponses de lecture obsolètes. Vérifier manuellement les transitions mobile/desktop et le callback Auth de production.
