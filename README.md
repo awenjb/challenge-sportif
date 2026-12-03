@@ -223,3 +223,6 @@ QR générés via chargement dynamique de la bibliothèque ; SDK Supabase dans u
 ## V0.8.0 - Équipes
 
 053 : emblème d’équipe personnalisé à partir des symboles et couleurs des succès. Chaque membre de l’équipe peut le modifier si l’événement est ouvert; pas de rôle capitaine. Statistiques collectives, semaines prévues avec points sportifs et bonus, médailles d’équipe et répartition des points via my_team_details, sans RPC de lecture supplémentaire. En mode moyenne, le graphique hebdomadaire affiche la somme brute, explicitement indiquée. Les points officiels restent inchangés.
+
+### V0.8.0 - navigation et répartition d’équipe (DEV)
+Les semaines du graphique sont cliquables et synchronisées avec la semaine affichée. Les semaines futures sont repérées sans supprimer leurs colonnes. La répartition des points est disponible pour l’édition ou la semaine choisie, avec pourcentage de la somme des membres et accès au profil. Les avatars sont triés par nom pour conserver leur emplacement lorsqu’on change de semaine. Aucun changement de calcul ni migration supplémentaire après 053.

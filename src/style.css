@@ -780,3 +780,17 @@ footer{letter-spacing:.015em}
 .team-identity-head .team-emblem-edit{align-self:flex-start;flex:none;width:44px;min-height:44px;padding:0;margin:0;border:1px solid transparent;background:transparent;color:var(--muted);border-radius:9px}.team-identity-head .team-emblem-edit:hover:not(:disabled),.team-identity-head .team-emblem-edit[aria-expanded=true]{background:var(--surface);color:var(--brand);border-color:var(--line)}
 
 .team-identity-avatars{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:12px}.team-identity-avatars .team-avatar-link{width:44px;height:44px;min-height:44px;padding:0;margin:0;border:2px solid transparent;font-size:.82rem;background:var(--hero);color:var(--hero-text);border-radius:50%}.team-identity-avatars .team-avatar-link:hover:not(:disabled){border-color:var(--brand);filter:none}.team-identity-avatars .team-avatar-link:focus-visible{outline-offset:2px}
+
+/* Team week selection and member contributions. */
+.team-week-column{border:1px solid transparent;background:transparent;color:var(--ink);border-radius:8px;padding:6px 2px;margin:0;min-width:50px;min-height:44px;box-shadow:none;font-size:.82rem;cursor:pointer}
+.team-week-column:hover:not(:disabled){background:var(--surface);color:var(--ink);filter:none;border-color:var(--line)}
+.team-week-column[aria-pressed=true]{border-color:var(--brand);background:var(--brand-soft)}
+.team-week-column.future .team-week-track{opacity:.5}
+.team-week-column.current>small:first-of-type{font-weight:750;color:var(--brand)}
+.team-week-column>strong{font-size:.78rem}
+.team-week-column>small{white-space:nowrap}
+.team-contribution-tabs{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0 14px}
+.team-contribution-tabs button{font-size:.82rem;padding:6px 12px;min-height:40px;margin:0}
+.team-contribution-tabs button[aria-pressed=true]{background:var(--brand-soft);border-color:var(--brand);color:var(--ink)}
+.team-contribution .profile-link{padding:0;text-align:left;white-space:normal;overflow-wrap:anywhere;min-width:0}
+.team-contribution strong small{font-weight:400;color:var(--muted)}

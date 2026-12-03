@@ -263,7 +263,7 @@ export function TeamOverview({ details, userId, chart, collective, onProfile }: 
         <div>
           <small>{teamLabel}</small>
           <strong>{fmt(Number(details.points))} pts</strong>
-          <p>{fmt(Number(details.weekly_points))} pts cette semaine</p>
+          <p>{fmt(Number(details.weekly_points))} pts pour la semaine affichée</p>
         </div>
         <div>
           <small>MEMBRES</small>
