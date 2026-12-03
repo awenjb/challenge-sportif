@@ -794,3 +794,9 @@ footer{letter-spacing:.015em}
 .team-contribution-tabs button[aria-pressed=true]{background:var(--brand-soft);border-color:var(--brand);color:var(--ink)}
 .team-contribution .profile-link{padding:0;text-align:left;white-space:normal;overflow-wrap:anywhere;min-width:0}
 .team-contribution strong small{font-weight:400;color:var(--muted)}
+
+/* Shared title/action alignment for team sections. */
+.team-section-heading{display:flex;align-items:center;justify-content:space-between;gap:8px 12px;flex-wrap:wrap}
+.team-section-heading h3{margin:0;flex:1 1 auto;min-width:0}
+.team-section-heading>button.link{flex:0 0 auto;margin:0 0 0 auto;padding:6px 0;min-height:36px;white-space:nowrap}
+.team-members-heading{margin-top:18px}

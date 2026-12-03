@@ -278,9 +278,8 @@ export function TeamOverview({ details, userId, chart, collective, onProfile }: 
       <TeamBonusProgressPanel bonuses={details.bonus_progress??[]}/>
       {chart}
 
-      <h3 className="team-members-title">Membres de l’équipe</h3>
-      <div className="section-heading">
-        <small>Points de la semaine et cumul de l’édition</small>
+      <div className="section-heading team-section-heading team-members-heading">
+        <h3>Membres de l’équipe</h3>
         <button
           type="button"
           className="link"
