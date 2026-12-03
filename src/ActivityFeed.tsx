@@ -1,4 +1,4 @@
-import {useEffect,useState} from 'react'
+import {useEffect,useMemo,useState} from 'react'
 import {relativeFeedTime} from './feed-time.mjs'
 import {Glyph,SportIcon} from './ui'
 import {Medal} from './SuccessMedal'
@@ -7,9 +7,16 @@ const fmt=(n:number)=>new Intl.NumberFormat('fr-CA',{maximumFractionDigits:2}).f
 export default function ActivityFeed({rows,userId,loading,error,onRetry,onProfile,onTeam}:{rows:FeedEntry[]|undefined;userId:string;loading:boolean;error:boolean;onRetry:()=>void;onProfile:(id:string)=>void;onTeam:()=>void}){
  const [now,Now]=useState(Date.now)
  // Enforce both limits independently, also with a response from the previous schema.
- const activities=new Set((rows??[]).filter(e=>e.kind==='activity').slice(0,6).map(e=>e.id))
- const rewards=new Set((rows??[]).filter(e=>['honor','team_honor','team_bonus','collective_bonus'].includes(e.kind)).slice(0,2).map(e=>e.id))
- const entries=(rows??[]).filter(e=>activities.has(e.id)||rewards.has(e.id))
+ const entries=useMemo(()=>{
+  const seen=new Set<string>();let activities=0,rewards=0
+  return (rows??[]).filter(e=>{
+   if(seen.has(e.id))return false
+   if(e.kind==='activity'){if(activities>=6)return false;activities++}
+   else if(['honor','team_honor','team_bonus','collective_bonus'].includes(e.kind)){if(rewards>=2)return false;rewards++}
+   else return false
+   seen.add(e.id);return true
+  })
+ },[rows])
  useEffect(()=>{const update=()=>Now(Date.now());const timer=window.setInterval(update,30000);document.addEventListener('visibilitychange',update);return()=>{window.clearInterval(timer);document.removeEventListener('visibilitychange',update)}},[])
  return <section className="activity-feed"><h2 className="section-title section-title-green"><Glyph name="activity"/>Actualité</h2>
  {error?<p role="status" className="sub">Impossible de charger l’actualité. <button type="button" className="link" onClick={onRetry}>Réessayer</button></p>:loading?<p role="status" className="sub">Chargement de l’actualité…</p>:rows===undefined?<p className="sub">L’actualité sera disponible après la mise à jour.</p>:!entries.length?<p className="sub">Rien de nouveau pour l’instant.</p>:<ul className="success-list">{entries.map(e=>{

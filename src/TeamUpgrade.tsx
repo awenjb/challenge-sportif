@@ -21,7 +21,7 @@ export function TeamCollective({details,week,currentWeek,onWeek,onProfile,readOn
  {details.honors&&details.success_catalog&&<HonorList title="Succès d’équipe" rows={details.honors} catalog={details.success_catalog}/>}
  {weeks.length>0&&<section className="team-stat-block">
   <h3>Points par semaine</h3>
-  {details.mode==='average'&&<small>Somme des points des membres avant calcul de la moyenne, bonus collectifs compris.</small>}
+  {details.mode==='average'&&<small>Moyenne des points des membres, bonus collectifs compris.</small>}
   <p className="sub">Choisis une semaine pour afficher les résultats de l’équipe.</p>
   <div className="team-week-scroll" tabIndex={0} role="region" aria-label="Semaines du challenge">
    <div className="team-week-bars" style={{minWidth:Math.max(0,weeks.length*58)}}>
