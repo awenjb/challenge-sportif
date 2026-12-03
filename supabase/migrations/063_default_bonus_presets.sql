@@ -458,5 +458,14 @@ returns jsonb language sql stable security definer set search_path = '' as $$
   select coalesce(jsonb_agg(to_jsonb(o) order by o.starts_on, o.title, o.kind, o.id), '[]'::jsonb)
   from offers o;
 $$;
+-- Read-only catalogue: no roster, user data or hidden bonuses exposed.
+create or replace function public.collective_bonus_catalog(p_challenge uuid) returns jsonb language sql stable security definer set search_path='' as $$
+ select coalesce(jsonb_agg(jsonb_build_object('id',b.id,'title',b.title,'description',b.description,'criterion',b.criterion,'threshold',b.threshold,'points',b.points,'starts_on',b.starts_on,'ends_on',b.ends_on,'weekdays',b.weekdays,'frequency',b.frequency,'sport',r.label,'unit',r.unit,'participation_mode',b.participation_mode,'minimum_members',b.minimum_members) order by b.starts_on,b.title,b.id),'[]'::jsonb)
+ from public.collective_bonuses b join public.challenges c on c.id=b.challenge_id left join public.rules r on r.id=b.rule_id
+ where b.challenge_id=p_challenge and b.enabled and b.visible and b.ends_on>=(now() at time zone 'America/Toronto')::date and public.app_active()
+ and (c.status='published' or (c.status='draft' and public.can_manage_event(c.id))) and not c.archived
+$$;
+revoke execute on function public.collective_bonus_catalog(uuid) from public,anon,authenticated;
+grant execute on function public.collective_bonus_catalog(uuid) to authenticated;
 notify pgrst,'reload schema';
 commit;

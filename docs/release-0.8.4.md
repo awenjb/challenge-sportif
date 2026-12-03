@@ -14,3 +14,5 @@
 - Attendre les deux jobs CI verts sur le dernier commit DEV; fusionner la PR vers main uniquement après autorisation de publication.
 - Le workflow Pages ne migre pas Supabase. Vérifier la version 0.8.4, la création d’édition, le catalogue des bonus, l’aperçu de points et les profils après publication.
 - En cas de retour arrière du site, conserver les migrations compatibles et ne pas supprimer les données. Les RPC précédentes restent disponibles.
+
+- Vérifier les liens « Voir les bonus » sur Accueil et Activités, le défilement vers « Bonus possibles » et les descriptions des bonus individuels et collectifs visibles. Réexécuter la dernière 063 si elle a déjà été installée en DEV (nouveau RPC de catalogue).

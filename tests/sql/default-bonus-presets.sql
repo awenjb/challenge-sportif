@@ -29,6 +29,10 @@ end$$;
 select public.admin_set_status(current_setting('test.bonus_c')::uuid,'published');
 select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000002',true);
 select public.enroll(current_setting('test.bonus_c')::uuid);
+do $$declare j jsonb:=public.collective_bonus_catalog(current_setting('test.bonus_c')::uuid);begin
+ if jsonb_array_length(j)<>6 or not exists(select 1 from jsonb_array_elements(j) b where b->>'title'='Tous pour un' and b->>'participation_mode'='all') then raise exception 'Collective catalogue incomplete: %',j;end if;
+ if jsonb_array_length(public.collective_bonus_catalog(current_setting('test.bonus_empty')::uuid))<>0 then raise exception 'Draft catalogue leaked';end if;
+end$$;
 insert into public.activities(challenge_id,user_id,rule_id,activity_date,quantity)
 select current_setting('test.bonus_c')::uuid,auth.uid(),r.id,current_setting('test.bonus_today')::date,case r.label when 'Course' then 25 when 'Vélo' then 62.5 else 5000 end
 from public.rules r where r.challenge_id=current_setting('test.bonus_c')::uuid and r.label in ('Course','Vélo','Natation');
