@@ -1,6 +1,6 @@
 # Challenge sportif
 
-Application React / TypeScript / Vite + Supabase PostgreSQL, en français. Version en préparation : 0.5.
+Application React / TypeScript / Vite + Supabase PostgreSQL, en français. Version en préparation : 0.8.1.
 
 ## Local
 Node.js 22. Copier .env.example vers .env.local, remplir les variables, puis npm install, npm test, npm run dev et npm run build. Sans configuration Supabase, une page de prévisualisation affiche les barèmes uniquement.
@@ -219,3 +219,30 @@ QR générés via chargement dynamique de la bibliothèque ; SDK Supabase dans u
 051 : cinq finitions de médailles supplémentaires (Saphir, Rubis, Émeraude, Améthyste, Quartz rose), adaptées aux deux thèmes, compatibles avec toutes les icônes. Appliquer après 050 ; les anciennes finitions restent valides.
 
 052 : douze nouveaux symboles (goutte d’eau, flamme ardente, vagues, flocon, lever du soleil, lune, sablier, infini, empreintes, progression, poignée de main, énergie) compatibles avec les neuf finitions. Appliquer après 051.
+
+## V0.8.0 - Équipes
+
+053 : emblème d’équipe personnalisé à partir des symboles et couleurs des succès. Chaque membre de l’équipe peut le modifier si l’événement est ouvert; pas de rôle capitaine. Statistiques collectives, semaines prévues avec points sportifs et bonus, médailles d’équipe et répartition des points via my_team_details, sans RPC de lecture supplémentaire. En mode moyenne, le graphique hebdomadaire affiche la somme brute, explicitement indiquée. Les points officiels restent inchangés.
+
+### V0.8.0 - navigation et répartition d’équipe (DEV)
+Les semaines du graphique sont cliquables et synchronisées avec la semaine affichée. Les semaines futures sont repérées sans supprimer leurs colonnes. La répartition des points est disponible pour l’édition ou la semaine choisie, avec pourcentage de la somme des membres et accès au profil. Les avatars sont triés par nom pour conserver leur emplacement lorsqu’on change de semaine. Aucun changement de calcul ni migration supplémentaire après 053.
+
+### V0.8.0 - bonus collectifs (DEV)
+054 : nouveau type de bonus distinct des bonus de groupe et des succès. Administration > Bonus > Bonus collectifs. Au moins deux membres, chacun doit satisfaire le critère dans la même période (jour, semaine ou période configurée). Le bonus est crédité une fois à l’équipe à la date du dernier membre qualifié; en mode moyenne, il est ajouté après la moyenne. Points individuels inchangés, pas de récursion : seuls les points sportifs, bonus individuels et succès ordinaires alimentent les critères. Les critères de séries utilisent la meilleure série de la période, comme les succès. Les bonus et leur progression sont recalculés selon les activités et la composition actuelles de l’équipe; désactiver retire les points. Les cartes visibles sont présentées pour la semaine sélectionnée, les bonus uniques déjà obtenus restent visibles. Le graphique des membres et la répartition restent individuels; le graphique hebdomadaire collectif inclut les nouveaux points. Appliquer 054 après 053, y compris sur DEV. Les configurations anciennes ne changent pas. Tests SQL dédiés dans CI.
+
+055 : participation minimale configurable pour les bonus collectifs : tous les membres (par défaut), au moins la moitié (arrondie vers le haut, minimum deux), ou nombre fixe (minimum deux). Le nombre requis est affiché dans les cartes; un seuil supérieur à la taille de l’équipe ne peut pas être atteint. Le bonus est daté du jour où le nombre requis de membres a rempli la condition, sans attendre les autres. Les bonus existants conservent la règle « tous ». Appliquer 055 après 054.
+
+056 : critère « Nombre de membres dans l’équipe » pour les succès d’équipe et bonus collectifs, une fois sur la période, minimum deux. Aucune activité requise; la taille actuelle est recalculée à chaque lecture. Le bonus ignore la participation individuelle et est ajouté au score collectif uniquement. Les dates d’entrée sont enregistrées pour les nouvelles affiliations et les transferts; les affiliations préexistantes sont datées de leur première observation lors de la migration, sans prétendre connaître leur historique. La date de récompense est celle du Nième membre actuel, ou le premier jour admissible suivant dans la période; aucun rattrapage fictif avant la migration pour les équipes historiques. Appliquer 056 après 055.
+
+057 : les succès d’équipe apparaissent immédiatement après les scores et les indicateurs d’activité. Le fil d’accueil affiche au maximum les six dernières activités et les deux derniers succès ou challenges collectifs (anciens bonus d’équipe et nouveaux bonus collectifs). Les bonus individuels restent dans les profils et les totaux, mais sont exclus du fil. Les deux quotas sont indépendants, sans remplissage ni limite de sept jours; l’ordre reste chronologique. Les nouveaux bonus collectifs affichent les points pour l’équipe, sans mention « / membre ». Appliquer 057 après 056.
+
+## V0.8.1 - Classements (DEV)
+058 : boutons Général, Hebdomadaire et Quotas, choix de la semaine et actualisation conservés. Emblèmes d’équipe sur podium et tableau. Positions calculées côté serveur avec départage identique à l’accueil (points, nom, identifiant ; quotas puis points). Évolution quotidienne générale depuis les activités/bonus datés avant aujourd’hui, et hebdomadaire uniquement pour la semaine actuelle à partir du mardi. Pas de variation historique ni de variation des quotas. Pas de snapshots historiques : les positions de la veille sont recalculées selon les données et équipes actuelles. Les points collectifs sont ajoutés après la somme ou la moyenne, y compris au calcul de la veille. La migration vide uniquement le cache de classement pour ajouter le nouveau champ de comparaison. Appliquer après 057. La section Répartition des points a été retirée de la page Équipe.
+
+059 : profils d’équipe en lecture seule accessibles via les noms du podium ou du tableau des classements, pour les participants de l’édition et administrateurs globaux. Identité, membres et scores publics, statistiques agrégées, succès d’équipe, graphique hebdomadaire, bonus collectifs visibles obtenus. Aucun code d’invitation, détail des activités/bonus individuels ni progression privée n’est retourné. Le profil des membres utilise les permissions existantes. Appliquer après 058.
+
+060 : audit V0.8.1. Les histogrammes hebdomadaires affichent désormais les scores officiels (en mode moyenne, diviser uniquement les points individuels, puis ajouter les bonus collectifs). Les intitulés des bonus collectifs masqués ne sont plus publiés dans le fil, mais leurs points restent acquis. Les cartes utilisent un seul calcul de progression pour déterminer les récompenses visibles. Le graphique de progression individuelle des membres charge son historique seulement à l’ouverture, puis utilise le rafraîchissement visible; l’accueil déduplique et mémorise son fil. Appliquer après 059.
+
+V0.8.1 : filtres d’affichage Top 10 (par défaut), Autour de moi (5 places avant et après) et Tous, appliqués aux deux classements dans tous les modes de score. Positions absolues, podium inchangé, surlignage et rappel de la position du participant ou de son équipe. Sans position, le mode Autour de moi affiche le Top 10. Filtrage local, aucune requête ou migration supplémentaire.
+
+Préparation du déploiement : [liste de contrôle 0.8.1](docs/release-0.8.1.md).

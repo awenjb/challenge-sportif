@@ -1,0 +1,26 @@
+begin;
+select set_config('test.audit_c','10000000-0000-0000-0000-000000000001',true);
+select set_config('test.audit_d',(now() at time zone 'America/Toronto')::date::text,true);
+set local role authenticated;
+select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000001',true);
+select public.admin_save_collective_bonus(current_setting('test.audit_c')::uuid,null,'Bonus visible audit','','activity_count',null,1,100,current_setting('test.audit_d')::date,current_setting('test.audit_d')::date,array[1,2,3,4,5,6,7]::smallint[],'weekly',true,'all',2);
+select public.admin_save_collective_bonus(current_setting('test.audit_c')::uuid,null,'Secret audit','','team_size',null,2,50,current_setting('test.audit_d')::date,current_setting('test.audit_d')::date,array[1,2,3,4,5,6,7]::smallint[],'once',false,'all',2);
+select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000003',true);
+select public.enroll(current_setting('test.audit_c')::uuid);
+select public.join_team(current_setting('test.audit_c')::uuid,'team1');
+insert into public.activities(challenge_id,user_id,rule_id,activity_date,quantity) values(current_setting('test.audit_c')::uuid,auth.uid(),'20000000-0000-0000-0000-000000000001',current_setting('test.audit_d')::date,30);
+reset role;
+update public.challenges set team_scoring='average' where id=current_setting('test.audit_c')::uuid;
+set local role authenticated;
+do $$declare c uuid:=current_setting('test.audit_c')::uuid;d date:=current_setting('test.audit_d')::date;j jsonb;p jsonb;f jsonb;begin
+ j:=public.my_team_details(c,d);p:=public.team_profile(c,(j->>'team_id')::uuid,d);
+ if (j->>'points')::numeric<>165 or (p->>'points')::numeric<>165 then raise exception 'Average totals changed: %',j;end if;
+ if (select sum((w->>'sport_points')::numeric+(w->>'bonus_points')::numeric) from jsonb_array_elements(j->'weekly_totals') w)<>165 then raise exception 'Own chart disagrees with score';end if;
+ if p->'weekly_totals' is distinct from j->'weekly_totals' then raise exception 'Public and own charts differ';end if;
+ if jsonb_array_length(j->'collective_bonuses')<>1 or j->'collective_bonuses'->0->>'earned_on' is null then raise exception 'Optimized card evaluation mismatch';end if;
+ f:=public.my_dashboard_summary(c,d);
+ if (f->'activity_feed')::text like '%Secret audit%' or p::text like '%Secret audit%' then raise exception 'Hidden award label leaked';end if;
+ if not exists(select 1 from jsonb_array_elements(f->'activity_feed') e where e->>'label'='Bonus visible audit') then raise exception 'Visible award disappeared';end if;
+ if (f->'team'->>'points')::numeric<>165 then raise exception 'Hidden points not counted';end if;
+end$$;
+rollback;

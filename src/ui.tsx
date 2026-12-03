@@ -1,6 +1,8 @@
-import {useEffect,useState} from 'react'
+import {useEffect,useMemo,useState} from 'react'
 import type {ReactNode} from 'react'
 import {orderSports,sportKey} from './sports-order.mjs'
+import {Medal} from './SuccessMedal'
+import {sortRankRows,rankMovement,rankingWindow} from './ranking-utils.mjs'
 type IconName='home'|'activity'|'trophy'|'team'|'rules'|'settings'|'sun'|'moon'|'plus'|'refresh'|'copy'|'bolt'|'calendar'|'logout'|'check'|'star'
 const paths:Record<IconName,ReactNode>={
  home:<><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></>,
@@ -46,17 +48,23 @@ export function Progress({value,limit,label}:{value:number;limit:number;label:st
  const percent=limit>0?Math.min(100,Math.max(0,value/limit*100)):100
  return <div className="progress-track" role="progressbar" aria-label={label} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(percent)}><div className={percent>=100?'progress-fill complete':'progress-fill'} style={{width:percent+'%'}}/></div>
 }
-type Rank={id:string;name:string;points:number;weekly_points:number;activity_count:number;weekly_activity_count:number;quota_count:number}
+export type Rank={id:string;name:string;points:number;weekly_points:number;activity_count:number;weekly_activity_count:number;quota_count:number;emblem?:string|null;total_rank?:number;weekly_rank?:number;quota_rank?:number;rank_change?:number|null;weekly_rank_change?:number|null}
 const fmt=(n:number)=>new Intl.NumberFormat('fr-CA',{maximumFractionDigits:2}).format(n)
-export function Ranking({rows,mode,onProfile}:{rows:Rank[];mode:string;onProfile?:(id:string)=>void}){
+export function Ranking({rows,mode,onProfile,teamRanking=false,display='all',ownId,onShowOwn}:{rows:Rank[];mode:string;onProfile?:(id:string)=>void;teamRanking?:boolean;display?:'top'|'near'|'all';ownId?:string;onShowOwn?:()=>void}){
  const byQuota=mode==='quotas'
  const score=(r:Rank)=>Number(byQuota?r.quota_count:mode==='week'?r.weekly_points:r.points)
- const sorted=mode==='total'?[...rows]:[...rows].sort((a,b)=>score(b)-score(a)||(byQuota?Number(b.points)-Number(a.points):0)||a.name.localeCompare(b.name,'fr')||a.id.localeCompare(b.id))
- if(!sorted.length)return <Empty title="Aucun résultat pour le moment" description="Les participants apparaîtront ici après leur inscription."/>
+ const sorted=useMemo(()=>sortRankRows(rows,mode),[rows,mode])
+ const {entries,ownRank,fallback}=useMemo(()=>rankingWindow(sorted,display,ownId),[sorted,display,ownId])
+ if(!sorted.length)return <Empty title="Aucun résultat pour le moment" description={teamRanking?'Les équipes apparaîtront ici après leur création.':'Les participants apparaîtront ici après leur inscription.'}/>
  const top=sorted.slice(0,3)
+ const ownLabel=teamRanking?'Ton équipe':'Toi'
+ const own=ownRank==null?null:sorted[ownRank-1]
+ const ownVisible=entries.some(e=>e.row.id===ownId)
  const count=(r:Rank)=>Number(mode==='week'?r.weekly_activity_count:r.activity_count)
  const name=(r:Rank)=>onProfile?<button type="button" className="link profile-link ranking-name" onClick={()=>onProfile(r.id)}>{r.name}</button>:r.name
- return <><div className="podium" aria-label="Les trois premiers du classement">{top.map((r,i)=><div key={r.id} className={'podium-card podium-'+(i+1)}><span className="podium-position">{i+1}</span><span className="podium-name">{name(r)}</span><strong>{fmt(score(r))}</strong><small>{byQuota?'quotas atteints':'pts'} · {byQuota?fmt(Number(r.points))+' pts':fmt(Number(r.quota_count))+' quota(s)'}</small></div>)}</div><div className="scroll"><table className="ranking-table"><thead><tr><th className="rank-position">Rang</th><th>Nom</th><th className="rank-number">{mode==='week'?'Activités (sem.)':'Activités (total)'}</th><th className={'rank-number'+(mode==='week'?' active-score':'')}>Semaine</th><th className={'rank-number'+(mode==='total'?' active-score':'')}>Total</th><th className={'rank-number'+(byQuota?' active-score':'')}>Quotas atteints</th></tr></thead><tbody>{sorted.map((r,i)=><tr key={r.id} className={i<3?'medal-row medal-row-'+(i+1):undefined}><td className="rank-position"><span className={'rank-num rank-'+(i+1)}>{i+1}</span></td><td>{name(r)}</td><td className="rank-number rank-count">{fmt(count(r))}</td><td className={'rank-number'+(mode==='week'?' active-score':'')}>{fmt(Number(r.weekly_points))}</td><td className={'rank-number'+(mode==='total'?' active-score':'')}>{fmt(Number(r.points))}</td><td className={'rank-number'+(byQuota?' active-score':'')}>{fmt(Number(r.quota_count))}</td></tr>)}</tbody></table></div></>
+ const movement=(r:Rank)=>{const m=rankMovement(r,mode);return m?<span className={'rank-movement '+m.kind} aria-label={m.label} title={m.label}>{m.text}</span>:null}
+ const showMovement=!byQuota&&sorted.some(r=>rankMovement(r,mode)!==null)
+ return <><div className="podium" aria-label="Les trois premiers du classement">{top.map((r,i)=><div key={r.id} className={'podium-card podium-'+(i+1)+(r.id===ownId?' podium-own':'')}><span className="podium-position">{i+1}</span><span className={'podium-name'+(teamRanking?' podium-team-name':'')}>{teamRanking&&<Medal icon={r.emblem??'team:neutral'} size={32} showTitle={false}/>}<span>{name(r)}{r.id===ownId&&<small className="ranking-own-label">{ownLabel}</small>}</span></span><strong>{fmt(score(r))}</strong><small>{byQuota?'quotas atteints':'pts'} · {byQuota?fmt(Number(r.points))+' pts':fmt(Number(r.quota_count))+' quota(s)'}</small>{movement(r)}</div>)}</div>{own&&<div className="ranking-own-summary"><div><small>{teamRanking?'Position de ton équipe':'Ta position'}</small><strong>{ownRank} / {sorted.length}</strong></div><div className="ranking-own-score"><strong>{fmt(score(own))} {byQuota?'quotas':'pts'}</strong>{movement(own)}</div>{!ownVisible&&onShowOwn&&<button type="button" className="link" onClick={onShowOwn}>{teamRanking?'Voir la position de mon équipe':'Voir ma position'}</button>}</div>}{fallback&&<p className="sub">{teamRanking?'Tu n’as pas d’équipe classée.':'Tu n’as pas de position dans ce classement.'} Top 10 affiché.</p>}<div className="scroll"><table className="ranking-table"><thead><tr><th className="rank-position">Rang</th>{showMovement&&<th className="rank-evolution" title="Évolution depuis hier">Évol.</th>}<th>Nom</th><th className="rank-number">{mode==='week'?'Activités (sem.)':'Activités (total)'}</th><th className={'rank-number'+(mode==='week'?' active-score':'')}>Semaine</th><th className={'rank-number'+(mode==='total'?' active-score':'')}>Total</th><th className={'rank-number'+(byQuota?' active-score':'')}>Quotas atteints</th></tr></thead><tbody>{entries.map(({row:r,rank})=><tr key={r.id} className={[rank<=3?'medal-row medal-row-'+rank:'',r.id===ownId?'ranking-own-row':''].filter(Boolean).join(' ')}><td className="rank-position"><span className={'rank-num rank-'+rank}>{rank}</span></td>{showMovement&&<td className="rank-evolution">{movement(r)??'–'}</td>}<td><span className="rank-identity">{teamRanking&&<Medal icon={r.emblem??'team:neutral'} size={32} showTitle={false}/>}<span>{name(r)}{r.id===ownId&&<small className="ranking-own-label">{ownLabel}</small>}</span></span></td><td className="rank-number rank-count">{fmt(count(r))}</td><td className={'rank-number'+(mode==='week'?' active-score':'')}>{fmt(Number(r.weekly_points))}</td><td className={'rank-number'+(mode==='total'?' active-score':'')}>{fmt(Number(r.points))}</td><td className={'rank-number'+(byQuota?' active-score':'')}>{fmt(Number(r.quota_count))}</td></tr>)}</tbody></table></div>{entries.length<sorted.length&&<small className="ranking-range">{entries[0]?.rank} à {entries.at(-1)?.rank} sur {sorted.length}</small>}</>
 }
 
 // Vector sport pictograms with automatic matching and a generic fallback for custom sports.
@@ -117,10 +125,19 @@ export type TeamDetails = {
   points: number
   weekly_points: number
   members: TeamMember[]
+  collective_bonuses?: import('./collective-bonuses').CollectiveCard[]
+  collective_bonus_points?: number
+  collective_weekly_points?: number
   bonus_progress?: TeamBonusProgress[]
+  activity_count?: number
+  active_days?: number
+  sports_count?: number
+  weekly_totals?: {week:string;sport_points:number;bonus_points:number}[]
+  honors?: import('./RecentSuccesses').Honor[]
+  success_catalog?: import('./RecentSuccesses').SuccessCatalog[]
 }
 
-function initials(name: string) {
+export function initials(name: string) {
   return name.trim().split(/\s+/).slice(0, 2)
     .map(word => word[0] ?? '').join('').toUpperCase() || '?'
 }
@@ -230,7 +247,7 @@ function TeamBonusProgressPanel({bonuses}:{bonuses:TeamBonusProgress[]}) {
       const earnedBefore=b.frequency==='once'&&b.members.length>=2&&b.members.every(m=>m.earned_before)
       return <article className="team-bonus-progress-card" key={b.id}>
         <div className="section-heading"><h4>{b.title}</h4><strong className="member-bonus-points">+{fmt(Number(b.points))} pts / membre</strong></div>
-        <p className="sub">{fmt(goal)} pts sportifs par membre · {b.starts_on} — {b.ends_on}</p>
+        <p className="sub">{fmt(goal)} pts sportifs par membre · {b.starts_on} - {b.ends_on}</p>
         <div className="section-heading"><strong>{reached} / {b.members.length} membres ont atteint l’objectif</strong>{earned?<span className="team-bonus-complete"><Glyph name="check" size={16}/> Bonus obtenu</span>:earnedBefore?<span className="team-bonus-complete"><Glyph name="check" size={16}/> Déjà obtenu</span>:null}</div>
         {b.members.length<2&&<p className="sub">Au moins deux membres sont nécessaires pour obtenir ce bonus.</p>}
         {b.members.map(m=><div className="team-bonus-member-progress" key={m.id}><div><span>{m.name}{Number(m.points)>=goal&&<Glyph name="check" size={15}/>}</span><strong>{fmt(Number(m.points))} / {fmt(goal)} pts</strong></div><Progress value={Number(m.points)} limit={goal} label={m.name+' : progression vers '+b.title}/></div>)}
@@ -243,10 +260,11 @@ type TeamOverviewProps = {
   details: TeamDetails
   userId: string
   chart?: ReactNode
+  collective?: ReactNode
   onProfile?: (id: string) => void
 }
 
-export function TeamOverview({ details, userId, chart, onProfile }: TeamOverviewProps) {
+export function TeamOverview({ details, userId, chart, collective, onProfile }: TeamOverviewProps) {
   const [expanded, setExpanded] = useState(false)
   const teamLabel = details.mode === 'average' ? 'MOYENNE DE L’ÉQUIPE' : 'TOTAL DE L’ÉQUIPE'
 
@@ -256,7 +274,7 @@ export function TeamOverview({ details, userId, chart, onProfile }: TeamOverview
         <div>
           <small>{teamLabel}</small>
           <strong>{fmt(Number(details.points))} pts</strong>
-          <p>{fmt(Number(details.weekly_points))} pts cette semaine</p>
+          <p>{fmt(Number(details.weekly_points))} pts pour la semaine affichée</p>
         </div>
         <div>
           <small>MEMBRES</small>
@@ -267,19 +285,12 @@ export function TeamOverview({ details, userId, chart, onProfile }: TeamOverview
         </div>
       </div>
 
+      {collective}
       <TeamBonusProgressPanel bonuses={details.bonus_progress??[]}/>
       {chart}
 
-      <h3 className="team-members-title">Membres de l’équipe</h3>
-      <div className="team-avatars">
-        {details.members.map(member => (
-          <span key={member.id} className="team-avatar" title={member.name}>
-            {initials(member.name)}
-          </span>
-        ))}
-      </div>
-      <div className="section-heading">
-        <small>Points de la semaine et cumul de l’édition</small>
+      <div className="section-heading team-section-heading team-members-heading">
+        <h3>Membres de l’équipe</h3>
         <button
           type="button"
           className="link"

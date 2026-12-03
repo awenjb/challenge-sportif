@@ -72,7 +72,7 @@ tr.bonus-earned-row>td{background:var(--brand-soft)}tr.bonus-earned-row>td:first
 /* Weekly quota completion follows the same theme as earned activity bonuses. */
 .sport-progress.sport-quota-complete{background:var(--brand-soft);border-color:var(--brand);box-shadow:inset 3px 0 var(--brand)}.sport-quota-complete .progress-track{background:var(--surface)}.sport-progress .quota-reached-label{display:flex;align-items:center;gap:5px;color:var(--brand);font-weight:750}.quota-reached-label svg{flex:none}
 
-.ranking-table{min-width:580px}.ranking-table th.rank-number{white-space:normal}.ranking-table td.rank-number{white-space:nowrap}.ranking-table td:nth-child(2){overflow-wrap:anywhere}
+.ranking-table{min-width:580px}.ranking-table th.rank-number{white-space:normal}.ranking-table td.rank-number{white-space:nowrap}.ranking-table .rank-identity{overflow-wrap:anywhere}
 
 .profile-scores{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr));gap:16px}.profile-scores>div{min-width:0}.profile-scores strong{font-variant-numeric:tabular-nums}
 
@@ -773,3 +773,48 @@ footer{letter-spacing:.015em}
 :root[data-theme=dark] .medal-amethyst{--medal-bg:#423258;--medal-ink:#dfc5ff}
 .medal-rose-quartz{--medal-bg:#fce1ef;--medal-edge:#d483af;--medal-ink:#a83d74;--medal-inner:var(--surface)}
 :root[data-theme=dark] .medal-rose-quartz{--medal-bg:#502e49;--medal-ink:#ffc1e2}
+
+/* Team identity and collective summary */
+.team-identity,.team-stat-block{background:var(--surface-2);border:1px solid var(--line);border-radius:14px;padding:16px;margin:14px 0}.team-identity-head{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.team-identity-head>div{flex:1;min-width:100px;overflow-wrap:anywhere}.team-identity-head h3{margin:0 0 4px}.team-identity-editor{border-top:1px solid var(--line);margin-top:14px;padding-top:10px}.team-identity-editor>small{display:block;margin-top:6px}.team-collective-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0}.team-collective-metrics>div{text-align:center;padding:12px 5px;border:1px solid var(--line);border-radius:12px;background:var(--surface-2)}.team-collective-metrics strong{display:block;font-size:1.45rem;color:var(--brand);font-variant-numeric:tabular-nums}.team-week-scroll{overflow-x:auto}.team-week-bars{display:flex;gap:8px;align-items:end;padding:8px 0}.team-week-column{flex:1;min-width:38px;display:flex;flex-direction:column;align-items:center;gap:4px;font-variant-numeric:tabular-nums}.team-week-track{height:115px;width:min(30px,75%);display:flex;flex-direction:column;justify-content:flex-end;background:var(--line);border-radius:5px;overflow:hidden}.team-week-sport{background:var(--brand)}.team-week-bonus{background:var(--sun)}.team-week-legend{display:flex;gap:14px;font-size:.8rem;color:var(--muted)}.team-week-legend span{display:flex;align-items:center;gap:5px}.team-week-legend i{width:10px;height:10px;border-radius:2px}.team-contribution{margin:12px 0}.team-contribution>div:first-child{display:flex;justify-content:space-between;gap:10px;font-size:.85rem;margin-bottom:5px}.team-contribution strong{white-space:nowrap}.team-contribution span{overflow-wrap:anywhere}
+
+.team-identity-head .team-emblem-edit{align-self:flex-start;flex:none;width:44px;min-height:44px;padding:0;margin:0;border:1px solid transparent;background:transparent;color:var(--muted);border-radius:9px}.team-identity-head .team-emblem-edit:hover:not(:disabled),.team-identity-head .team-emblem-edit[aria-expanded=true]{background:var(--surface);color:var(--brand);border-color:var(--line)}
+
+.team-identity-avatars{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:12px}.team-identity-avatars .team-avatar-link{width:44px;height:44px;min-height:44px;padding:0;margin:0;border:2px solid transparent;font-size:.82rem;background:var(--hero);color:var(--hero-text);border-radius:50%}.team-identity-avatars .team-avatar-link:hover:not(:disabled){border-color:var(--brand);filter:none}.team-identity-avatars .team-avatar-link:focus-visible{outline-offset:2px}
+
+/* Team week selection and member contributions. */
+.team-week-column{border:1px solid transparent;background:transparent;color:var(--ink);border-radius:8px;padding:6px 2px;margin:0;min-width:50px;min-height:44px;box-shadow:none;font-size:.82rem;cursor:pointer}
+.team-week-column:hover:not(:disabled){background:var(--surface);color:var(--ink);filter:none;border-color:var(--line)}
+.team-week-column[aria-pressed=true]{border-color:var(--brand);background:var(--brand-soft)}
+.team-week-column.future .team-week-track{opacity:.5}
+.team-week-column.current>small:first-of-type{font-weight:750;color:var(--brand)}
+.team-week-column>strong{font-size:.78rem}
+.team-week-column>small{white-space:nowrap}
+.team-contribution-tabs{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0 14px}
+.team-contribution-tabs button{font-size:.82rem;padding:6px 12px;min-height:40px;margin:0}
+.team-contribution-tabs button[aria-pressed=true]{background:var(--brand-soft);border-color:var(--brand);color:var(--ink)}
+.team-contribution .profile-link{padding:0;text-align:left;white-space:normal;overflow-wrap:anywhere;min-width:0}
+.team-contribution strong small{font-weight:400;color:var(--muted)}
+
+/* Shared title/action alignment for team sections. */
+.team-section-heading{display:flex;align-items:center;justify-content:space-between;gap:8px 12px;flex-wrap:wrap}
+.team-section-heading h3{margin:0;flex:1 1 auto;min-width:0}
+.team-section-heading>button.link{flex:0 0 auto;margin:0 0 0 auto;padding:6px 0;min-height:36px;white-space:nowrap}
+.team-members-heading{margin-top:18px}
+
+.collective-bonuses h3{display:flex;align-items:center;gap:7px}.collective-bonus-totals{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap;margin:8px 0 14px}.collective-bonus-totals strong{color:var(--reward);font-size:1.2rem}.collective-bonus-card{border:1px solid var(--line);background:var(--surface);border-radius:12px;padding:12px;margin:10px 0}.collective-bonus-card h4{margin:0}.collective-bonus-card p{margin:7px 0}.collective-bonus-card .section-heading{margin-bottom:6px}.collective-bonus-members{display:grid;gap:9px;margin:12px 0}.collective-bonus-member{display:flex;gap:9px;align-items:center}.collective-bonus-member>div{flex:1;min-width:0}.collective-bonus-member>div small{display:block;overflow-wrap:anywhere;margin-bottom:4px}.collective-bonus-member>small{white-space:nowrap}.collective-bonus-member .team-avatar-link{width:36px;height:36px;min-height:36px;margin:0;padding:0}.collective-bonus-member>svg{color:var(--brand);flex:none}
+
+/* Ranking navigation and accessible daily movement. */
+.ranking-filters{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr) auto;align-items:end}.ranking-mode-tabs{display:flex;gap:4px;padding:4px;border:1px solid var(--line);border-radius:12px;background:var(--surface-2);min-width:0}.ranking-mode-tabs>button{flex:1;margin:0;min-width:0;min-height:36px;padding:5px 9px;box-shadow:none;border-color:transparent;background:transparent;color:var(--muted);white-space:nowrap}.ranking-mode-tabs>button[aria-pressed=true]{background:var(--brand-soft);border-color:var(--brand);color:var(--brand);font-weight:750}.rank-identity{display:flex;align-items:center;gap:8px;min-width:100px}.rank-identity>span:last-child{overflow-wrap:anywhere;min-width:0}.rank-identity>svg,.rank-identity>.success-medal{flex:none}.rank-evolution{text-align:center!important;white-space:nowrap;font-variant-numeric:tabular-nums}.rank-movement{display:inline-flex;align-items:center;justify-content:center;white-space:nowrap;min-width:28px;font-size:.83rem;font-weight:750;color:var(--muted)}.rank-movement.up{color:var(--brand)}.rank-movement.down{color:var(--danger,#ba4655)}.podium-card .rank-movement{margin-top:5px}.podium-card .success-medal{margin-bottom:5px}@media(max-width:640px){.ranking-filters{grid-template-columns:minmax(0,1fr) auto}.ranking-mode-tabs{grid-column:1/-1}.ranking-filters>label{grid-column:auto}.ranking-mode-tabs>button{font-size:.9rem}.ranking-table:has(.rank-evolution){min-width:650px}}
+
+/* Align team emblems and names on a single horizontal row in the podium. */
+.podium-team-name{display:flex;align-items:center;justify-content:center;gap:7px;max-width:100%;min-width:0;text-align:left}.podium-team-name>.success-medal{flex:none;margin:0}.podium-team-name>span:last-child{min-width:0;overflow-wrap:anywhere}.podium-team-name>svg{flex:none}@media(max-width:640px){.podium-team-name{gap:4px}.podium-team-name>.success-medal{width:24px!important;height:24px!important}.podium-team-name>svg{width:24px;height:24px}}
+
+.public-team-profile>.section-heading{margin-bottom:12px}.public-team-profile .team-stat-block{margin-top:16px}.public-team-member{display:flex;align-items:center;gap:10px}.public-team-member>.profile-link{flex:1;min-width:0;justify-content:flex-start;align-items:center;text-align:left;overflow-wrap:anywhere}.public-team-member .member-points{flex:none}.public-team-profile .team-identity{margin-top:10px}
+
+/* Avatars are fixed circles, not ordinary padded action buttons. */
+button.team-avatar-link{box-sizing:border-box;display:inline-grid;place-items:center;flex:0 0 auto;width:36px;height:36px;min-width:36px;max-width:36px;min-height:36px;max-height:36px;aspect-ratio:1;padding:0;margin:0;border-radius:50%;line-height:1;letter-spacing:normal;text-align:center;box-shadow:none;white-space:nowrap}
+.team-identity-avatars button.team-avatar-link{width:44px;height:44px;min-width:44px;max-width:44px;min-height:44px;max-height:44px}
+button.team-avatar-link:focus-visible{outline-offset:2px}
+
+/* Ranking scope and own position. */
+.ranking-display-filters{display:flex;align-items:center;gap:10px;margin:0 0 16px;flex-wrap:wrap}.ranking-display-tabs{flex:0 1 390px;max-width:100%}.ranking-own-summary{display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:var(--brand-soft);border:1px solid var(--brand);border-radius:10px;padding:10px 14px;margin:0 0 12px}.ranking-own-summary>div:first-child{display:grid;gap:2px}.ranking-own-summary>div:first-child>strong{font-size:1.15rem;color:var(--brand);font-variant-numeric:tabular-nums}.ranking-own-score{margin-left:auto;display:flex;align-items:center;gap:6px;flex-wrap:wrap}.ranking-own-summary>button.link{margin:0;color:var(--brand);white-space:normal}.ranking-own-row>td{background:var(--brand-soft);border-top:1px solid var(--brand);border-bottom:1px solid var(--brand)}.ranking-own-row>td:first-child{box-shadow:inset 3px 0 0 var(--brand)}.ranking-own-row .rank-num{color:var(--brand);font-weight:850}.ranking-own-label{display:block;color:var(--brand);font-size:.72rem;font-weight:700;line-height:1.2}.podium-own{outline:2px solid var(--brand);outline-offset:-2px}.ranking-range{display:block;text-align:right;color:var(--muted);margin-top:8px}@media(max-width:640px){.ranking-display-filters{gap:4px}.ranking-display-tabs{flex:1 1 100%}.ranking-own-summary{gap:8px;padding:8px 10px}.ranking-own-summary>button.link{flex-basis:100%;justify-content:flex-start}}
