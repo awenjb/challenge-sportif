@@ -1129,3 +1129,6 @@ button.team-avatar-link:focus-visible{outline-offset:2px}
 /* Success descriptions float outside the clipped details panel, within the viewport. */
 .medal-tooltip-floating{position:fixed;z-index:1000;left:0;top:0;width:min(260px,calc(100vw - 16px));max-height:calc(100dvh - 16px);max-height:calc(100vh - 16px);overflow:auto;visibility:hidden;pointer-events:auto;overscroll-behavior:contain}
 .event-theme-scope .medal-tooltip-floating.is-locked .medal-slot-status,.medal-tooltip-floating.is-locked .medal-slot-status{color:var(--muted)!important}
+
+/* Reactivation is the primary action; disabling remains secondary. */
+button.reward-reactivate{background:var(--brand);color:var(--brand-ink);border:1px solid var(--brand);font-weight:750}button.reward-reactivate:hover:not(:disabled){filter:brightness(.92)}

@@ -1,3 +1,4 @@
+import {formatDateRange} from './portal-utils.mjs'
 import {useEffect,useMemo,useState} from 'react'
 import type {ReactNode} from 'react'
 import {orderSports,sportKey} from './sports-order.mjs'
@@ -256,7 +257,7 @@ function TeamBonusProgressPanel({bonuses}:{bonuses:TeamBonusProgress[]}) {
       const earnedBefore=b.frequency==='once'&&(b.all_earned_before??(b.members.length>=2&&b.members.every(m=>m.earned_before)))
       return <article className="team-bonus-progress-card" key={b.id}>
         <div className="section-heading"><h4>{b.title}</h4><strong className="member-bonus-points">+{fmt(Number(b.points))} pts / membre</strong></div>
-        <p className="sub">{fmt(goal)} pts sportifs par membre · {b.starts_on} - {b.ends_on}</p>
+        <p className="sub">{fmt(goal)} pts sportifs par membre · {formatDateRange(b.starts_on,b.ends_on)}</p>
         <div className="section-heading"><strong>{reached} / {b.members.length} membres ont atteint l’objectif</strong>{earned?<span className="team-bonus-complete"><Glyph name="check" size={16}/> Bonus obtenu</span>:earnedBefore?<span className="team-bonus-complete"><Glyph name="check" size={16}/> Déjà obtenu</span>:null}</div>
         {b.members.length<2&&<p className="sub">Au moins deux membres sont nécessaires pour obtenir ce bonus.</p>}
         {b.members.map(m=>m.activity_hidden?<p className="sub" key={m.id}>{m.name} · Progression privée</p>:<div className="team-bonus-member-progress" key={m.id}><div><span>{m.name}{Number(m.points)>=goal&&<Glyph name="check" size={15}/>}</span><strong>{fmt(Number(m.points))} / {fmt(goal)} pts</strong></div><Progress value={Number(m.points)} limit={goal} label={m.name+' : progression vers '+b.title}/></div>)}

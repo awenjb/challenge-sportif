@@ -1,6 +1,6 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
-import {formatEventDates,eventProgress,eventFilter,sortPortalEvents,canPreviewClosedEvent,portalStatsIds} from '../src/portal-utils.mjs'
+import {formatDateRange,formatEventDates,eventProgress,eventFilter,sortPortalEvents,canPreviewClosedEvent,portalStatsIds} from '../src/portal-utils.mjs'
 const e={id:'a',status:'published',starts_on:'2026-12-01',ends_on:'2026-12-31'}
 test('French date ranges',()=>{
  assert.equal(formatEventDates(e.starts_on,e.ends_on),'1 au 31 décembre 2026')
@@ -31,3 +31,5 @@ test('portal ranking requests are stable, unique and skip drafts',()=>{
  assert.equal(portalStatsIds([draft]),'')
  assert.equal(portalStatsIds([]),'')
 })
+
+test('one-day challenges and rewards show just one date',()=>{assert.equal(formatDateRange('2026-12-25','2026-12-25'),'2026-12-25');assert.equal(formatDateRange('2026-12-25','2026-12-25',' au '),'2026-12-25');assert.equal(formatEventDates('2026-12-25','2026-12-25'),'25 décembre 2026');assert.equal(formatDateRange('2026-12-24','2026-12-25'),'2026-12-24 - 2026-12-25');assert.equal(formatDateRange('24 déc.','25 déc.'),'24 déc. - 25 déc.')})

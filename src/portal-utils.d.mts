@@ -6,3 +6,5 @@ export function sortPortalEvents<T extends Event>(events:T[],today:string):T[]
 
 export function canPreviewClosedEvent(e:{access_mode?:string;outsider_preview?:boolean}):boolean
 export function portalStatsIds(events:{id:string;status:string}[]):string
+
+export function formatDateRange(start:string,end:string,separator?:string):string

@@ -1,3 +1,4 @@
+import {formatDateRange} from './portal-utils.mjs'
 import {Glyph} from './ui'
 import type {AutomaticBonusRule} from './automatic-bonus.mjs'
 import type {QRBonusOffer} from './EarnedBonusTags'
@@ -8,7 +9,7 @@ type Sport={id:string;label:string;unit:string}
 const fmt=(n:number)=>new Intl.NumberFormat('fr-CA',{maximumFractionDigits:2}).format(n)
 const days=['lundi','mardi','mercredi','jeudi','vendredi','samedi','dimanche']
 const schedule=(weekdays:number[])=>weekdays.length===7?'Tous les jours':days.filter((_,i)=>weekdays.includes(i+1)).join(', ')
-const period=(b:{starts_on:string;ends_on:string})=>b.starts_on===b.ends_on?b.starts_on:b.starts_on+' - '+b.ends_on
+const period=(b:{starts_on:string;ends_on:string})=>formatDateRange(b.starts_on,b.ends_on)
 const count=(n:number,s:string)=>fmt(n)+' '+s+(n===1?'':'s')
 function personalCondition(b:AutomaticBonusRule,sports:Sport[]){
  const n=Number(b.threshold??1), labels=(b.selected_rule_ids??[]).map(id=>sports.find(s=>s.id===id)?.label).filter(Boolean).join(', ')
@@ -40,8 +41,8 @@ export default function BonusCatalog({automatic,collective,qr,sports,groupPoints
  {ready&&groupPoints<=0&&!active.length&&!qr.length&&!collective.length?<p>Aucun bonus disponible actuellement.</p>:<>
  {(groupPoints>0||active.length>0||qr.length>0)&&<><h3 className="bonus-category-title">Bonus individuels</h3><div className="bonus-catalog-grid">
  {groupPoints>0&&<article className="bonus-offer">{offer('Groupe','team','Bonus de groupe',groupPoints)}<p className="bonus-condition">Déclare une activité avec au moins {groupMinimum} autre{groupMinimum===1?'':'s'} coéquipier{groupMinimum===1?'':'s'} (au moins {groupMinimum+1} personnes au total). Sélectionne les coéquipiers présents lors de la déclaration.</p><p><strong>Fréquence :</strong> {groupLimit} fois au maximum par semaine, un bonus par jour. Chaque participant admissible reçoit ses points.</p></article>}
- {active.map(b=><article key={b.id} className="bonus-offer">{offer('Automatique','bolt',b.title,b.points)}<p className="bonus-condition">{personalCondition(b,sports)}</p><p><strong>Fréquence :</strong> {personalFrequency(b)}.</p><p><strong>Période :</strong> {period(b)}{b.starts_on>today?' · À venir':''}</p></article>)}
+ {active.map(b=><article key={b.id} className="bonus-offer">{offer('Automatique','bolt',b.title,b.points)}<p className="bonus-condition">{personalCondition(b,sports)}</p><p><strong>Fréquence :</strong> {personalFrequency(b)}.</p><p><strong>Période :</strong> {period(b)}{b.starts_on!==b.ends_on&&b.starts_on>today?' · À venir':''}</p></article>)}
  {qr.map(b=><article key={b.id} className="bonus-offer">{offer('Activité bonus'+(b.claimed?' · Obtenu':''),'check',b.title,b.points)}{b.description&&<p className="bonus-condition">{b.description}</p>}<p>Scanne le QR code fourni par le responsable du challenge pour réclamer le bonus.</p><p><strong>Fréquence :</strong> Une fois par participant.</p><p><strong>Période :</strong> {period(b)}</p></article>)}</div></>}
- {collective.length>0&&<><h3 className="bonus-category-title">Bonus collectifs d’équipe</h3><div className="bonus-catalog-grid">{collective.map(b=><article className="bonus-offer" key={b.id}>{offer('Collectif','team',b.title,b.points,true)}{b.description&&<p className="bonus-condition">{b.description}</p>}<p><strong>Condition :</strong> {collectiveCondition(b.criterion,Number(b.threshold),b.sport,b.unit)}.</p>{b.criterion!=='team_size'&&<p><strong>Participation :</strong> {collectiveParticipationLabel(b.participation_mode,b.minimum_members)} (au moins deux membres).</p>}<p><strong>Fréquence :</strong> {b.frequency==='weekly'?'Une fois par semaine':b.frequency==='daily'?'Une fois par jour':'Une fois sur la période'}.</p>{b.weekdays.length!==7&&<p><strong>Jours :</strong> {schedule(b.weekdays)}.</p>}<p><strong>Période :</strong> {period(b)}{b.starts_on>today?' · À venir':''}</p></article>)}</div></>}
+ {collective.length>0&&<><h3 className="bonus-category-title">Bonus collectifs d’équipe</h3><div className="bonus-catalog-grid">{collective.map(b=><article className="bonus-offer" key={b.id}>{offer('Collectif','team',b.title,b.points,true)}{b.description&&<p className="bonus-condition">{b.description}</p>}<p><strong>Condition :</strong> {collectiveCondition(b.criterion,Number(b.threshold),b.sport,b.unit)}.</p>{b.criterion!=='team_size'&&<p><strong>Participation :</strong> {collectiveParticipationLabel(b.participation_mode,b.minimum_members)} (au moins deux membres).</p>}<p><strong>Fréquence :</strong> {b.frequency==='weekly'?'Une fois par semaine':b.frequency==='daily'?'Une fois par jour':'Une fois sur la période'}.</p>{b.weekdays.length!==7&&<p><strong>Jours :</strong> {schedule(b.weekdays)}.</p>}<p><strong>Période :</strong> {period(b)}{b.starts_on!==b.ends_on&&b.starts_on>today?' · À venir':''}</p></article>)}</div></>}
  </>}</>}</div>
 }

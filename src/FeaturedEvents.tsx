@@ -1,3 +1,4 @@
+import {formatDateRange} from './portal-utils.mjs'
 import {Glyph} from './ui'
 import {progressConditions} from './AutomaticBonusAdmin'
 import type {BonusCriterion} from './automatic-bonus.mjs'
@@ -58,7 +59,7 @@ export default function FeaturedEvents({bonuses, today, onRules}: {
               </div>
               <strong>+{fmt(Number(bonus.points))} pts</strong>
             </div>
-            <small>{bonus.starts_on} - {bonus.ends_on}</small>
+            <small>{formatDateRange(bonus.starts_on,bonus.ends_on)}</small>
             {bonus.description && <p>{bonus.description}</p>}
             <p>{conditions(bonus)}</p>
           </article>
