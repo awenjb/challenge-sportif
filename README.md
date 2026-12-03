@@ -285,3 +285,6 @@ Administration organisateur : tableau de bord par période, participants, centre
 ## V0.9.6
 Bibliothèque de modèles, création assistée, identité visuelle et contrôles du brouillon. Migration 077 après 076 (version finale du fichier requise). Le modèle Club sportif reprend la base multisport et peut être adapté dans le brouillon. Tous les modules de bonus restent disponibles.
 La bibliothèque inclut aussi les modèles Endurance, Remise en forme, Par équipe et Découverte.
+
+## V0.9.7
+Infobulles des succès corrigées, édition et suppression des bonus QR, automatiques et collectifs. Appliquer [la migration 078](supabase/migrations/078_bonus_management.sql) après 077 avant publication. Voir [note de version](docs/release-0.9.7.md).

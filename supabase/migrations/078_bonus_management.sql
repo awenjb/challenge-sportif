@@ -1,5 +1,15 @@
 -- 078: edit/delete bonus definitions without bypassing organizer permissions.
 begin;
+-- Administrative listing includes disabled rules and drafts for authorized moderators,
+-- without computing participant-specific earned awards.
+create or replace function public.admin_automatic_bonus_list(p_challenge uuid) returns jsonb
+language plpgsql stable security definer set search_path='' as $$
+begin
+ if not organizer_private.allowed(p_challenge,'rewards') then raise exception 'Accès refusé' using errcode='42501';end if;
+ return coalesce((select jsonb_agg(to_jsonb(b)||jsonb_build_object('sport',r.label,'unit',r.unit) order by b.starts_on,b.title,b.id) from public.automatic_bonuses b left join public.rules r on r.id=b.rule_id and r.challenge_id=b.challenge_id where b.challenge_id=p_challenge),'[]'::jsonb);
+end$$;
+revoke all on function public.admin_automatic_bonus_list(uuid) from public,anon,authenticated;
+grant execute on function public.admin_automatic_bonus_list(uuid) to authenticated;
 create or replace function public.admin_edit_qr_bonus(p_challenge uuid,p_id uuid,p_title text,p_description text,p_points numeric,p_start date,p_end date) returns void
 language plpgsql security definer set search_path='' as $$
 declare c public.challenges%rowtype;
