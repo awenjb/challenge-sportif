@@ -1,0 +1,26 @@
+begin;
+select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000001',true);
+do $$declare c uuid;other uuid;q uuid;a uuid;b uuid;tok uuid;begin
+ c:=public.admin_create_from_template('multisport','Bonus CI',current_date,current_date+29,'','original','','trophy:neutral','public',true,true,true,null,'sum');
+ other:=public.admin_create_from_template('blank','Autre CI',current_date,current_date+29,'','original','','trophy:neutral','public',true,true,true,null,'sum');
+ q:=public.admin_create_bonus(c,'QR CI','',10,current_date,current_date+1);
+ select token into tok from public.bonus_events where id=q;
+ insert into public.memberships(challenge_id,user_id) values(c,'00000000-0000-0000-0000-000000000002');
+ insert into public.bonus_claims(event_id,challenge_id,user_id,activity_date,points) values(q,c,'00000000-0000-0000-0000-000000000002',current_date,10);
+ perform public.admin_edit_qr_bonus(c,q,'QR modifié','texte',20,current_date,current_date+3);
+ if not exists(select 1 from public.bonus_events where id=q and token=tok and points=20) or not exists(select 1 from public.bonus_claims where event_id=q and points=10) then raise exception 'QR edit changed historic claims or token';end if;
+ begin perform public.admin_delete_bonus_definition(other,q,'qr');raise exception 'Cross event delete accepted' using errcode='P0002';exception when raise_exception then null;end;
+ perform public.admin_delete_bonus_definition(c,q,'qr');
+ if exists(select 1 from public.bonus_claims where event_id=q) or exists(select 1 from public.bonus_events where id=q) then raise exception 'QR deletion incomplete';end if;
+ a:=public.admin_create_automatic_bonus(c,'Auto CI',null,0,5,current_date,current_date+3,array[1,2,3,4,5,6,7]::smallint[],'once');
+ perform public.admin_edit_automatic_bonus(c,a,'Auto modifié','weekly_days',null,0,3,12,current_date,current_date+7,array[1]::smallint[],'daily','{}'::uuid[],false,false);
+ if not exists(select 1 from public.automatic_bonuses where id=a and criterion='weekly_days' and threshold=3 and points=12) then raise exception 'Automatic edit failed';end if;
+ perform public.admin_delete_bonus_definition(c,a,'automatic');
+ if exists(select 1 from public.automatic_bonuses where id=a) then raise exception 'Automatic deletion failed';end if;
+ select id into b from public.collective_bonuses where challenge_id=c limit 1;
+ perform public.admin_delete_bonus_definition(c,b,'collective');
+ if exists(select 1 from public.collective_bonuses where id=b) then raise exception 'Collective deletion failed';end if;
+ perform set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000002',true);
+ begin perform public.admin_delete_bonus_definition(c,q,'qr');raise exception 'Participant delete accepted' using errcode='P0002';exception when insufficient_privilege then null;end;
+end$$;
+rollback;
