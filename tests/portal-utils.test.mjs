@@ -1,6 +1,6 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
-import {formatEventDates,eventProgress,eventFilter,sortPortalEvents} from '../src/portal-utils.mjs'
+import {formatEventDates,eventProgress,eventFilter,sortPortalEvents,canPreviewClosedEvent,portalStatsIds} from '../src/portal-utils.mjs'
 const e={id:'a',status:'published',starts_on:'2026-12-01',ends_on:'2026-12-31'}
 test('French date ranges',()=>{
  assert.equal(formatEventDates(e.starts_on,e.ends_on),'1 au 31 décembre 2026')
@@ -18,4 +18,16 @@ test('catalogue lifecycle and ordering',()=>{
  assert.equal(eventFilter(b,'2026-12-03','upcoming'),true)
  assert.equal(eventFilter(c,'2026-12-03','closed'),true)
  assert.deepEqual(sortPortalEvents([c,b,e],'2026-12-03').map(x=>x.id),['a','b','c'])
+})
+
+test('closed public event previews respect access settings',()=>{
+ assert.equal(canPreviewClosedEvent({access_mode:'public',outsider_preview:true}),true)
+ assert.equal(canPreviewClosedEvent({access_mode:'public',outsider_preview:false}),false)
+ assert.equal(canPreviewClosedEvent({access_mode:'private',outsider_preview:true}),false)
+})
+test('portal ranking requests are stable, unique and skip drafts',()=>{
+ const draft={...e,id:'draft',status:'draft'},closed={...e,id:'b',status:'closed'}
+ assert.equal(portalStatsIds([closed,e,draft,e]),'a,b')
+ assert.equal(portalStatsIds([draft]),'')
+ assert.equal(portalStatsIds([]),'')
 })

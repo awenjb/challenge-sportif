@@ -24,3 +24,8 @@ export function sortPortalEvents(events,today){
  const p=e=>eventFilter(e,today,'active')?0:eventFilter(e,today,'upcoming')?1:2
  return [...events].sort((a,b)=>p(a)-p(b)||(p(a)===2?b.ends_on.localeCompare(a.ends_on):a.starts_on.localeCompare(b.starts_on))||a.id.localeCompare(b.id))
 }
+
+// Only participants may see private results; public previews can also be disabled.
+export function canPreviewClosedEvent(e){return e.access_mode!=='private'&&e.outsider_preview!==false}
+// Stable request identity; draft events do not have an official ranking.
+export function portalStatsIds(events){return [...new Set(events.filter(e=>e.status!=='draft').map(e=>e.id))].sort().join(',')}
