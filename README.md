@@ -265,3 +265,10 @@ Le catalogue Barèmes présente maintenant les conditions détaillées et les bo
 
 ## V0.8.5 (DEV)
 Devise d’équipe (120 caractères), invitation par code, lien et QR local avec confirmation authentifiée; inscription et adhésion atomiques. Bilan d’équipe après clôture ou date de fin, calculé à partir des statistiques officielles; aucun stockage supplémentaire des scores. Appliquer 064 après 063. Les résultats restent recalculables par l’administration.
+
+## V0.9.0 DEV
+Catalogue multi-événements, accès public/privé indépendant de la visibilité, inscriptions ouvertes/fermées, invitations par lien/code/QR, contrôle PostgreSQL. Migration 065 après 064. Les événements existants restent publics et répertoriés. Les invitations d’équipe ne remplacent pas une invitation à un événement privé. Tests supplémentaires requis avant publication.
+
+V0.9.0 : actualité rapide (6 activités et 2 récompenses), réactions, vue complète par événement avec filtres Tout / Mon équipe / Succès et pagination par curseur. Migration 066 après 065. La vue complète est chargée seulement à la demande, sans polling. Les réactions ne rapportent pas de points.
+
+V0.9.0 : duplication complète via migration 067, en brouillon, sans activités ni participants; codes et jetons régénérés, dates adaptées. Les réactions sont incluses dans l’export de données personnel et supprimées avec l’inscription/l’activité/le compte.

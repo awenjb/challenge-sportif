@@ -47,9 +47,9 @@ export function Medal({icon,earned=true,size=46,showTitle=true}:{icon:string;ear
   {!earned?<Glyph name="trophy" size={Math.round(size*.49)}/>:basic?<Glyph name={basic} size={Math.round(size*.51)}/>:extra[key]?<svg width={Math.round(size*.51)} height={Math.round(size*.51)} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">{extra[key]}</svg>:<SportGlyph name={key.slice(6)} size={Math.round(size*.51)}/>}
  </span>
 }
-export function MedalPicker({value,onChange,disabled}:{value:string;onChange:(v:string)=>void;disabled:boolean}){
+export function MedalPicker({value,onChange,disabled,legend='Icône du succès'}:{value:string;onChange:(v:string)=>void;disabled:boolean;legend?:string}){
  const {key,finish}=decodeMedal(value)
- return <fieldset className="medal-picker" disabled={disabled}><legend>Icône du succès</legend>
+ return <fieldset className="medal-picker" disabled={disabled}><legend>{legend}</legend>
  <div className="medal-picker-preview"><Medal icon={value} size={64}/><div><strong>Aperçu</strong><small>{(generalIcons as Record<string,string>)[key]??(sportIcons as Record<string,string>)[key]} · {finishes[finish]}</small></div></div>
  <div className="medal-finish-options" role="group" aria-label="Finition">{(Object.entries(finishes) as [MedalFinish,string][]).map(([k,label])=><button type="button" className="medal-choice" key={k} aria-pressed={finish===k} onClick={()=>onChange(encodeMedal(key,k))}><Medal icon={encodeMedal(key,k)} size={38}/><small>{label}</small></button>)}</div>
  {[[ 'Sports',sportIcons],['Autres symboles',generalIcons]].map(([label,options])=><div className="medal-picker-group" key={label as string}><strong>{label as string}</strong><div className="medal-icon-options" role="group" aria-label={label as string}>{Object.entries(options as Record<string,string>).map(([k,name])=><button type="button" className="medal-choice" aria-pressed={key===k} key={k} title={name} aria-label={name} onClick={()=>onChange(encodeMedal(k,finish))}><Medal icon={encodeMedal(k,finish)} size={38}/><small>{name}</small></button>)}</div></div>)}
