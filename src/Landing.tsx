@@ -2,7 +2,7 @@ import {useEffect,useState} from 'react'
 import {db} from './supabase'
 import {youtubeId} from './site-utils.mjs'
 export type SiteHome={title:string;body:string;youtube_id:string|null}
-export const defaultHome:SiteHome={title:'Chaque effort compte.',body:'Bienvenue sur ZeChallenge sportif ! Relève des défis sportifs, accumule des points et partage tes efforts avec ton équipe.',youtube_id:null}
+export const defaultHome:SiteHome={title:'Chaque effort compte.',body:'Bienvenue sur ZeChallenge sportif! Relève des défis sportifs, accumule des points et partage tes efforts avec ton équipe.',youtube_id:null}
 export async function fetchHome():Promise<SiteHome>{if(!db)return defaultHome;const {data,error}=await db.rpc('get_site_home');if(error)throw error;return data as SiteHome}
 export function Landing({content,connected,onContinue}:{content:SiteHome;connected:boolean;onContinue:()=>void}){
  const [play,P]=useState(false),[photoMissing,PhotoMissing]=useState(false)
