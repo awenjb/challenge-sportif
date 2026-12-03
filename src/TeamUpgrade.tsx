@@ -8,12 +8,12 @@ import {addDays} from './profile-statistics.mjs'
 import type {TeamDetails} from './ui'
 
 const fmt=(n:number)=>new Intl.NumberFormat('fr-CA',{maximumFractionDigits:2}).format(n)
-export function TeamIdentity({team,editable,disabled,onSave,members,onProfile}:{team:{name:string;members:number;emblem?:string};editable:boolean;disabled:boolean;onSave:(emblem:string)=>void;members:TeamDetails['members'];onProfile:(id:string)=>void}){
+export function TeamIdentity({team,editable,disabled,onSave,members,onProfile}:{team:{name:string;members:number;emblem?:string};editable:boolean;disabled:boolean;onSave:(emblem:string)=>void;members:Pick<TeamDetails['members'][number],'id'|'name'>[];onProfile:(id:string)=>void}){
  const [editing,E]=useState(false),[icon,I]=useState(team.emblem??'team:neutral')
  return <div className="team-identity"><div className="team-identity-head"><Medal icon={team.emblem??'team:neutral'} size={72}/><div><h3>{team.name}</h3><small>{team.members} membre{team.members!==1?'s':''}</small></div>{editable&&<button className="team-emblem-edit" type="button" disabled={disabled} aria-expanded={editing} aria-label={editing?'Annuler la modification':'Modifier l’emblème'} title={editing?'Annuler':'Modifier l’emblème'} onClick={()=>{I(team.emblem??'team:neutral');E(v=>!v)}}><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{editing?<path d="m6 6 12 12M18 6 6 18"/>:<><path d="m15 5 4 4M4 20l5-1L20 8a2.8 2.8 0 0 0-4-4L5 15z"/></>}</svg></button>}</div>{members.length>0&&<div className="team-identity-avatars" role="group" aria-label="Membres de l’équipe">{[...members].sort((a,b)=>a.name.localeCompare(b.name,'fr-CA')||a.id.localeCompare(b.id)).map(member=><button key={member.id} type="button" className="team-avatar team-avatar-link" title={member.name} aria-label={'Voir le profil de '+member.name} onClick={()=>onProfile(member.id)}>{initials(member.name)}</button>)}</div>}{editing&&editable&&<div className="team-identity-editor"><MedalPicker value={icon} onChange={I} disabled={disabled}/><button type="button" disabled={disabled||icon===(team.emblem??'team:neutral')} onClick={()=>onSave(icon)}>Enregistrer l’emblème</button><small>Tous les membres peuvent modifier l’emblème de leur équipe.</small></div>}</div>
 }
 const shortDate=(d:string)=>d.slice(8,10)+'/'+d.slice(5,7)
-export function TeamCollective({details,week,currentWeek,onWeek,onProfile}:{details:TeamDetails;week:string;currentWeek:string;onWeek:(week:string)=>void;onProfile:(id:string)=>void}){
+export function TeamCollective({details,week,currentWeek,onWeek,onProfile,readOnly=false}:{details:Omit<TeamDetails,'members'>;week:string;currentWeek:string;onWeek:(week:string)=>void;onProfile:(id:string)=>void;readOnly?:boolean}){
  const weeks=teamWeekRows(details.weekly_totals??[],currentWeek)
  const max=Math.max(1,...weeks.map(w=>w.points))
  return <div className="team-collective">
@@ -37,6 +37,6 @@ export function TeamCollective({details,week,currentWeek,onWeek,onProfile}:{deta
   </div>
   <div className="team-week-legend"><span><i className="team-week-sport"/>Activités</span><span><i className="team-week-bonus"/>Bonus</span></div>
  </section>}
- <CollectiveBonusPanel cards={details.collective_bonuses??[]} total={Number(details.collective_bonus_points??0)} weekly={Number(details.collective_weekly_points??0)} onProfile={onProfile}/>
+ {!readOnly&&<CollectiveBonusPanel cards={details.collective_bonuses??[]} total={Number(details.collective_bonus_points??0)} weekly={Number(details.collective_weekly_points??0)} onProfile={onProfile}/>}
  </div>
 }
