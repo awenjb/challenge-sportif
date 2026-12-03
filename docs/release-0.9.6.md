@@ -5,3 +5,5 @@ Bibliothèque intégrée : multisport (configuration actuelle inchangée), class
 Assistant en cinq étapes : choix du modèle, informations, identité, fonctionnement, vérification, puis édition des barèmes et récompenses dans le brouillon. Tous les modules de bonus restent accessibles. Six palettes prédéfinies, devise et emblème; couleurs fonctionnelles inchangées. Pas de téléversement de bannière ni couleurs libres à ce stade. Contrôles de base et avertissements sur les tailles d’équipe et dates; pas de preuve exhaustive de faisabilité des succès.
 
 Migration 077 après 076. Publication bloquée tant que le schéma n’est pas à 77. Vérifier visuellement l’interface avant déploiement.
+
+L’aperçu des barèmes sur invitation n’est fourni que pour les événements publics dont la consultation est autorisée. Les modèles intégrés sont stables; la personnalisation du modèle Club d’aviron sera faite avec l’organisateur, ou enregistrée comme modèle personnalisé. Un brouillon déjà créé n’est pas recréé si son ouverture échoue.

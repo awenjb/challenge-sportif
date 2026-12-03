@@ -120,6 +120,7 @@ begin
   if c.group_bonus_points>0 and c.group_bonus_min_members>c.max_team_size then warnings:=warnings||jsonb_build_array('Le bonus de groupe demande plus de membres que la taille maximale.');end if;
  end if;
  warnings:=warnings||coalesce((select jsonb_agg('Succès « '||s.title||' » : période hors des dates du challenge.' order by s.title) from public.event_successes s where s.challenge_id=c.id and s.enabled and (s.starts_on<c.starts_on or s.ends_on>c.ends_on)),'[]'::jsonb);
+ warnings:=warnings||coalesce((select jsonb_agg('Bonus « '||b.title||' » : période hors des dates du challenge.' order by b.title) from (select title,starts_on,ends_on from public.automatic_bonuses where challenge_id=c.id and enabled union all select title,starts_on,ends_on from public.collective_bonuses where challenge_id=c.id and enabled union all select title,starts_on,ends_on from public.bonus_events where challenge_id=c.id and enabled) b where b.starts_on<c.starts_on or b.ends_on>c.ends_on),'[]'::jsonb);
  return jsonb_build_object('errors',errors,'warnings',warnings,'sports',n);
 end$$;
 create or replace function public.event_catalog() returns jsonb language sql stable security definer set search_path='' as $$
@@ -130,7 +131,7 @@ $$;
 create or replace function public.event_invitation_preview(p_event uuid,p_code text) returns jsonb language sql stable security definer set search_path='' as $$
  select jsonb_build_object('id',c.id,'name',c.name,'emblem',c.emblem,'visual_theme',c.visual_theme,'motto',c.motto,'description',c.description,'starts_on',c.starts_on,'ends_on',c.ends_on,
  'access_mode',c.access_mode,'enrolled',exists(select 1 from public.memberships m where m.challenge_id=c.id and m.user_id=auth.uid()),'max_team_size',c.max_team_size,'team_scoring',c.team_scoring,
- 'preview_rules',case when c.access_mode='public' and c.outsider_preview then coalesce((select jsonb_agg(jsonb_build_object('label',r.label,'unit',r.unit,'units_per_point',r.units_per_point,'full_rate_limit',r.full_rate_limit,'excess_rate',r.excess_rate) order by r.sort_order,r.id) from public.rules r where r.challenge_id=c.id),'[]'::jsonb) else '[]'::jsonb end)
+ 'preview_rules',case when c.access_mode='public' and c.outsider_preview and public.event_can_read(c.id) then coalesce((select jsonb_agg(jsonb_build_object('label',r.label,'unit',r.unit,'units_per_point',r.units_per_point,'full_rate_limit',r.full_rate_limit,'excess_rate',r.excess_rate) order by r.sort_order,r.id) from public.rules r where r.challenge_id=c.id),'[]'::jsonb) else '[]'::jsonb end)
  from public.challenges c left join public.event_invitation_codes i on i.challenge_id=c.id
  where public.app_active() and c.status='published' and not c.archived and
  (exists(select 1 from public.memberships m where m.challenge_id=c.id and m.user_id=auth.uid()) or (c.registration_open and c.ends_on>=(now() at time zone 'America/Toronto')::date))
