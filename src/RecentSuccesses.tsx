@@ -11,8 +11,9 @@ export type SuccessProgress={value:number;target:number;kind:'criterion'|'member
 export function HonorList({rows,catalog,title='Succès',progress,own=true}:{rows:Honor[];catalog:SuccessCatalog[];title?:string;progress?:Record<string,SuccessProgress>|null;own?:boolean}){
  const all=collectMedals(catalog,rows),items=own?all:all.filter(h=>h.count>0),earned=items.filter(h=>h.count>0).length
  const started=(id:string)=>Number(progress?.[id]?.value??0)>0
- const medals=items.filter(h=>h.count||!started(h.id))
- const upcoming=items.filter(h=>!h.count&&started(h.id)).sort((a,b)=>(progress![b.id].value/progress![b.id].target)-(progress![a.id].value/progress![a.id].target))
+ const upcoming=items.filter(h=>!h.count&&started(h.id)).sort((a,b)=>(progress![b.id].value/progress![b.id].target)-(progress![a.id].value/progress![a.id].target)).slice(0,3)
+ const shown=new Set(upcoming.map(h=>h.id))
+ const medals=items.filter(h=>!shown.has(h.id))
  const [open,Open]=useState<string|null>(null)
  return <div className="profile-successes"><div className="section-heading"><h3 className="profile-subtitle reward-subtitle"><Glyph name="trophy"/> {title}</h3><strong>{own?earned+' / '+items.length:earned} obtenus</strong></div>
  {medals.length?<ul className="medal-collection">{medals.map(h=><li key={h.id} className={'medal-slot'+(h.count?'':' medal-slot-locked')}>
