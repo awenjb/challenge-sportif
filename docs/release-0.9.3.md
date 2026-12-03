@@ -1,0 +1,2 @@
+# V0.9.3
+Confidentialité globale des activités (tous, équipe, moi), succès visibles aux participants et progression personnelle calculée côté serveur. Les critères récurrents montrent la meilleure période admissible. Appliquer 071, 072 puis 073 si non appliquées. Aucun changement des barèmes. Vérifier les trois modes sur des comptes distincts, les profils, les actualités, et le thème mobile avant publication. Les succès secrets ne disposent pas encore d’un réglage dédié. Bilans hebdomadaires et de fin d’événement reportés à la V0.9.4.
