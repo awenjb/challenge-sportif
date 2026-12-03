@@ -42,17 +42,18 @@ $$;
 revoke execute on function public.balanced_sport_preset() from public,anon,authenticated;
 create function public.admin_create_edition_v3(p_name text,p_start date,p_end date,p_description text,p_sport_preset text,p_personal_successes boolean,p_team_successes boolean)
 returns uuid language plpgsql security definer set search_path='' as $$
-declare c uuid;
+declare c uuid; extra_rate numeric;
 begin
  if not public.is_admin() then raise exception 'Accès refusé';end if;
  if p_sport_preset is null or p_sport_preset not in ('balanced','classic','none') then raise exception 'Barème initial invalide';end if;
  c:=public.admin_create_edition_v2(p_name,p_start,p_end,p_description,p_sport_preset<>'none',p_personal_successes,p_team_successes);
- if p_sport_preset='balanced' then
+ if p_sport_preset<>'none' then
+  extra_rate:=case when p_sport_preset='balanced' then 0.5 else 0 end;
   -- Preserve original rule IDs, so the default sport-specific achievements still reference the right rules.
-  update public.rules r set unit=v.unit,units_per_point=v.units_per_point,full_rate_limit=v.full_rate_limit,excess_rate=0.5,second_rate_limit=null,final_rate=0.5,weekly_points_cap=null,rounding='none',sort_order=v.sort_order
+  update public.rules r set unit=v.unit,units_per_point=v.units_per_point,full_rate_limit=v.full_rate_limit,excess_rate=extra_rate,second_rate_limit=null,final_rate=extra_rate,weekly_points_cap=null,rounding='none',sort_order=v.sort_order
   from public.balanced_sport_preset() v where r.challenge_id=c and r.label=v.label;
   insert into public.rules(challenge_id,label,unit,units_per_point,full_rate_limit,excess_rate,second_rate_limit,final_rate,weekly_points_cap,rounding,sort_order)
-  select c,v.label,v.unit,v.units_per_point,v.full_rate_limit,0.5,null,0.5,null,'none',v.sort_order from public.balanced_sport_preset() v
+  select c,v.label,v.unit,v.units_per_point,v.full_rate_limit,extra_rate,null,extra_rate,null,'none',v.sort_order from public.balanced_sport_preset() v
   where not exists(select 1 from public.rules r where r.challenge_id=c and r.label=v.label);
  end if;
  return c;
