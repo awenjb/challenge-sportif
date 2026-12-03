@@ -136,12 +136,15 @@ begin
  if not public.app_active() then raise exception 'Accès refusé';end if;
  select c.max_team_size into lim from public.challenges c where c.id=p_challenge and c.status='published' and not c.archived and c.ends_on>=(now() at time zone 'America/Toronto')::date for share;
  if not found then raise exception 'Cette invitation n’est plus valide';end if;
- select t.id into tid from public.teams t where t.challenge_id=p_challenge and t.invite_code=lower(btrim(p_code)) for update;
+ select t.id into tid from public.teams t where t.challenge_id=p_challenge and t.invite_code=lower(btrim(p_code));
  if tid is null then raise exception 'Invitation invalide';end if;
  perform public.enroll(p_challenge);
  select m.team_id into existing from public.memberships m where m.challenge_id=p_challenge and m.user_id=auth.uid() for update;
  if existing=tid then return tid;end if;
  if existing is not null then raise exception 'Tu fais déjà partie d’une autre équipe';end if;
+ -- Match the existing membership -> team lock order to avoid deadlocks with manual joins.
+ perform 1 from public.teams t where t.id=tid and t.challenge_id=p_challenge and t.invite_code=lower(btrim(p_code)) for update;
+ if not found then raise exception 'Invitation invalide';end if;
  if lim is not null and (select count(*) from public.memberships m where m.challenge_id=p_challenge and m.team_id=tid)>=lim then raise exception 'Cette équipe est complète';end if;
  perform public.join_team(p_challenge,p_code);
  return tid;

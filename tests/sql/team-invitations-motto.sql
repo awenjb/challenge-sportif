@@ -25,4 +25,35 @@ do $$declare c uuid:='10000000-0000-0000-0000-000000000964';t uuid:='30000000-00
  if public.team_profile(c,t,current_date)->>'motto' is distinct from 'Ensemble!' then raise exception 'Public motto missing';end if;
 end$$;
 reset role;
+-- The cap and existing team membership remain enforced; a failed invitation cannot enroll a user.
+update public.challenges set max_team_size=2 where id='10000000-0000-0000-0000-000000000964';
+insert into public.teams(id,challenge_id,name,invite_code) values('30000000-0000-0000-0000-000000000965','10000000-0000-0000-0000-000000000964','Autre équipe','1123456789abcdef0123456789abcdef');
+set local role authenticated;
+select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000003',true);
+do $$begin
+ begin
+  perform public.accept_team_invitation('10000000-0000-0000-0000-000000000964','1123456789abcdef0123456789abcdef');
+  raise exception 'Team transfer accepted' using errcode='P0002';
+ exception when raise_exception then null;end;
+end$$;
+select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000001',true);
+do $$begin
+ begin
+  perform public.accept_team_invitation('10000000-0000-0000-0000-000000000964','0123456789abcdef0123456789abcdef');
+  raise exception 'Full team accepted' using errcode='P0002';
+ exception when raise_exception then null;end;
+ if public.my_edition_context('10000000-0000-0000-0000-000000000964') is not null then raise exception 'Failed invitation enrolled user';end if;
+end$$;
+reset role;
+update public.challenges set status='closed' where id='10000000-0000-0000-0000-000000000964';
+set local role authenticated;
+select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000002',true);
+do $$begin
+ if public.team_invitation_preview('10000000-0000-0000-0000-000000000964','0123456789abcdef0123456789abcdef') is not null then raise exception 'Closed invitation visible';end if;
+ begin
+  perform public.set_my_team_motto('10000000-0000-0000-0000-000000000964','Trop tard');
+  raise exception 'Closed motto modified' using errcode='P0002';
+ exception when raise_exception then null;end;
+end$$;
+reset role;
 rollback;
