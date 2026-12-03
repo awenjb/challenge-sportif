@@ -16,7 +16,7 @@ export default function TeamProfile({cid,teamId,week,currentWeek,onWeek,onProfil
  }catch(e){if(!controller.signal.aborted)E(e instanceof Error?e.message:typeof e==='object'&&e&&'message' in e?String(e.message):String(e))}
  finally{if(!controller.signal.aborted)L(false)}}void load();return()=>controller.abort()},[cid,teamId,week,reload])
  return <section className="public-team-profile">
- <div className="section-heading team-section-heading"><button type="button" className="link" onClick={onBack}>← Retour aux classements</button>{own&&<button type="button" className="link" onClick={onOwn}>Mon équipe</button>}</div>
+ <div className="section-heading team-section-heading"><button type="button" className="link" style={{marginLeft:0}} onClick={onBack}>← Retour aux classements</button>{own&&<button type="button" className="link" onClick={onOwn}>Mon équipe</button>}</div>
  {loading?<p role="status">Chargement du profil d’équipe…</p>:error?<p role="alert" className="admin-error">{error} <button type="button" className="link" onClick={()=>R(v=>v+1)}>Réessayer</button></p>:data&&<>
   <TeamIdentity team={{name:data.name,members:data.members.length,emblem:data.emblem}} members={data.members} editable={false} disabled={true} onSave={()=>{}} onProfile={onProfile}/>
   <label>Semaine affichée (lundi)<input type="date" value={week} onChange={e=>{if(e.target.value)onWeek(e.target.value)}}/></label>
