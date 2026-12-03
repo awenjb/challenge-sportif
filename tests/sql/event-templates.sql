@@ -18,8 +18,8 @@ do $$declare c uuid; t uuid; clone uuid; club uuid; j jsonb; themed uuid; kind t
  if exists(select 1 from public.event_templates where id=t and configuration->'bonus_events'->0 ? 'token') then raise exception 'Template contains QR token';end if;
  if exists(select 1 from public.event_invitation_codes x join public.event_invitation_codes y using(code) where x.challenge_id=c and y.challenge_id=clone) then raise exception 'Invitation not renewed';end if;
  if public.admin_event_validation(clone)->>'sports' is distinct from '34' then raise exception 'Validation missing';end if;
- club:=public.admin_create_from_template('rowing-club','Club CI',current_date,current_date+29,'','ocean','','sport-row:sapphire','public',true,true,true,null,'sum');
- if (select count(*) from public.rules where challenge_id=club)<>34 then raise exception 'Club provisional baseline changed';end if;
+ club:=public.admin_create_from_template('sports-club','Club CI',current_date,current_date+29,'','ocean','','shield:sapphire','public',true,true,true,null,'sum');
+ if (select count(*) from public.rules where challenge_id=club)<>34 then raise exception 'Sports club baseline changed';end if;
  foreach kind in array array['endurance','fitness','team','discovery'] loop
   expected:=case kind when 'endurance' then 12 when 'fitness' then 16 else 34 end;
   themed:=public.admin_create_from_template(kind,'Thème CI',current_date,current_date+29,'','forest','','trophy:emerald','public',true,true,true,case when kind='team' then 6 end,case when kind='team' then 'average' else 'sum' end);

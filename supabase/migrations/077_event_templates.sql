@@ -60,7 +60,7 @@ declare cfg jsonb; e jsonb; new_id uuid; new_rule uuid; b jsonb; ids jsonb:='{}'
 begin
  if not public.app_active() or not public.is_admin() then raise exception 'Accès refusé' using errcode='42501';end if;
  if p_name is null or length(btrim(p_name)) not between 1 and 100 or p_start is null or p_end is null or p_end<p_start or p_end-p_start>3660 or length(coalesce(p_description,''))>3000 or p_mode is null or p_mode not in ('public','private') or p_scoring is null or p_scoring not in ('sum','average') or (p_team_size is not null and p_team_size not between 1 and 10000) or p_listed is null or p_preview is null or p_registration is null then raise exception 'Configuration invalide';end if;
- if p_template in ('multisport','classic','rowing-club','blank','endurance','fitness','team','discovery') then
+ if p_template in ('multisport','classic','sports-club','blank','endurance','fitness','team','discovery') then
   new_id:=public.admin_create_edition_v4(btrim(p_name),p_start,p_end,coalesce(p_description,''),case p_template when 'classic' then 'classic' when 'blank' then 'none' else 'balanced' end,p_template<>'blank',p_template<>'blank',p_template<>'blank',true,p_template<>'blank');
   -- Reuse the established scoring rates, then select sports for the themed drafts.
   -- Deletion triggers remove sport-specific rewards and remap multi-sport references.
