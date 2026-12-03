@@ -6,6 +6,7 @@ import {Glyph,SportIcon,Status} from './ui'
 import {HomeEditor} from './Landing'
 import {BonusAdmin} from './BonusActivities'
 import AutomaticBonusAdmin from './AutomaticBonusAdmin'
+import CollectiveBonusAdmin from './CollectiveBonusAdmin'
 import SuccessAdmin from './SuccessAdmin'
 import {FeatureToggle} from './BonusFeatureToggle'
 import {orderSports} from './sports-order.mjs'
@@ -219,6 +220,7 @@ function BonusManagement({edition, onChange, busy, saveGroup, featureGroup}: Bon
           : error ? <p className="admin-error" role="alert">{error} <button type="button" className="link" onClick={()=>setRetry(v=>v+1)}>Réessayer</button></p>
           : <p role="status">Chargement des sports…</p>}
       </section>
+      {sports&&<section className="bonus-admin-category"><CollectiveBonusAdmin edition={edition} sports={sports} onChange={onChange}/></section>}
       <section className="bonus-admin-category">
         <h3>Bonus de groupe</h3>
         <article className="admin-block">

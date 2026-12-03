@@ -117,6 +117,9 @@ export type TeamDetails = {
   points: number
   weekly_points: number
   members: TeamMember[]
+  collective_bonuses?: import('./collective-bonuses').CollectiveCard[]
+  collective_bonus_points?: number
+  collective_weekly_points?: number
   bonus_progress?: TeamBonusProgress[]
   activity_count?: number
   active_days?: number

@@ -1,6 +1,7 @@
 import {useState} from 'react'
 import {Medal,MedalPicker} from './SuccessMedal'
 import {HonorList} from './RecentSuccesses'
+import CollectiveBonusPanel from './CollectiveBonusPanel'
 import {initials,Progress} from './ui'
 import {teamWeekRows,teamContributions} from './team-statistics.mjs'
 import {addDays} from './profile-statistics.mjs'
@@ -22,7 +23,7 @@ export function TeamCollective({details,week,currentWeek,onWeek,onProfile}:{deta
  {details.activity_count!=null&&<div className="team-collective-metrics">{[[details.activity_count,'Activités'],[details.active_days??0,'Jours actifs'],[details.sports_count??0,'Sports']].map(([n,label])=><div key={label}><strong>{fmt(Number(n))}</strong><small>{label}</small></div>)}</div>}
  {weeks.length>0&&<section className="team-stat-block">
   <h3>Points par semaine</h3>
-  {details.mode==='average'&&<small>Somme des points de tous les membres, avant calcul de la moyenne.</small>}
+  {details.mode==='average'&&<small>Somme des points des membres avant calcul de la moyenne, bonus collectifs compris.</small>}
   <p className="sub">Choisis une semaine pour afficher les résultats de l’équipe.</p>
   <div className="team-week-scroll" tabIndex={0} role="region" aria-label="Semaines du challenge">
    <div className="team-week-bars" style={{minWidth:Math.max(0,weeks.length*58)}}>
@@ -38,9 +39,11 @@ export function TeamCollective({details,week,currentWeek,onWeek,onProfile}:{deta
   </div>
   <div className="team-week-legend"><span><i className="team-week-sport"/>Activités</span><span><i className="team-week-bonus"/>Bonus</span></div>
  </section>}
+ <CollectiveBonusPanel cards={details.collective_bonuses??[]} total={Number(details.collective_bonus_points??0)} weekly={Number(details.collective_weekly_points??0)} onProfile={onProfile}/>
  {details.honors&&details.success_catalog&&<HonorList title="Succès d’équipe" rows={details.honors} catalog={details.success_catalog}/>}
  <section className="team-stat-block">
   <h3>Répartition des points</h3>
+  {Number(details.collective_bonus_points??0)>0&&<small>Points des membres uniquement, sans les bonus collectifs.</small>}
   <div className="team-contribution-tabs" role="group" aria-label="Période de la répartition">
    <button type="button" className="outline" aria-pressed={period==='edition'} onClick={()=>Period('edition')}>Édition</button>
    <button type="button" className="outline" aria-pressed={period==='week'} onClick={()=>Period('week')}>Semaine affichée</button>
