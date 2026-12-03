@@ -84,6 +84,10 @@ const sportPaths:Record<string,ReactNode>={
  circuit:<><path d="M20 10a8 8 0 0 0-13-5L4 8m0-5v5h5M4 14a8 8 0 0 0 13 5l3-3m0 5v-5h-5"/><path d="m13 7-4 6h4l-1 4 4-6h-4z"/></>,
  skate:<><path d="M6 3h8v6l3 3 3 1c1.3.5 2 1.4 2 3v1H4V9l2-6Z"/><path d="M7 8h6M6 11h7M7 17v4m11-4v4M2 21h18q2 0 2-2"/></>,
  ski:<><circle cx="15" cy="4" r="1.8"/><path d="m14 7-5 5 5 3-4 5m-1-8-4 4m9-9 4 4h3m-2-1-3 10M2 19l16 3m-13-1 14 2"/></>,
+ hockey:<><path d="m15 3-8 16H3v2h6l9-18"/><ellipse cx="18" cy="20" rx="3" ry="1.5"/></>,
+ racket:<><ellipse cx="15" cy="8" rx="6" ry="7" transform="rotate(35 15 8)"/><path d="m10 14-7 7m8-16 8 6m-9-2 6 5"/><circle cx="4" cy="5" r="2"/></>,
+ ball:<><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3v18M5.5 5.5q12 6 0 13m13-13q-12 6 0 13"/></>,
+ dance:<><circle cx="13" cy="4" r="2"/><path d="m13 7-2 7-7 6m7-6 7 6M12 8 5 4m7 4 7-5"/></>,
  bolt:paths.bolt,
  activity:paths.activity
 }

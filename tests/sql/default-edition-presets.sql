@@ -20,12 +20,12 @@ insert into public.activities(challenge_id,user_id,rule_id,activity_date,quantit
 select current_setting('test.default_c')::uuid,auth.uid(),r.id,current_setting('test.defaults_today')::date,3 from public.rules r cross join generate_series(1,2) where r.challenge_id=current_setting('test.default_c')::uuid and r.label='Marche';
 insert into public.activities(challenge_id,user_id,rule_id,activity_date,quantity)
 select current_setting('test.default_c')::uuid,auth.uid(),r.id,current_setting('test.defaults_today')::date,10 from public.rules r where r.challenge_id=current_setting('test.default_c')::uuid and r.label in ('Course','Vélo');
-do $$declare j jsonb:=public.my_dashboard_summary(current_setting('test.default_c')::uuid,current_setting('test.defaults_today')::date);begin
+do $$declare j jsonb:=public.participant_profile(current_setting('test.default_c')::uuid,auth.uid(),current_setting('test.defaults_today')::date,0);begin
  if exists(select 1 from jsonb_array_elements(j->'honors') e where e->>'label' in ('Marche ou crève','Triathlète','Ça rame!')) then raise exception 'Premature award: %',j;end if;
 end$$;
 insert into public.activities(challenge_id,user_id,rule_id,activity_date,quantity)
 select current_setting('test.default_c')::uuid,auth.uid(),r.id,current_setting('test.defaults_today')::date,case when r.label='Marche' then 5 when r.label='Aviron' then 1 else 250 end from public.rules r where r.challenge_id=current_setting('test.default_c')::uuid and r.label in ('Marche','Natation','Aviron');
-do $$declare j jsonb:=public.my_dashboard_summary(current_setting('test.default_c')::uuid,current_setting('test.defaults_today')::date);begin
+do $$declare j jsonb:=public.participant_profile(current_setting('test.default_c')::uuid,auth.uid(),current_setting('test.defaults_today')::date,0);begin
  if (select count(*) from jsonb_array_elements(j->'honors') e where e->>'label' in ('Marche ou crève','Triathlète','Ça rame!'))<>3 then raise exception 'New criteria failed: %',j;end if;
  begin perform public.admin_create_edition_v2('Forbidden',current_date,current_date+1,'',true,true,true);raise exception 'Non-admin creation' using errcode='P0002';exception when raise_exception then null;end;
 end$$;

@@ -1,6 +1,6 @@
 # Challenge sportif
 
-Application React / TypeScript / Vite + Supabase PostgreSQL, en français. Version en préparation : 0.8.2.
+Application React / TypeScript / Vite + Supabase PostgreSQL, en français. Version en préparation : 0.8.3.
 
 ## Local
 Node.js 22. Copier .env.example vers .env.local, remplir les variables, puis npm install, npm test, npm run dev et npm run build. Sans configuration Supabase, une page de prévisualisation affiche les barèmes uniquement.
@@ -249,3 +249,6 @@ Préparation du déploiement : [liste de contrôle 0.8.1](docs/release-0.8.1.md)
 
 ## V0.8.2 (DEV)
 061 : options de création d’édition (21 barèmes, jusqu’à 16 succès personnels, jusqu’à 6 succès d’équipe), activées par défaut. Les événements existants ne changent pas. Les succès liés à un sport absent, une série trop longue ou un dimanche absent sont omis. Les nouveaux critères de succès permettent une quantité minimale sur une seule activité ou une activité de chacun des sports choisis dans la période; aucune modification des scores. Appliquer après 060.
+
+## V0.8.3 (DEV)
+062 : preset Équilibré (34 sports, un quota hebdomadaire par sport et 50 % au-delà sans plafond), preset Classique (21 sports, taux historique), ou aucun barème. Préserve les identifiants des sports nécessaires aux succès et n’affecte aucune édition existante. Les valeurs sont une proposition ajustable, pas une équivalence physiologique validée. Appliquer après 061. Une séance ne doit être déclarée que dans une catégorie.
