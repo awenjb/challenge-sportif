@@ -12,7 +12,7 @@ export default function CollectiveBonusPanel({cards,total,weekly,onProfile}:{car
   <div className="collective-bonus-totals"><strong>+{fmt(total)} pts</strong><small>pour l’équipe · +{fmt(weekly)} pts pour la semaine affichée</small></div>
   {show&&<>{!cards.length&&<p className="sub">Aucun bonus collectif visible pour cette semaine.</p>}{cards.map(b=>{
    const sizeOnly=b.criterion==='team_size'
-   const achieved=sizeOnly?Number(b.team_size??b.members.length):b.members.filter(m=>m.complete).length
+   const achieved=sizeOnly?Number(b.team_size??b.members.length):(b.achieved_count??b.members.filter(m=>m.complete).length)
    const required=Number(b.required_members??Math.max(2,b.members.length))
    return <article className="collective-bonus-card" key={b.id+'|'+b.bucket}>
     <div className="section-heading team-section-heading"><h4>{b.title}</h4><strong className="member-bonus-points">+{fmt(Number(b.points))} pts</strong></div>
@@ -23,7 +23,7 @@ export default function CollectiveBonusPanel({cards,total,weekly,onProfile}:{car
     {b.earned_on?<p className="team-bonus-complete"><Glyph name="check" size={16}/> Bonus obtenu le {short(b.earned_on)} · {achieved} membres sur {required} requis</p>:sizeOnly?<div className="collective-bonus-members"><Progress value={achieved} limit={required} label="Taille de l’équipe"/><small>{achieved} / {required} membres inscrits dans l’équipe.</small></div>:<>
      <div className="collective-bonus-members">{b.members.map(m=><div className="collective-bonus-member" key={m.id}>
       <button type="button" className="team-avatar team-avatar-link" title={m.name} aria-label={'Voir le profil de '+m.name} onClick={()=>onProfile(m.id)}>{initials(m.name)}</button>
-      <div><small>{m.name}</small><Progress value={Number(m.progress)} limit={Number(b.threshold)} label={'Progression de '+m.name}/></div><small>{fmt(Math.min(Number(m.progress),Number(b.threshold)))}/{fmt(Number(b.threshold))}</small>{m.complete&&<Glyph name="check" size={17}/>}
+      {m.activity_hidden?<div><small>{m.name} · Progression privée</small></div>:<><div><small>{m.name}</small><Progress value={Number(m.progress)} limit={Number(b.threshold)} label={'Progression de '+m.name}/></div><small>{fmt(Math.min(Number(m.progress),Number(b.threshold)))}/{fmt(Number(b.threshold))}</small>{m.complete&&<Glyph name="check" size={17}/>}</>}
      </div>)}</div>
      <small>{achieved} / {required} membres requis ont rempli la condition.{required>b.members.length?' L’équipe n’a pas assez de membres.':''}</small>
     </>}

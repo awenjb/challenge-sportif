@@ -287,7 +287,22 @@ begin
  if not public.event_can_read(p_challenge) then return null;end if;
  j:=event_private.my_team_details(p_challenge,p_week);
  if j is null then return null;end if;
- return jsonb_set(j,'{members}',(select coalesce(jsonb_agg(case when event_private.can_view_activity(p_challenge,(m->>'id')::uuid) then m else m||jsonb_build_object('activities','[]'::jsonb,'bonus_rows','[]'::jsonb,'group_bonus',0,'qr_bonus',0,'automatic_bonus',0,'activity_hidden',true) end order by ord),'[]'::jsonb) from jsonb_array_elements(j->'members') with ordinality a(m,ord)));
+ j:=jsonb_set(j,'{members}',(select coalesce(jsonb_agg(case when event_private.can_view_activity(p_challenge,(m->>'id')::uuid) then m else m||jsonb_build_object('activities','[]'::jsonb,'bonus_rows','[]'::jsonb,'group_bonus',0,'qr_bonus',0,'automatic_bonus',0,'activity_hidden',true) end order by ord),'[]'::jsonb) from jsonb_array_elements(j->'members') with ordinality a(m,ord)));
+ if jsonb_typeof(j->'bonus_progress')='array' then
+  j:=jsonb_set(j,'{bonus_progress}',(select coalesce(jsonb_agg(b||jsonb_build_object(
+   'reached_count',(select count(*) from jsonb_array_elements(b->'members') m where (m->>'points')::numeric>=(b->>'threshold')::numeric),
+   'all_earned',(select count(*)>=2 and coalesce(bool_and((m->>'earned')::boolean),false) from jsonb_array_elements(b->'members') m),
+   'all_earned_before',(select count(*)>=2 and coalesce(bool_and((m->>'earned_before')::boolean),false) from jsonb_array_elements(b->'members') m),
+   'members',(select coalesce(jsonb_agg(case when event_private.can_view_activity(p_challenge,(m->>'id')::uuid) then m else m||jsonb_build_object('points',null,'earned',null,'earned_before',null,'activity_hidden',true) end order by mo),'[]'::jsonb) from jsonb_array_elements(b->'members') with ordinality z(m,mo))
+  ) order by bo),'[]'::jsonb) from jsonb_array_elements(j->'bonus_progress') with ordinality y(b,bo)));
+ end if;
+ if jsonb_typeof(j->'collective_bonuses')='array' then
+  j:=jsonb_set(j,'{collective_bonuses}',(select coalesce(jsonb_agg(b||jsonb_build_object(
+   'achieved_count',(select count(*) from jsonb_array_elements(b->'members') m where (m->>'complete')::boolean),
+   'members',(select coalesce(jsonb_agg(case when event_private.can_view_activity(p_challenge,(m->>'id')::uuid) then m else m||jsonb_build_object('progress',null,'complete',null,'activity_hidden',true) end order by mo),'[]'::jsonb) from jsonb_array_elements(b->'members') with ordinality z(m,mo))
+  ) order by bo),'[]'::jsonb) from jsonb_array_elements(j->'collective_bonuses') with ordinality y(b,bo)));
+ end if;
+ return j;
 end$$;
 create or replace function public.my_team_timeline(p_challenge uuid) returns jsonb
 language plpgsql stable security definer set search_path='' as $$
@@ -301,5 +316,18 @@ end$$;
 revoke all on function public.scoped_activity_feed(uuid,uuid) from public,anon,authenticated;
 revoke all on function public.participant_profile(uuid,uuid,date,integer),public.my_team_details(uuid,date),public.my_team_timeline(uuid),public.event_feed_page(uuid,text,timestamptz,text,integer),public.set_feed_reaction(uuid,text,text) from public,anon,authenticated;
 grant execute on function public.participant_profile(uuid,uuid,date,integer),public.my_team_details(uuid,date),public.my_team_timeline(uuid),public.event_feed_page(uuid,text,timestamptz,text,integer),public.set_feed_reaction(uuid,text,text) to authenticated;
+create or replace function public.export_my_data() returns jsonb language sql stable security definer set search_path='' as $
+ select jsonb_build_object(
+ 'format_version',5,'exported_at',now(),
+ 'account',jsonb_build_object('id',p.id,'display_name',p.display_name,'email',u.email,'created_at',u.created_at,'last_sign_in_at',u.last_sign_in_at,'suspended',p.suspended,'activity_visibility',p.activity_visibility),
+ 'memberships',(select coalesce(jsonb_agg(jsonb_build_object('challenge_id',m.challenge_id,'challenge',c.name,'team',t.name,'custom_display_name',m.display_name,'display_name',coalesce(m.display_name,p.display_name)) order by c.starts_on,c.id),'[]'::jsonb) from public.memberships m join public.challenges c on c.id=m.challenge_id left join public.teams t on t.id=m.team_id where m.user_id=p.id),
+ 'activities',(select coalesce(jsonb_agg(jsonb_build_object('id',a.id,'challenge_id',a.challenge_id,'date',a.activity_date,'submitted_at',a.submitted_at,'sport',r.label,'unit',r.unit,'quantity',a.quantity,'declared_teammates',a.group_member_ids) order by a.activity_date,a.id),'[]'::jsonb) from public.activities a join public.rules r on r.id=a.rule_id where a.user_id=p.id),
+ 'qr_bonus_claims',(select coalesce(jsonb_agg(jsonb_build_object('challenge_id',b.challenge_id,'date',b.activity_date,'title',e.title,'points',b.points,'claimed_at',b.claimed_at) order by b.activity_date,b.id),'[]'::jsonb) from public.bonus_claims b join public.bonus_events e on e.id=b.event_id where b.user_id=p.id),
+ 'computed_bonuses',(select coalesce(jsonb_agg(to_jsonb(x) order by x.activity_date,x.challenge_id,x.title),'[]'::jsonb) from (select m.challenge_id,b.activity_date,'Bonus de groupe'::text title,b.points from public.memberships m cross join lateral public.scoped_group_bonus_days(m.challenge_id,p.id,null)b where m.user_id=p.id union all select m.challenge_id,b.activity_date,b.title,b.points from public.memberships m cross join lateral public.scoped_automatic_bonus_days(m.challenge_id,p.id,null)b where m.user_id=p.id)x),
+ 'successes',(select coalesce(jsonb_agg(to_jsonb(h)||jsonb_build_object('challenge_id',m.challenge_id) order by h.activity_date,m.challenge_id,h.id),'[]'::jsonb) from public.memberships m cross join lateral public.scoped_successes(m.challenge_id,p.id) h where m.user_id=p.id),
+ 'reactions',(select coalesce(jsonb_agg(jsonb_build_object('challenge_id',r.challenge_id,'entry_id',r.entry_id,'reaction',r.reaction) order by r.challenge_id,r.entry_id),'[]'::jsonb) from public.feed_reactions r where r.user_id=p.id),
+ 'deletion_requested_at',(select d.requested_at from public.account_deletion_requests d where d.user_id=p.id)
+ ) from public.profiles p join auth.users u on u.id=p.id where p.id=auth.uid()
+$;
 notify pgrst,'reload schema';
 commit;
