@@ -26,6 +26,13 @@ do $$declare c uuid:=current_setting('test.bonus_c')::uuid; rid uuid; bid uuid;j
  j:=public.featured_bonuses(c);
  if not exists(select 1 from jsonb_array_elements(j) b where b->>'id'=bid::text and b->'selected_sports' @> '["Yoga","Pilates","Étirements"]'::jsonb) then raise exception 'Featured sports missing: %',j;end if;
 end$$;
+-- Hidden bonuses and unpublished editions must not leak into the participant catalogue.
+select public.admin_save_collective_bonus(current_setting('test.bonus_c')::uuid,null,'Masqué test','','activity_count',null,1,1,current_setting('test.bonus_today')::date,current_setting('test.bonus_today')::date,array[1,2,3,4,5,6,7]::smallint[],'weekly',false);
+select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000002',true);
+do $$begin
+ if jsonb_array_length(public.collective_bonus_catalog(current_setting('test.bonus_c')::uuid))<>0 then raise exception 'Unpublished collective catalogue leaked';end if;
+end$$;
+select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000001',true);
 select public.admin_set_status(current_setting('test.bonus_c')::uuid,'published');
 select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000002',true);
 select public.enroll(current_setting('test.bonus_c')::uuid);

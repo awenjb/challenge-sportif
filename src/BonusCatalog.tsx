@@ -13,14 +13,14 @@ const count=(n:number,s:string)=>fmt(n)+' '+s+(n===1?'':'s')
 function personalCondition(b:AutomaticBonusRule,sports:Sport[]){
  const n=Number(b.threshold??1), labels=(b.selected_rule_ids??[]).map(id=>sports.find(s=>s.id===id)?.label).filter(Boolean).join(', ')
  switch(b.criterion){
- case 'weekly_days':return 'Déclare au moins une activité sportive pendant '+count(n,'jour')+' distincts de la même semaine. Plusieurs activités le même jour ne comptent que pour un jour.'
- case 'streak':return 'Déclare au moins une activité chaque jour pendant '+count(n,'jour')+' consécutifs.'
- case 'weekly_diversity':return 'Déclare au moins une activité dans '+count(n,'sport')+' différents au cours de la même semaine.'
- case 'daily_diversity':return 'Déclare au moins une activité dans '+count(n,'sport')+' différents à la même date. Les sports effectués sur des jours différents ne se cumulent pas pour ce bonus.'
- case 'event_diversity':return 'Déclare au moins une activité dans '+count(n,'sport')+' différents au cours de la période indiquée. Chaque sport ne compte qu’une fois.'
+ case 'weekly_days':return 'Déclare au moins une activité sportive pendant '+count(n,'jour')+(n===1?' distinct':' distincts')+' de la même semaine. Plusieurs activités le même jour ne comptent que pour un jour.'
+ case 'streak':return 'Déclare au moins une activité chaque jour pendant '+count(n,'jour')+(n===1?' consécutif.':' consécutifs.')
+ case 'weekly_diversity':return 'Déclare au moins une activité dans '+count(n,'sport')+(n===1?' différent':' différents')+' au cours de la même semaine.'
+ case 'daily_diversity':return 'Déclare au moins une activité dans '+count(n,'sport')+(n===1?' différent':' différents')+' à la même date. Les sports effectués sur des jours différents ne se cumulent pas pour ce bonus.'
+ case 'event_diversity':return 'Déclare au moins une activité dans '+count(n,'sport')+(n===1?' différent':' différents')+' au cours de la période indiquée. Chaque sport ne compte qu’une fois.'
  case 'weekly_points':return 'Accumule au moins '+fmt(n)+' points sportifs au cours de la même semaine, sans compter les bonus.'
  case 'team_points':return 'Chaque membre de ton équipe doit accumuler au moins '+fmt(n)+' points sportifs au cours de la même semaine, sans compter les bonus. Minimum deux membres. Les points du bonus sont attribués à chacun.'
- case 'weekly_quotas':case 'half_quotas':return 'Atteins '+(b.criterion==='half_quotas'?'au moins la moitié (50 %)':'la totalité (100 %)')+' du quota hebdomadaire de '+count(n,'sport')+' différents. Les quantités s’additionnent par sport du lundi au dimanche.'
+ case 'weekly_quotas':case 'half_quotas':return 'Atteins '+(b.criterion==='half_quotas'?'au moins la moitié (50 %)':'la totalité (100 %)')+' du quota hebdomadaire de '+count(n,'sport')+(n===1?' différent':' différents')+'. Les quantités s’additionnent par sport du lundi au dimanche.'
  case 'selected_count':return 'Déclare '+count(n,'activité')+' parmi les sports admissibles dans la même semaine. Les activités peuvent appartenir au même sport.'+(labels?' Sports admissibles : '+labels+'.':'')
  default:return 'Déclare au moins une activité '+(b.sport?'de '+b.sport:'sportive, peu importe le sport')+(Number(b.min_quantity)>0?' et cumule au moins '+fmt(Number(b.min_quantity))+' '+(b.unit??'')+' dans la journée':'')+'.'+(b.weekdays.length!==7?' Jour(s) admissible(s) : '+schedule(b.weekdays)+'.':'')
  }
@@ -31,12 +31,12 @@ function personalFrequency(b:AutomaticBonusRule){
  if(!b.criterion||b.criterion==='activity')return b.weekdays.length===1?'Une fois par semaine, le '+schedule(b.weekdays):'Une fois par jour admissible'
  return 'Une fois par semaine (lundi au dimanche)'
 }
-export default function BonusCatalog({automatic,collective,qr,sports,groupPoints,groupMinimum,groupLimit,today,closed,ready}:{automatic:AutomaticBonusRule[];collective:CollectiveOffer[];qr:QRBonusOffer[];sports:Sport[];groupPoints:number;groupMinimum:number;groupLimit:number;today:string;closed:boolean;ready:boolean}){
+export default function BonusCatalog({automatic,collective,qr,sports,groupPoints,groupMinimum,groupLimit,today,closed,ready,loading}:{automatic:AutomaticBonusRule[];collective:CollectiveOffer[];qr:QRBonusOffer[];sports:Sport[];groupPoints:number;groupMinimum:number;groupLimit:number;today:string;closed:boolean;ready:boolean;loading:boolean}){
  const active=automatic.filter(b=>b.enabled&&b.ends_on>=today)
  const offer=(kind:string,icon:'bolt'|'team'|'check',title:string,points:number,team=false)=> <div className="bonus-offer-heading"><span className="bonus-offer-icon"><Glyph name={icon} size={19}/></span><div><small>{kind}</small><h3>{title}</h3></div><strong>+{fmt(Number(points))} pts{team&&<small>équipe</small>}</strong></div>
  return <div className="bonus-catalog" id="bonus-catalog"><h2 id="bonus-catalog-heading" tabIndex={-1} className="section-title section-title-gold"><Glyph name="bolt"/>Bonus possibles</h2>{closed?<p>Cette édition n’est plus ouverte aux nouveaux bonus.</p>:<>
  <p>Les bonus personnels et de groupe s’ajoutent à ton score individuel. Les bonus collectifs s’ajoutent une seule fois au score de l’équipe. Les semaines commencent le lundi; les bonus peuvent se cumuler.</p>
- {!ready&&<p className="sub" role="status">Chargement des autres bonus…</p>}
+ {loading&&<p className="sub" role="status">Chargement des autres bonus…</p>}
  {ready&&groupPoints<=0&&!active.length&&!qr.length&&!collective.length?<p>Aucun bonus disponible actuellement.</p>:<>
  {(groupPoints>0||active.length>0||qr.length>0)&&<><h3 className="bonus-category-title">Bonus individuels</h3><div className="bonus-catalog-grid">
  {groupPoints>0&&<article className="bonus-offer">{offer('Groupe','team','Bonus de groupe',groupPoints)}<p className="bonus-condition">Déclare une activité avec au moins {groupMinimum} autre{groupMinimum===1?'':'s'} coéquipier{groupMinimum===1?'':'s'} (au moins {groupMinimum+1} personnes au total). Sélectionne les coéquipiers présents lors de la déclaration.</p><p><strong>Fréquence :</strong> {groupLimit} fois au maximum par semaine, un bonus par jour. Chaque participant admissible reçoit ses points.</p></article>}
