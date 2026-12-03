@@ -6,7 +6,7 @@ language sql immutable set search_path='' as $$
  values
  ('Course','km',1::numeric,50::numeric,1),
  ('Natation','m',200::numeric,10000::numeric,2),
- ('Marche','km',1::numeric,25::numeric,3),
+ ('Marche','km',1::numeric,30::numeric,3),
  ('Vélo','km',2.5::numeric,125::numeric,4),
  ('Randonnée','km',0.75::numeric,30::numeric,5),
  ('Aviron','km',1.5::numeric,75::numeric,6),
