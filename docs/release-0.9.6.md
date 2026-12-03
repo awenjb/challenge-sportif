@@ -1,0 +1,7 @@
+# V0.9.6
+
+Bibliothèque intégrée : multisport (configuration actuelle inchangée), classique, Club d’aviron (base multisport provisoire, à définir ensemble), personnalisé (sans barèmes prédéfinis). Les modèles enregistrés sont des copies indépendantes de configuration, sans données de participants, équipes, activités, codes d’invitation ou anciens jetons QR. Le brouillon reste entièrement modifiable. Les modèles personnalisés peuvent être remplacés ou supprimés sans affecter les événements existants.
+
+Assistant en cinq étapes : choix du modèle, informations, identité, fonctionnement, vérification, puis édition des barèmes et récompenses dans le brouillon. Tous les modules de bonus restent accessibles. Six palettes prédéfinies, devise et emblème; couleurs fonctionnelles inchangées. Pas de téléversement de bannière ni couleurs libres à ce stade. Contrôles de base et avertissements sur les tailles d’équipe et dates; pas de preuve exhaustive de faisabilité des succès.
+
+Migration 077 après 076. Publication bloquée tant que le schéma n’est pas à 77. Vérifier visuellement l’interface avant déploiement.
