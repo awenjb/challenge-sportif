@@ -12,8 +12,8 @@ create or replace function event_private.decorate_feed(p_challenge uuid,p_rows j
  counts as (select r.entry_id,count(*) filter(where r.reaction='flame') flame,count(*) filter(where r.reaction='clap') clap,
  count(*) filter(where r.reaction='strength') strength,max(r.reaction) filter(where r.user_id=p_user) mine
  from public.feed_reactions r join entries e on e.item->>'id'=r.entry_id where r.challenge_id=p_challenge group by r.entry_id)
- select coalesce(jsonb_agg(e.item||jsonb_build_object('reactions',jsonb_build_object('flame',coalesce(c.flame,0),'clap',coalesce(c.clap,0),'strength',coalesce(c.strength,0),'mine',c.mine)) order by e.ordinality),'[]'::jsonb)
- from entries e left join counts c on c.entry_id=e.item->>'id'
+ select coalesce(jsonb_agg(e.item||s.extra||jsonb_build_object('reactions',jsonb_build_object('flame',coalesce(c.flame,0),'clap',coalesce(c.clap,0),'strength',coalesce(c.strength,0),'mine',c.mine)) order by e.ordinality),'[]'::jsonb)
+ from entries e join scored s on s.ordinality=e.ordinality left join counts c on c.entry_id=e.item->>'id'
 $$;
 revoke all on function event_private.decorate_feed(uuid,jsonb,uuid) from public,anon,authenticated;
 create or replace function public.event_feed_page(p_challenge uuid,p_filter text default 'all',p_before timestamptz default null,p_before_id text default null,p_limit integer default 12) returns jsonb
