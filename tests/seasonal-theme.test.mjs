@@ -41,7 +41,8 @@ test('calendar updates when tab stays open or resumes; listeners cleaned up',()=
  w.clearInterval=id=>{assert.equal(id,9);cleared=true}
  const dates=[]
  const stop=watchTorontoDate({window:w,document:d,onDate:x=>dates.push(x),now:()=>current})
- current=new Date('2026-12-24T05:00:00Z');tick()
+ tick();w.dispatchEvent(new Event('focus'));d.dispatchEvent(new Event('visibilitychange'))
+ current=new Date('2026-12-24T05:00:00Z');tick();tick();w.dispatchEvent(new Event('focus'))
  current=new Date('2026-12-25T05:00:00Z');w.dispatchEvent(new Event('focus'))
  current=new Date('2026-12-26T05:00:00Z');d.dispatchEvent(new Event('visibilitychange'))
  assert.deepEqual(dates,['2026-12-23','2026-12-24','2026-12-25','2026-12-26'])

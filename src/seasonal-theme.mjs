@@ -13,9 +13,10 @@ export function effectiveEventTheme(saved,date){
  return festiveTheme(date)??saved??'original'
 }
 // No server calls. Refresh immediately on return to a suspended tab, and at most
-// one minute after midnight in an open tab. React ignores unchanged date values.
+// one minute after midnight in an open tab. Only notify consumers when the civil date changes.
 export function watchTorontoDate({window,document,onDate,now=()=>new Date()}){
- const update=()=>onDate(torontoDate(now()))
+ let lastDate
+ const update=()=>{const date=torontoDate(now());if(date!==lastDate){lastDate=date;onDate(date)}}
  update()
  const timer=window.setInterval(update,60000)
  window.addEventListener('focus',update)

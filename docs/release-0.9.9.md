@@ -1,3 +1,6 @@
 # V0.9.9
 
 Les palettes Halloween (31 octobre) et Noël (24 et 25 décembre) remplacent temporairement la palette affichée sur le site, les événements, les cartes du portail et les invitations. Les dates suivent le fuseau America/Toronto chaque année. Le retour à la palette enregistrée est automatique, sans écriture en base et sans changement du style, du mode clair/sombre ou des emblèmes. L’aperçu d’administration montre la palette choisie, et un texte explique la priorité temporaire des fêtes. Le calendrier est vérifié localement toutes les minutes et au retour sur l’onglet ; aucune requête réseau additionnelle. Le thème Aviron (Régate) est disponible dans le choix de palettes : bleu marine, bleu bassin, bleu lac, écume, bouées rouges, vagues, double et quatre de couple avec deux rames latérales par rameur, médaille et ligne d’arrivée. Aucun logo universitaire. La migration 079 étend uniquement la contrainte de palette et le numéro de schéma ; appliquer avant publication.
+
+
+Harmonisation typographique des quatre styles : une pile système commune, chiffres droits et alignés pour Carnet, chiffres à chasse fixe pour les données Chrono, aperçus cohérents et aucun téléchargement de police. Le suivi du calendrier ignore les notifications de date identiques ; le test de contraste identifie précisément chaque palette, y compris Aviron.
