@@ -1,11 +1,11 @@
 :root{
- color-scheme:light;--bg:#f5f3ee;--surface:#fffefa;--surface-2:#f7f5ef;--ink:#162a3b;--muted:#52616a;--line:#dedfd5;--brand:#0b695d;--brand-ink:#fff;--brand-soft:#e1f2ee;--focus:#b36a00;--danger:#a12d34;--danger-bg:#fff1f2;--danger-line:#e3b5b9;--hero:#12374a;--hero-text:#fff;--hero-muted:#c0e1de;--shadow:0 5px 18px #26382f09;--hero-end:#175c59;--reward:#80501c;--reward-bg:#fbe8cc;--reward-line:#d8ac72;--sun:#f5bf72;--sun-ink:#162a3b;--quota-bg:#e6f0e8;--gold:#8b5c07;--gold-bg:#fff2cc;--silver:#53697b;--silver-bg:#e9eff3;--bronze:#875138;--bronze-bg:#f5e5d8;--radius:18px
+ color-scheme:light;--font-ui:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;--font-data:ui-monospace,SFMono-Regular,Consolas,"Liberation Mono",monospace;--bg:#f5f3ee;--surface:#fffefa;--surface-2:#f7f5ef;--ink:#162a3b;--muted:#52616a;--line:#dedfd5;--brand:#0b695d;--brand-ink:#fff;--brand-soft:#e1f2ee;--focus:#b36a00;--danger:#a12d34;--danger-bg:#fff1f2;--danger-line:#e3b5b9;--hero:#12374a;--hero-text:#fff;--hero-muted:#c0e1de;--shadow:0 5px 18px #26382f09;--hero-end:#175c59;--reward:#80501c;--reward-bg:#fbe8cc;--reward-line:#d8ac72;--sun:#f5bf72;--sun-ink:#162a3b;--quota-bg:#e6f0e8;--gold:#8b5c07;--gold-bg:#fff2cc;--silver:#53697b;--silver-bg:#e9eff3;--bronze:#875138;--bronze-bg:#f5e5d8;--radius:18px
 }
 :root[data-theme=dark]{
  color-scheme:dark;--bg:#101d29;--surface:#172838;--surface-2:#203445;--ink:#eaf2f6;--muted:#aabdc9;--line:#334b5c;--brand:#70d9c2;--brand-ink:#10372f;--brand-soft:#193f3d;--focus:#ffc068;--danger:#ffb7bd;--danger-bg:#42262c;--danger-line:#74414a;--hero:#15483f;--hero-text:#f2fff9;--hero-muted:#c4e6de;--shadow:0 5px 18px #0002;--hero-end:#196057;--reward:#f5bf72;--reward-bg:#423625;--reward-line:#856338;--sun:#f5bf72;--sun-ink:#162a3b;--quota-bg:#193f3d;--gold:#ffda82;--gold-bg:#503f1e;--silver:#d6e4ed;--silver-bg:#324654;--bronze:#f6c2a4;--bronze-bg:#4b332d
 }
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--font-ui)}
 header{background:var(--surface);border-bottom:1px solid var(--line)}
 .header-inner{max-width:1160px;margin:auto;padding:14px 24px;display:flex;align-items:center;justify-content:space-between;gap:16px}
 .brand{display:flex;align-items:center;gap:10px;min-width:0}.brand-mark{width:42px;height:42px;display:grid;place-items:center;flex:none;background:var(--brand);color:var(--brand-ink);border-radius:13px}.brand-text{font-weight:850;letter-spacing:-.045em;font-size:1.25rem;line-height:1.1}.brand-text>span{color:var(--brand)}.brand-text small{display:block;color:var(--muted);font-size:.58rem;letter-spacing:.12em;font-weight:750;margin-top:5px}.header-actions{display:flex;align-items:center;gap:6px;flex:none}.icon-button{padding:10px;min-width:44px;min-height:44px}
@@ -15,7 +15,7 @@ section{background:var(--surface);border:1px solid var(--line);border-radius:var
 .hero{background:var(--hero);color:var(--hero-text);border-color:transparent}.hero small,.hero p{color:var(--hero-muted)}.hero h1{font-size:clamp(2.2rem,5vw,3.5rem);margin:12px 0}.hero-action{background:#e5fff4;color:#10443a;margin:10px 0 0}
 .toolbar{display:flex;align-items:end;justify-content:space-between;gap:20px;margin-bottom:16px}.toolbar h1{margin:7px 0 5px}.toolbar .sub{margin:0}.edition-picker{min-width:240px;max-width:360px;margin:0}.main-nav{display:flex;flex-wrap:wrap;gap:4px;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:5px;margin-bottom:22px;box-shadow:var(--shadow)}.main-nav button{flex:1;justify-content:center;white-space:nowrap;background:transparent;color:var(--muted);margin:0;padding:12px 9px;min-height:48px;gap:7px}.main-nav button.selected,.admin-nav button.selected{color:var(--brand);background:var(--brand-soft);font-weight:750}.main-nav button:hover,.admin-nav button:hover{background:var(--surface-2)}
 .challenge-heading{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:20px 0 12px}.challenge-heading h2{font-size:1.45rem;margin-bottom:4px}.challenge-heading p{color:var(--muted);display:flex;align-items:center;gap:6px;margin:0;font-size:.88rem}.status-chip,.count-chip{display:inline-flex;align-items:center;gap:7px;padding:5px 10px;background:var(--surface-2);border:1px solid var(--line);border-radius:99px;white-space:nowrap;font-size:.78rem;font-weight:750}.status-dot{width:7px;height:7px;border-radius:50%;background:currentColor}.status-chip.published{color:var(--brand);background:var(--brand-soft);border-color:transparent}.status-chip.draft{color:var(--gold);background:var(--gold-bg);border-color:transparent}.status-chip.inactive{color:var(--muted)}
-.metrics{display:grid;grid-template-columns:1.55fr 1fr 1fr;gap:14px;margin:16px 0}.metrics section{margin:0;min-width:0}.metric-top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:14px}.metric-top small{font-size:.7rem;letter-spacing:.07em;font-weight:800}.metric-card .metric-top svg{color:var(--brand)}.score-value,.metric-value{font-weight:850;letter-spacing:-.055em;line-height:1.1;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}.score-value{font-size:clamp(2.3rem,5vw,3.7rem)}.metric-value{font-size:clamp(1.9rem,4vw,2.75rem);color:var(--brand)}.score-value span,.metric-value span{font-size:.42em;font-weight:650;letter-spacing:0}.metric-card p,.score-card p{margin-top:8px;font-size:.9rem}.metric-card p{color:var(--muted)}.metric-card h2{overflow-wrap:anywhere;margin-top:12px}
+.metrics{display:grid;grid-template-columns:1.55fr 1fr 1fr;gap:14px;margin:16px 0}.metrics section{margin:0;min-width:0}.metric-top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:14px}.metric-top small{font-size:.7rem;letter-spacing:.07em;font-weight:800}.metric-card .metric-top svg{color:var(--brand)}.score-value,.metric-value{font-weight:850;letter-spacing:-.055em;line-height:1.1;font-variant-numeric:tabular-nums lining-nums;overflow-wrap:anywhere}.score-value{font-size:clamp(2.3rem,5vw,3.7rem)}.metric-value{font-size:clamp(1.9rem,4vw,2.75rem);color:var(--brand)}.score-value span,.metric-value span{font-size:.42em;font-weight:650;letter-spacing:0}.metric-card p,.score-card p{margin-top:8px;font-size:.9rem}.metric-card p{color:var(--muted)}.metric-card h2{overflow-wrap:anywhere;margin-top:12px}
 .auth{max-width:480px;margin:55px auto;padding:32px}.auth-kicker{display:flex;align-items:center;gap:7px;color:var(--brand);font-size:.7rem;font-weight:800;letter-spacing:.09em;margin-bottom:18px}.auth form>button{width:100%;justify-content:center;margin:15px 0}.links{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px}
 .fields{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}label{display:flex;flex-direction:column;gap:5px;margin:10px 0;font-weight:650;font-size:.86rem;min-width:0}input,select{width:100%;min-width:0;padding:11px 12px;border:1px solid var(--line);background:var(--surface);border-radius:9px;font:inherit;color:var(--ink);min-height:44px}input::placeholder{color:var(--muted)}button{display:inline-flex;align-items:center;justify-content:center;gap:7px;font:inherit;font-size:.9rem;font-weight:700;border:1px solid transparent;border-radius:9px;background:var(--brand);color:var(--brand-ink);padding:10px 15px;cursor:pointer;margin:3px;min-height:42px;line-height:1.35}button svg{flex:none}button:hover:not(:disabled){filter:brightness(.96)}button:disabled{opacity:.5;cursor:not-allowed}button.outline{background:transparent;border-color:var(--line);color:var(--ink)}button.link,.links button{background:transparent;color:var(--brand);padding:6px;min-height:36px}.danger{color:var(--danger)!important}input:focus-visible,button:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
 table{width:100%;border-collapse:collapse;text-align:left;font-size:.9rem}th,td{padding:12px 10px;border-bottom:1px solid var(--line);vertical-align:middle}th{background:var(--surface-2);font-size:.75rem;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}td{overflow-wrap:anywhere}tbody tr:last-child td{border-bottom:0}.scroll{overflow-x:auto;max-width:100%}.notice{padding:14px;background:var(--brand-soft);border:1px solid var(--line);border-radius:10px;color:var(--ink)}.notice p{margin:5px 0}.sub{color:var(--muted);margin-top:12px}footer{text-align:center;color:var(--muted);font-size:.8rem;padding:25px}hr{border:0;border-top:1px solid var(--line);margin:24px 0}
@@ -79,7 +79,7 @@ tr.bonus-earned-row>td{background:var(--brand-soft)}tr.bonus-earned-row>td:first
 /* V0.5 — Sport & esprit d'équipe.
    Navy and forest teal retain the original identity; warm cream and sunshine
    distinguish rewards from progress. All surfaces use light/dark theme tokens. */
-body{font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+body{font-family:var(--font-ui)}
 header{box-shadow:0 3px 16px #172f4207}
 .brand-mark{background:linear-gradient(145deg,var(--brand),var(--hero));color:#fff}
 :root[data-theme=dark] .brand-mark{background:var(--brand);color:var(--brand-ink)}
@@ -989,7 +989,7 @@ button.team-avatar-link:focus-visible{outline-offset:2px}
 .event-style-mini[data-event-style="signature"],.event-style-mini[data-event-style="signature"] i{border-radius:5px}
 @media(max-width:640px){.event-app[data-event-style="signature"] .score-card{padding:18px}.event-app[data-event-style="signature"] .main-nav button{gap:5px;font-size:.76rem}.event-app[data-event-style="signature"] .score-value{font-size:clamp(2.6rem,11vw,4rem)}}
 /* Chrono: race board, lane markings, high-contrast performance hierarchy. */
-.event-app[data-event-style="chrono"]{--radius:3px;--chrono-mono:ui-monospace,SFMono-Regular,Consolas,monospace}
+.event-app[data-event-style="chrono"]{--radius:3px;--chrono-mono:var(--font-data)}
 .event-app[data-event-style="chrono"]>header{background:var(--hero);border-top:4px solid var(--design-accent);color:var(--hero-text)}
 .event-app[data-event-style="chrono"]>header :is(.brand-text,.brand-text>span,.brand-text small,.header-edition>span){color:var(--hero-text)}
 .event-app[data-event-style="chrono"]>header .header-actions button{color:var(--hero-text);border-color:#ffffff55}
@@ -1015,12 +1015,14 @@ button.team-avatar-link:focus-visible{outline-offset:2px}
 .event-app[data-event-style="chrono"] .metric-week button.outline{justify-self:start;color:var(--hero-text);border-color:#ffffff55;margin:8px 0 0}
 .event-app[data-event-style="chrono"] .score-card{grid-column:span 2;border-top-color:var(--design-accent)}
 .event-app[data-event-style="chrono"] .score-card::before{background:repeating-linear-gradient(115deg,transparent 0 24px,#ffffff13 24px 26px,transparent 26px 48px);mask-image:none}
-.event-app[data-event-style="chrono"] :is(.score-value,.metric-value,.rank-num,.podium-position,.ranking-table .rank-number,.chrono-gap-board strong){font-family:var(--chrono-mono,monospace);letter-spacing:-.055em;font-variant-numeric:tabular-nums}
+.event-app[data-event-style="chrono"] :is(.score-value,.metric-value,.rank-num,.podium-position,.ranking-table td.rank-number,.chrono-gap-board strong){font-family:var(--chrono-mono,monospace);letter-spacing:-.025em;font-variant-numeric:tabular-nums lining-nums}
 .event-app[data-event-style="chrono"] .score-value{font-size:clamp(2.5rem,5vw,4rem)}
 .event-app[data-event-style="chrono"] :is(.section-title,.profile-statistics-title){border-radius:0;border-left:5px solid var(--brand);text-transform:uppercase;font-size:.92rem;letter-spacing:.045em}
 .event-app[data-event-style="chrono"] :is(button:not(.link),input,select,textarea,.rank-num,.podium-position){border-radius:2px}
 .event-app[data-event-style="chrono"] .event-style-header{border-radius:2px;border-left:5px solid var(--design-accent);gap:7px}
-.event-app[data-event-style="chrono"] .event-style-header-line{font-family:var(--chrono-mono,monospace)}
+.event-app[data-event-style="chrono"] .event-style-header-line{font-family:var(--font-ui)}
+.event-app[data-event-style="chrono"] .event-style-header-line>span{font-family:var(--font-data);font-variant-numeric:tabular-nums}
+.event-app[data-event-style="chrono"] :is(.score-value,.metric-value)>span{font-family:var(--font-ui);letter-spacing:0}
 .event-app[data-event-style="chrono"] .chrono-remaining{color:var(--hero-muted);font-size:.76rem}
 .event-app[data-event-style="chrono"] .event-style-day-track span{height:6px;transform:skewX(-12deg)}
 .event-app[data-event-style="chrono"] .podium{align-items:stretch;gap:6px}
@@ -1039,7 +1041,7 @@ button.team-avatar-link:focus-visible{outline-offset:2px}
 .chrono-gap-board{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin:8px 0 14px}
 .chrono-gap-board>div{background:var(--surface-2);border:1px solid var(--line);border-top:3px solid var(--brand);padding:10px;display:grid;gap:3px;min-width:0}
 .chrono-gap-board small{font-size:.67rem;font-weight:750;text-transform:uppercase;letter-spacing:.04em}
-.chrono-gap-board strong{font:850 clamp(.95rem,2.8vw,1.4rem)/1.15 ui-monospace,SFMono-Regular,Consolas,monospace;color:var(--brand);overflow-wrap:anywhere}
+.chrono-gap-board strong{font:850 clamp(.95rem,2.8vw,1.4rem)/1.15 var(--font-data);color:var(--brand);overflow-wrap:anywhere}
 .chrono-gap-board span{font-size:.72rem;color:var(--muted);overflow-wrap:anywhere}
 .event-identity-preview[data-event-style="chrono"],.event-theme-scope[data-event-style="chrono"].event-portal-card,.event-design-preview[data-event-style="chrono"]{border-radius:2px}
 .event-identity-preview[data-event-style="chrono"]{border-bottom:4px solid var(--event-accent);background-image:repeating-linear-gradient(115deg,transparent 0 24px,#ffffff14 24px 26px,transparent 26px 48px)}
@@ -1048,17 +1050,18 @@ button.team-avatar-link:focus-visible{outline-offset:2px}
 .event-design-preview[data-event-style="chrono"] .event-preview-nav>span:first-child{background:var(--design-accent);color:#162a3b}
 .event-design-preview[data-event-style="chrono"] .event-preview-metrics{grid-template-columns:repeat(3,minmax(0,1fr))}
 .event-design-preview[data-event-style="chrono"] .event-preview-metrics>div{border-radius:2px;border-top:3px solid var(--brand)}
-.event-design-preview[data-event-style="chrono"] .event-preview-metrics strong{font-family:ui-monospace,monospace}
+.event-design-preview[data-event-style="chrono"] .event-preview-metrics strong{font-family:var(--font-data);font-variant-numeric:tabular-nums lining-nums}
 .event-design-preview[data-event-style="chrono"] .event-preview-rank{grid-column:1/-1;grid-row:1;background:var(--hero);color:var(--hero-text);border-top:0;border-left:5px solid var(--design-accent)}
 .event-design-preview[data-event-style="chrono"] .event-preview-rank small{color:var(--hero-muted)}
 .event-design-preview[data-event-style="chrono"] .event-preview-rank strong{font-size:2.5rem}
 .event-design-preview[data-event-style="chrono"] .event-preview-score{grid-column:span 2}
 /* Carnet: playful exercise notebook, without external fonts or animated decorations. */
-.event-app[data-event-style="journal"],.event-design-preview[data-event-style="journal"]{--radius:13px;--journal-writing:"Comic Sans MS","Chalkboard SE","Segoe Print","Bradley Hand",cursive;--journal-grid:color-mix(in srgb,var(--brand) 12%,transparent);--journal-margin:color-mix(in srgb,var(--brand) 28%,transparent);--journal-paper:var(--surface);--journal-sticker:var(--brand-soft)}
+.event-app[data-event-style="journal"],.event-design-preview[data-event-style="journal"]{--radius:13px;--journal-writing:var(--font-ui);--journal-grid:color-mix(in srgb,var(--brand) 12%,transparent);--journal-margin:color-mix(in srgb,var(--brand) 28%,transparent);--journal-paper:var(--surface);--journal-sticker:var(--brand-soft)}
 .event-app[data-event-style="journal"]{background-color:var(--event-page-bg,var(--bg));background-image:linear-gradient(var(--journal-grid) 1px,transparent 1px),linear-gradient(90deg,var(--journal-grid) 1px,transparent 1px);background-size:24px 24px}
 .event-app[data-event-style="journal"]>header{background:var(--surface);border-top:4px solid var(--brand);border-bottom:2px dashed var(--line)}
 .event-app[data-event-style="journal"]>header .brand-mark{border-radius:14px 10px 13px 9px}
-.event-app[data-event-style="journal"] :is(h1,h2,.score-value,.metric-value,.team-score){font-family:var(--journal-writing);letter-spacing:-.025em;font-weight:750}
+.event-app[data-event-style="journal"] :is(h1,h2){font-family:var(--font-ui);letter-spacing:-.025em;font-weight:750;font-style:normal}
+.event-app[data-event-style="journal"] :is(.score-value,.metric-value,.team-score){font-family:var(--font-ui);letter-spacing:-.035em;font-weight:850;font-style:normal;font-variant-numeric:tabular-nums lining-nums}
 .event-app[data-event-style="journal"] :is(h1,h2){line-height:1.25}
 .event-app[data-event-style="journal"] .member-toolbar-intro h1{display:inline-block;background:linear-gradient(transparent 68%,var(--brand-soft) 68%);padding-inline:3px}
 .event-app[data-event-style="journal"] .main-nav{box-shadow:none;border:0;border-bottom:2px solid var(--brand);border-radius:0;background:transparent;gap:5px;padding:0}
@@ -1089,7 +1092,7 @@ button.team-avatar-link:focus-visible{outline-offset:2px}
 .event-app[data-event-style="journal"] .sport-progress{border-style:dashed;border-radius:12px}
 .event-app[data-event-style="journal"] .progress-track{height:9px}
 .event-app[data-event-style="journal"] .podium-card{border-width:2px;border-style:dashed;box-shadow:2px 3px 0 var(--line)}
-.event-app[data-event-style="journal"] .podium-position{border-radius:45% 55% 48% 52%;transform:rotate(-6deg);font-family:var(--journal-writing);font-size:1.25rem}
+.event-app[data-event-style="journal"] .podium-position{border-radius:45% 55% 48% 52%;transform:rotate(-6deg);font-family:var(--font-ui);font-variant-numeric:tabular-nums lining-nums;font-size:1.25rem}
 .event-app[data-event-style="journal"] .dashboard-achievement{border-style:dashed;border-radius:13px;box-shadow:2px 3px 0 var(--line)}
 .event-app[data-event-style="journal"] .achievement-icon{transform:rotate(-6deg);border-radius:50%;border:1px dashed currentColor}
 .event-app[data-event-style="journal"] .medal-collection .medal-info-trigger{border-radius:14px 10px 13px 10px}
@@ -1097,25 +1100,25 @@ button.team-avatar-link:focus-visible{outline-offset:2px}
 .event-app[data-event-style="journal"] .team-identity{border-top:3px dashed var(--brand)}
 .event-app[data-event-style="journal"] .team-motto{font-style:italic}
 .event-app[data-event-style="journal"] .event-style-header{background:var(--surface);color:var(--brand);border:1px solid var(--line);border-left:4px solid var(--brand);box-shadow:2px 3px 0 var(--line);border-radius:12px}
-.event-app[data-event-style="journal"] .event-style-header-line strong{font-family:var(--journal-writing);font-weight:750;text-transform:none;letter-spacing:0;font-size:1rem}
+.event-app[data-event-style="journal"] .event-style-header-line strong{font-family:var(--journal-writing);font-style:italic;font-weight:650;text-transform:none;letter-spacing:0;font-size:1rem}
 .event-app[data-event-style="journal"] .event-style-header-line span{color:var(--muted)}
 .event-app[data-event-style="journal"] .event-style-day-track{display:grid;grid-template-columns:repeat(auto-fit,minmax(15px,1fr));gap:4px}
 .event-app[data-event-style="journal"] .event-style-day-track>span{height:20px;display:grid;place-items:center;border:1px dashed var(--line);background:var(--surface-2);border-radius:4px}
 .event-app[data-event-style="journal"] .event-style-day-track>span.elapsed{background:var(--brand-soft);color:var(--brand);border-color:var(--brand);border-style:solid}
 .event-app[data-event-style="journal"] .event-style-day-track>span>span{background:none;height:auto;font-size:.85rem;line-height:1;font-weight:800}
 .event-identity-preview[data-event-style="journal"]{border-radius:12px;border-bottom:3px dashed var(--event-accent);background-image:linear-gradient(#ffffff0c 1px,transparent 1px),linear-gradient(90deg,#ffffff0c 1px,transparent 1px);background-size:20px 20px}
-.event-identity-preview[data-event-style="journal"] h3{font-family:"Comic Sans MS","Chalkboard SE","Segoe Print","Bradley Hand",cursive}
+.event-identity-preview[data-event-style="journal"] h3{font-family:var(--font-ui);font-weight:750;font-style:normal}
 .event-theme-scope[data-event-style="journal"].event-portal-card{border-radius:13px;box-shadow:2px 3px 0 var(--line)}
 .event-design-preview[data-event-style="journal"]{background-image:linear-gradient(var(--journal-grid) 1px,transparent 1px),linear-gradient(90deg,var(--journal-grid) 1px,transparent 1px);background-size:20px 20px}
 .event-design-preview[data-event-style="journal"] .event-preview-nav{border-bottom:2px solid var(--brand);gap:3px}
 .event-design-preview[data-event-style="journal"] .event-preview-nav>span{border-radius:8px 8px 0 0;border:1px solid var(--line);border-bottom:0}
-.event-design-preview[data-event-style="journal"] .event-preview-metrics strong{font-family:var(--journal-writing)}
+.event-design-preview[data-event-style="journal"] .event-preview-metrics strong{font-family:var(--font-ui);font-weight:850;font-variant-numeric:tabular-nums lining-nums;font-style:normal}
 .event-design-preview[data-event-style="journal"] .event-preview-metrics{grid-template-columns:1fr 1fr}
 .event-design-preview[data-event-style="journal"] .event-preview-metrics>div{border:1px solid var(--line);box-shadow:2px 2px 0 var(--line)}
 .event-design-preview[data-event-style="journal"] .event-preview-score{grid-column:1/-1;background:repeating-linear-gradient(0deg,var(--surface) 0 23px,var(--journal-grid) 23px 24px),var(--surface);color:var(--brand);border-left:4px solid var(--brand)}
 .event-design-preview[data-event-style="journal"] .event-preview-score small{color:var(--brand)}
 .event-design-preview[data-event-style="journal"] .event-preview-entry{border-bottom:1px dashed var(--line);border-radius:5px}
-.journal-preview-note{font-family:"Comic Sans MS","Chalkboard SE","Segoe Print",cursive;font-weight:700;color:var(--brand);background:var(--brand-soft);padding:6px 8px;border-radius:5px;display:flex;gap:8px;align-items:center}
+.journal-preview-note{font-family:var(--font-ui);font-style:italic;font-weight:650;color:var(--brand);background:var(--brand-soft);padding:6px 8px;border-radius:5px;display:flex;gap:8px;align-items:center}
 @media(max-width:640px){.event-app[data-event-style="journal"] .score-card{padding:18px 16px 18px 32px}.event-app[data-event-style="journal"] .main-nav button{padding:8px 4px;gap:4px}.event-app[data-event-style="journal"] .event-style-day-track{grid-template-columns:repeat(auto-fit,minmax(16px,1fr))}.event-app[data-event-style="journal"] .metric-value{font-size:clamp(1.45rem,6vw,2.2rem)}}
 @media(max-width:640px){.event-app[data-event-style="signature"] .metrics,.event-app[data-event-style="chrono"] .metrics{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:auto}.event-app[data-event-style="signature"] .score-card,.event-app[data-event-style="chrono"] .score-card{grid-column:1/-1;grid-row:auto;min-height:180px}.event-app[data-event-style="signature"] .main-nav button{flex:1 0 30%}.event-app[data-event-style="signature"] .header-actions button{min-width:0}.event-style-header{padding:10px 12px}.event-preview-metrics{grid-template-columns:1fr 1fr}.event-preview-metrics .event-preview-score{grid-column:1/-1}.event-design-preview[data-event-style="signature"] .event-preview-score{grid-row:auto}.event-design-preview[data-event-style="chrono"] .event-preview-metrics{grid-template-columns:1fr 1fr}}
 

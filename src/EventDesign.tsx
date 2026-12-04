@@ -4,7 +4,7 @@ export const eventStyles=[
  ['standard','Classique','L’interface habituelle de ZeChallenge.'],
  ['signature','Signature','Carnet de compétition, lignes d’eau et chiffres imposants.'],
  ['chrono','Chrono','Tableau de compétition, chiffres de chronométrage, couloirs et écarts au classement.'],
- ['journal','Carnet','Cahier d’activités, papier quadrillé, onglets, autocollants et notes manuscrites.']
+ ['journal','Carnet','Cahier d’activités, papier quadrillé, onglets, autocollants et notes de carnet.']
 ] as const
 export function EventStyleHeader({event,today}:{event:EventCard;today:string}){
  const style=event.visual_style??'standard'
