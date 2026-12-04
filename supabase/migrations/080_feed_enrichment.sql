@@ -4,14 +4,7 @@ create or replace function event_private.decorate_feed(p_challenge uuid,p_rows j
  with entries as materialized (select e.item,e.ordinality from jsonb_array_elements(coalesce(p_rows,'[]'::jsonb)) with ordinality e(item,ordinality)),
  scored as materialized (
  select e.ordinality, case when a.id is not null then jsonb_build_object('points',s.after_pts-s.before_pts,'quota_reached',((r.full_rate_limit is not null and q.total>=r.full_rate_limit) or (r.weekly_points_cap is not null and s.after_pts>=r.weekly_points_cap)) and not ((r.full_rate_limit is not null and q.total-a.quantity>=r.full_rate_limit) or (r.weekly_points_cap is not null and s.before_pts>=r.weekly_points_cap))) else '{}'::jsonb end extra
- from entries e left join public.activities a on a.challenge_id=p_challenge and a.id=case when e.item->>'kind'='activity' and e.item->>'id' ~ '^activity:[0-9a-f-]{36}select r.entry_id,count(*) filter(where r.reaction='flame') flame,count(*) filter(where r.reaction='clap') clap,
- count(*) filter(where r.reaction='strength') strength,max(r.reaction) filter(where r.user_id=p_user) mine
- from public.feed_reactions r join entries e on e.item->>'id'=r.entry_id where r.challenge_id=p_challenge group by r.entry_id)
- select coalesce(jsonb_agg(e.item||s.extra||jsonb_build_object('reactions',jsonb_build_object('flame',coalesce(c.flame,0),'clap',coalesce(c.clap,0),'strength',coalesce(c.strength,0),'mine',c.mine)) order by e.ordinality),'[]'::jsonb)
- from entries e join scored s on s.ordinality=e.ordinality left join counts c on c.entry_id=e.item->>'id'
-$$;
-revoke all on function event_private.decorate_feed(uuid,jsonb,uuid) from public,anon,authenticated;
- then split_part(e.item->>'id',':',2)::uuid end and event_private.can_view_activity(p_challenge,a.user_id)
+ from entries e left join public.activities a on a.challenge_id=p_challenge and a.id=case when e.item->>'kind'='activity' and e.item->>'id' ~ '^activity:[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$' then split_part(e.item->>'id',':',2)::uuid end and event_private.can_view_activity(p_challenge,a.user_id)
  left join public.rules r on r.id=a.rule_id and r.challenge_id=a.challenge_id
  left join lateral (select coalesce(sum(x.quantity),0) total from public.activities x where x.challenge_id=a.challenge_id and x.user_id=a.user_id and x.rule_id=a.rule_id and x.activity_date>=date_trunc('week',a.activity_date::timestamp)::date and (x.activity_date,x.id)<=(a.activity_date,a.id)) q on a.id is not null
  left join lateral (select public.compute_rule_points(q.total,r.units_per_point,r.full_rate_limit,r.excess_rate,r.second_rate_limit,r.final_rate,r.weekly_points_cap,r.rounding) after_pts,public.compute_rule_points(q.total-a.quantity,r.units_per_point,r.full_rate_limit,r.excess_rate,r.second_rate_limit,r.final_rate,r.weekly_points_cap,r.rounding) before_pts) s on a.id is not null
