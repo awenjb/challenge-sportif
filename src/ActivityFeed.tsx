@@ -13,7 +13,7 @@ const fmt=(n:number)=>new Intl.NumberFormat('fr-CA',{maximumFractionDigits:2}).f
 const err=(e:unknown)=>e instanceof Error?e.message:typeof e==='object'&&e&&'message' in e?String(e.message):String(e)
 const reactionOptions:{key:Reaction;emoji:string;label:string}[]=[{key:'flame',emoji:'🔥',label:'En feu'},{key:'clap',emoji:'👏',label:'Bravo'},{key:'strength',emoji:'💪',label:'Force'}]
 export default function ActivityFeed({cid,rows,userId,loading,error,onRetry,onProfile,onTeam,revision,archived=false}:{cid:string;rows:FeedEntry[]|undefined;userId:string;loading:boolean;error:boolean;onRetry:()=>void;onProfile:(id:string)=>void;onTeam:(id:string)=>void;revision:number;archived?:boolean}){
- const [now,Now]=useState(Date.now),[expanded,Expand]=useState(false),[filter,Filter]=useState('all'),[items,Items]=useState<FeedEntry[]>([]),[cursor,CursorState]=useState<Cursor|null>(null),[pending,Pending]=useState(false),[fault,Fault]=useState(''),[retry,Retry]=useState(0),[overrides,Overrides]=useState<Record<string,Reactions>>({}),[reacting,Reacting]=useState<string[]>([])
+ const [now,Now]=useState(Date.now),[expanded,Expand]=useState(true),[filter,Filter]=useState('all'),[items,Items]=useState<FeedEntry[]>([]),[cursor,CursorState]=useState<Cursor|null>(null),[pending,Pending]=useState(false),[fault,Fault]=useState(''),[retry,Retry]=useState(0),[overrides,Overrides]=useState<Record<string,Reactions>>({}),[reacting,Reacting]=useState<string[]>([])
  const request=useRef<AbortController|null>(null),writeLock=useRef(new Set<string>()),writeVersion=useRef(0),lastWrite=useRef(new Map<string,number>())
  const [loadedFilter,LoadedFilter]=useState('')
  const entries=useMemo(()=>{
