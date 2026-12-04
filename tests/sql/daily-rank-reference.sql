@@ -20,18 +20,18 @@ do $$declare c uuid:='10000000-0000-0000-0000-000000000981';d date:=(now() at ti
 end$$;
 -- Edits and deletions must change the live position, never the baseline.
 update public.activities set quantity=5 where challenge_id='10000000-0000-0000-0000-000000000981' and user_id=auth.uid();
-do $declare j jsonb;begin
+do $$declare j jsonb;begin
  j:=public.my_dashboard_summary('10000000-0000-0000-0000-000000000981',current_date);
  if j->>'rank' is distinct from '2' or j->>'rank_change' is distinct from '0' then raise exception 'Edited activity changed reference %',j;end if;
-end$;
+end$$;
 delete from public.activities where challenge_id='10000000-0000-0000-0000-000000000981' and user_id=auth.uid();
-do $declare j jsonb;begin
+do $$declare j jsonb;begin
  j:=public.my_dashboard_summary('10000000-0000-0000-0000-000000000981',current_date);
  if j->>'rank' is distinct from '2' or j->>'rank_change' is distinct from '0' then raise exception 'Deleted activity changed reference %',j;end if;
-end$;
+end$$;
 insert into public.activities(challenge_id,user_id,rule_id,activity_date,quantity) values('10000000-0000-0000-0000-000000000981',auth.uid(),'20000000-0000-0000-0000-000000000981',(now() at time zone 'America/Toronto')::date-1,20);
 reset role;
-do $begin
+do $$begin
  if (select count(*) from event_private.daily_rank_reference where challenge_id='10000000-0000-0000-0000-000000000981')<>1 then raise exception 'Duplicate snapshot';end if;
 end$$;
 update event_private.daily_rank_reference set reference_date=reference_date-1 where challenge_id='10000000-0000-0000-0000-000000000981';
@@ -45,8 +45,8 @@ reset role;
 update public.challenges set status='closed' where id='10000000-0000-0000-0000-000000000981';
 set local role authenticated;
 select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000002',true);
-do $declare c uuid:='10000000-0000-0000-0000-000000000981';begin
+do $$declare c uuid:='10000000-0000-0000-0000-000000000981';begin
  if public.my_dashboard_summary(c,current_date)->>'rank_change' is not null then raise exception 'Closed event movement shown';end if;
-end$;
+end$$;
 reset role;
 rollback;
