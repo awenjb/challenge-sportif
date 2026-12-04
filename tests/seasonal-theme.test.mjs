@@ -5,12 +5,13 @@ test('annual holiday dates override any saved palette and restore it afterwards'
  for(const year of [2026,2027,2032]){
   for(const day of ['10-31','12-24','12-25']){
    const expected=day==='10-31'?'halloween':'christmas'
-   for(const saved of [undefined,'original','forest','christmas','halloween','signature'])
+   for(const saved of [undefined,'original','forest','christmas','halloween','signature','rowing'])
     assert.equal(effectiveEventTheme(saved,year+'-'+day),expected)
   }
   for(const day of ['10-30','11-01','12-23','12-26','01-01']){
    assert.equal(festiveTheme(year+'-'+day),undefined)
    assert.equal(effectiveEventTheme('ocean',year+'-'+day),'ocean')
+   assert.equal(effectiveEventTheme('rowing',year+'-'+day),'rowing')
    assert.equal(effectiveEventTheme(undefined,year+'-'+day),'original')
    assert.equal(effectiveEventTheme('christmas',year+'-'+day),'christmas')
   }

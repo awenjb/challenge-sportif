@@ -1250,3 +1250,73 @@ button.reward-reactivate{background:var(--brand);color:var(--brand-ink);border:1
   :is(.event-app[data-event-theme="halloween"] .featured-events,.event-design-preview[data-event-theme="halloween"]) .featured-event-heading::before{flex-basis:24px;height:24px}
   :is(.event-app[data-event-theme="halloween"] .featured-events,.event-design-preview[data-event-theme="halloween"]) .featured-event-heading{gap:6px;flex-wrap:wrap}
 }
+
+/* Aviron : palette Régate et illustrations nautiques. */
+.event-app.event-theme-scope[data-event-theme="rowing"]{
+  background-image:url('./rowing/ripples.svg');
+  background-size:180px 180px;
+}
+.event-app.event-theme-scope[data-event-theme="rowing"][data-event-style="journal"]{
+  background-image:url('./rowing/ripples.svg'),linear-gradient(var(--journal-grid) 1px,transparent 1px),linear-gradient(90deg,var(--journal-grid) 1px,transparent 1px);
+  background-size:180px 180px,24px 24px,24px 24px;
+}
+.event-app.event-theme-scope[data-event-theme="rowing"]>header::after{
+  content:"";display:block;height:16px;pointer-events:none;
+  background:url('./rowing/waves.svg') repeat-x center / 128px 20px;
+}
+.event-theme-scope[data-event-theme="rowing"] .edition-intro-heading::after{
+  content:"";flex:0 0 48px;height:48px;margin-left:auto;pointer-events:none;
+  background:url('./rowing/double.svg') no-repeat center / contain;
+}
+.event-theme-scope[data-event-theme="rowing"] .edition-intro-card::after,
+.event-portal-card[data-event-theme="rowing"]::before,
+.event-identity-preview[data-event-theme="rowing"]::after,
+.event-design-preview[data-event-theme="rowing"]::before{
+  content:"";display:block;width:100%;height:16px;flex:none;pointer-events:none;
+  background:url('./rowing/buoys.svg') repeat-x center / 160px 16px;
+}
+.event-theme-scope[data-event-theme="rowing"] .edition-intro-card::after{margin-top:12px}
+.event-identity-preview[data-event-theme="rowing"]::after{max-width:360px}
+.event-theme-swatch[data-event-theme="rowing"]{
+  background-image:url('./rowing/oars.svg');background-size:auto 24px;background-repeat:no-repeat;background-position:center;
+}
+.event-app.event-theme-scope[data-event-theme="rowing"]:not([data-event-style="journal"]) .score-card,
+.event-design-preview[data-event-theme="rowing"]:not([data-event-style="journal"]) .event-preview-score{
+  background-image:url('./rowing/quad.svg'),linear-gradient(120deg,var(--hero),var(--hero-end));
+  background-size:min(70%,300px) auto,100% 100%;
+  background-repeat:no-repeat;background-position:right 8px bottom 4px,center;
+}
+.event-app.event-theme-scope[data-event-theme="rowing"][data-event-style="journal"] .score-card,
+.event-design-preview[data-event-theme="rowing"][data-event-style="journal"] .event-preview-score{
+  background-image:url('./rowing/quad.svg');
+  background-size:min(60%,260px) auto;background-repeat:no-repeat;background-position:right 8px bottom 4px;
+}
+.event-design-preview[data-event-theme="rowing"][data-event-style="journal"] .event-preview-score{
+  background-image:url('./rowing/quad.svg'),repeating-linear-gradient(0deg,var(--surface) 0 23px,var(--journal-grid) 23px 24px);
+  background-size:min(60%,260px) auto,100% 100%;background-position:right 8px bottom 4px,center;
+}
+:is(.event-app[data-event-theme="rowing"] .featured-events,.event-design-preview[data-event-theme="rowing"]) .featured-event{
+  border-color:#b4cedf;
+}
+:is(.event-app[data-event-theme="rowing"] .featured-events,.event-design-preview[data-event-theme="rowing"]) .featured-event-heading::before{
+  content:"";flex:0 0 32px;height:32px;pointer-events:none;
+  background:url('./rowing/medal.svg') no-repeat center / contain;
+}
+:is(.event-app[data-event-theme="rowing"] .featured-events,.event-design-preview[data-event-theme="rowing"]) .featured-event-heading>div{flex:1}
+:root[data-theme=dark] :is(.event-app[data-event-theme="rowing"] .featured-events,.event-design-preview[data-event-theme="rowing"]) .featured-event{border-color:#4b738c}
+@media(max-width:480px){
+  .event-theme-scope[data-event-theme="rowing"] .edition-intro-heading::after{flex-basis:36px;height:36px}
+  :is(.event-app[data-event-theme="rowing"] .featured-events,.event-design-preview[data-event-theme="rowing"]) .featured-event-heading::before{flex-basis:24px;height:24px}
+  :is(.event-app[data-event-theme="rowing"] .featured-events,.event-design-preview[data-event-theme="rowing"]) .featured-event-heading{gap:6px;flex-wrap:wrap}
+}
+
+[data-event-theme="rowing"]{--event-bg:#142e47;--event-accent:#78c6e8}
+.event-theme-scope[data-event-theme="rowing"]{--brand:#225e87;--brand-ink:#fff;--brand-soft:#e0edf5;--event-page-bg:#e7eff5;--surface-2:#edf5fa;--line:#b4cedf;--hero:#142e47;--hero-end:#22506e;--hero-text:#fff;--hero-muted:#b3d2e4;--blue-accent:var(--brand);--blue-soft:var(--brand-soft);--blue-line:var(--line)}
+:root[data-theme=dark] .event-theme-scope[data-event-theme="rowing"]{--brand:#9bd4ef;--brand-ink:#142e47;--brand-soft:#263f56;--event-page-bg:#101d2b;--surface-2:#233c50;--line:#42617a}
+.event-theme-scope[data-event-theme="rowing"] .edition-intro-heading::after{flex-basis:56px;height:66px}
+.event-app[data-event-theme="rowing"] .metric-week,.event-design-preview[data-event-theme="rowing"] .event-preview-rank{background-image:url('./rowing/finish.svg');background-repeat:repeat-x;background-size:80px 6px;background-position:bottom center}
+.event-app[data-event-theme="rowing"] .metric-team,.event-design-preview[data-event-theme="rowing"] .event-preview-team{background-image:url('./rowing/buoys.svg');background-repeat:repeat-x;background-size:100px 10px;background-position:bottom center}
+.event-app[data-event-theme="rowing"] .metric-week,.event-app[data-event-theme="rowing"] .metric-team{padding-bottom:24px}
+.event-design-preview[data-event-theme="rowing"] .event-preview-rank,.event-design-preview[data-event-theme="rowing"] .event-preview-team{padding-bottom:16px}
+.event-app[data-event-theme="rowing"] .header-inner::after{content:"";flex:0 0 32px;height:32px;background:url('./rowing/oars.svg') no-repeat center / contain;pointer-events:none}
+@media(max-width:720px){.event-app[data-event-theme="rowing"] .header-inner::after{display:none}}
