@@ -1177,19 +1177,19 @@ button.reward-reactivate{background:var(--brand);color:var(--brand-ink);border:1
   background-image:url('./christmas/forest.svg'),repeating-linear-gradient(0deg,var(--surface) 0 23px,var(--journal-grid) 23px 24px);
   background-size:min(46%,180px) auto,100% 100%;background-position:right 8px bottom 4px,center;
 }
-.event-theme-scope[data-event-theme="christmas"] .featured-event{
+:is(.event-app[data-event-theme="christmas"] .featured-events,.event-design-preview[data-event-theme="christmas"]) .featured-event{
   border-color:#d8b67c;
 }
-.event-theme-scope[data-event-theme="christmas"] .featured-event-heading::before{
+:is(.event-app[data-event-theme="christmas"] .featured-events,.event-design-preview[data-event-theme="christmas"]) .featured-event-heading::before{
   content:"";flex:0 0 32px;height:32px;pointer-events:none;
   background:url('./christmas/gift.svg') no-repeat center / contain;
 }
-.event-theme-scope[data-event-theme="christmas"] .featured-event-heading>div{flex:1}
-:root[data-theme=dark] .event-theme-scope[data-event-theme="christmas"] .featured-event{border-color:#8c7349}
+:is(.event-app[data-event-theme="christmas"] .featured-events,.event-design-preview[data-event-theme="christmas"]) .featured-event-heading>div{flex:1}
+:root[data-theme=dark] :is(.event-app[data-event-theme="christmas"] .featured-events,.event-design-preview[data-event-theme="christmas"]) .featured-event{border-color:#8c7349}
 @media(max-width:480px){
   .event-theme-scope[data-event-theme="christmas"] .edition-intro-heading::after{flex-basis:36px;height:36px}
-  .event-theme-scope[data-event-theme="christmas"] .featured-event-heading::before{flex-basis:24px;height:24px}
-  .event-theme-scope[data-event-theme="christmas"] .featured-event-heading{gap:6px;flex-wrap:wrap}
+  :is(.event-app[data-event-theme="christmas"] .featured-events,.event-design-preview[data-event-theme="christmas"]) .featured-event-heading::before{flex-basis:24px;height:24px}
+  :is(.event-app[data-event-theme="christmas"] .featured-events,.event-design-preview[data-event-theme="christmas"]) .featured-event-heading{gap:6px;flex-wrap:wrap}
 }
 
 /* Halloween équilibré : décorations locales réservées à la palette. */
@@ -1236,17 +1236,17 @@ button.reward-reactivate{background:var(--brand);color:var(--brand-ink);border:1
   background-image:url('./halloween/night.svg'),repeating-linear-gradient(0deg,var(--surface) 0 23px,var(--journal-grid) 23px 24px);
   background-size:min(46%,180px) auto,100% 100%;background-position:right 8px bottom 4px,center;
 }
-.event-theme-scope[data-event-theme="halloween"] .featured-event{
+:is(.event-app[data-event-theme="halloween"] .featured-events,.event-design-preview[data-event-theme="halloween"]) .featured-event{
   border-color:#ddb98e;
 }
-.event-theme-scope[data-event-theme="halloween"] .featured-event-heading::before{
+:is(.event-app[data-event-theme="halloween"] .featured-events,.event-design-preview[data-event-theme="halloween"]) .featured-event-heading::before{
   content:"";flex:0 0 32px;height:32px;pointer-events:none;
   background:url('./halloween/ghost.svg') no-repeat center / contain;
 }
-.event-theme-scope[data-event-theme="halloween"] .featured-event-heading>div{flex:1}
-:root[data-theme=dark] .event-theme-scope[data-event-theme="halloween"] .featured-event{border-color:#896344}
+:is(.event-app[data-event-theme="halloween"] .featured-events,.event-design-preview[data-event-theme="halloween"]) .featured-event-heading>div{flex:1}
+:root[data-theme=dark] :is(.event-app[data-event-theme="halloween"] .featured-events,.event-design-preview[data-event-theme="halloween"]) .featured-event{border-color:#896344}
 @media(max-width:480px){
   .event-theme-scope[data-event-theme="halloween"] .edition-intro-heading::after{flex-basis:36px;height:36px}
-  .event-theme-scope[data-event-theme="halloween"] .featured-event-heading::before{flex-basis:24px;height:24px}
-  .event-theme-scope[data-event-theme="halloween"] .featured-event-heading{gap:6px;flex-wrap:wrap}
+  :is(.event-app[data-event-theme="halloween"] .featured-events,.event-design-preview[data-event-theme="halloween"]) .featured-event-heading::before{flex-basis:24px;height:24px}
+  :is(.event-app[data-event-theme="halloween"] .featured-events,.event-design-preview[data-event-theme="halloween"]) .featured-event-heading{gap:6px;flex-wrap:wrap}
 }

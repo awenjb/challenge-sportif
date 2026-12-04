@@ -1,0 +1,3 @@
+# V0.9.9
+
+Les palettes Halloween (31 octobre) et Noël (24 et 25 décembre) remplacent temporairement la palette affichée sur le site, les événements, les cartes du portail et les invitations. Les dates suivent le fuseau America/Toronto chaque année. Le retour à la palette enregistrée est automatique, sans écriture en base et sans changement du style, du mode clair/sombre ou des emblèmes. L’aperçu d’administration montre la palette choisie, et un texte explique la priorité temporaire des fêtes. Le calendrier est vérifié localement toutes les minutes et au retour sur l’onglet ; aucune requête réseau additionnelle. Schéma 078 inchangé.
