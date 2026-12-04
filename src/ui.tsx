@@ -24,7 +24,8 @@ const paths:Record<IconName,ReactNode>={
  star:<path d="m12 3 2.8 5.7 6.3.9-4.55 4.45 1.08 6.28L12 17.35l-5.63 2.98 1.08-6.28L2.9 9.6l6.3-.9z"/>
 }
 export function Glyph({name,size=20}:{name:IconName;size?:number}){return <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">{paths[name]}</svg>}
-export function BrandBolt({size=24}:{size?:number}){return <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false"><g transform="rotate(25 12 12)">{paths.bolt}</g></svg>}
+// The continuous Ze monogram is exclusive to the brand, not the points/bonus glyph.
+export function BrandBolt({size=32}:{size?:number}){return <svg width={size} height={size} viewBox="4 4 32 32" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false"><path d="M19.4 18.7 25.9 9.6 8.3 16.8 17.2 20.4 9.8 29.1 27.1 23.3 C30.9 22.1 32.3 19.8 30.1 18.7 C26.7 16.9 22.5 21.3 23.2 24.7 C24 29.2 29.6 27.8 32.5 24.2"/></svg>}
 export function Brand(){return <div className="brand"><span className="brand-mark"><BrandBolt/></span><span className="brand-text">ZeChallenge<span> sportif</span><small>CHAQUE EFFORT COMPTE</small><span className="brand-sports" aria-hidden="true">{["Course","Vélo","Aviron","Natation"].map(label=><SportIcon key={label} label={label}/>)}</span></span></div>}
 type Theme='light'|'dark'
 function initialTheme():Theme{
