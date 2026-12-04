@@ -1,0 +1,3 @@
+# V0.9.11
+
+Référence de classement quotidienne par événement, créée à la première lecture ou avant la première écriture affectant le classement (fuseau America/Toronto). Une ligne par événement, cache existant réutilisé, sans requête front-end additionnelle ni tâche planifiée. Les activités rétroactives influencent les variations de rang, tandis que les points du jour restent associés à la date d’activité. Les nouveaux participants sans référence et les événements hors période ne montrent pas de variation. Le classement hebdomadaire historique et le lundi restent sans comparaison. La référence n’est pas une capture exacte à minuit si des bonus évoluent sans écriture ; la première interaction fixe la référence. Appliquer la migration 081 avant publication.

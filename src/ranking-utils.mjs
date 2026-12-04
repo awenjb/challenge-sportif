@@ -10,7 +10,7 @@ export function rankMovement(row,mode){
  const delta=mode==='total'?row.rank_change:mode==='week'?row.weekly_rank_change:null
  if(delta==null||!Number.isFinite(Number(delta)))return null
  const n=Number(delta),a=Math.abs(n)
- return n===0?{kind:'stable',text:'–',label:'Position stable depuis hier'}:{kind:n>0?'up':'down',text:(n>0?'↑ ':'↓ ')+a,label:a+' place'+(a===1?'':'s')+(n>0?' gagnée':' perdue')+(a===1?'':'s')+' depuis hier'}
+ return n===0?{kind:'stable',text:'–',label:'Position stable depuis le début de la journée'}:{kind:n>0?'up':'down',text:(n>0?'↑ ':'↓ ')+a,label:a+' place'+(a===1?'':'s')+(n>0?' gagnée':' perdue')+(a===1?'':'s')+' depuis le début de la journée'}
 }
 
 // Filter an already sorted ranking without losing the official positions.
