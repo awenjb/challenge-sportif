@@ -1323,3 +1323,6 @@ button.reward-reactivate{background:var(--brand);color:var(--brand-ink);border:1
 .event-design-preview[data-event-theme="rowing"] .event-preview-rank,.event-design-preview[data-event-theme="rowing"] .event-preview-team{padding-bottom:16px}
 .event-app[data-event-theme="rowing"] .header-inner::after{content:"";flex:0 0 32px;height:32px;background:url('./rowing/oars.svg') no-repeat center / contain;pointer-events:none}
 @media(max-width:720px){.event-app[data-event-theme="rowing"] .header-inner::after{display:none}}
+
+/* Fil d’actualité : identité des participants, gain réel et quota. */
+.feed-actor{display:flex;align-items:center;gap:7px;min-width:0}.feed-avatar{display:inline-grid;place-items:center;flex:none;width:25px;height:25px;border-radius:50%;background:var(--brand-soft);color:var(--brand);font-size:.67rem;font-weight:800;line-height:1}.feed-row .feed-activity-points{color:var(--brand)}.feed-row .feed-quota{color:var(--brand);font-weight:750}.feed-reaction-people>div{display:flex;flex-wrap:wrap;gap:5px 12px}.feed-reaction-people .link{font-size:.78rem}
