@@ -1191,3 +1191,62 @@ button.reward-reactivate{background:var(--brand);color:var(--brand-ink);border:1
   .event-theme-scope[data-event-theme="christmas"] .featured-event-heading::before{flex-basis:24px;height:24px}
   .event-theme-scope[data-event-theme="christmas"] .featured-event-heading{gap:6px;flex-wrap:wrap}
 }
+
+/* Halloween équilibré : décorations locales réservées à la palette. */
+.event-app.event-theme-scope[data-event-theme="halloween"]{
+  background-image:url('./halloween/twilight.svg');
+  background-size:180px 180px;
+}
+.event-app.event-theme-scope[data-event-theme="halloween"][data-event-style="journal"]{
+  background-image:url('./halloween/twilight.svg'),linear-gradient(var(--journal-grid) 1px,transparent 1px),linear-gradient(90deg,var(--journal-grid) 1px,transparent 1px);
+  background-size:180px 180px,24px 24px,24px 24px;
+}
+.event-app.event-theme-scope[data-event-theme="halloween"]>header::after{
+  content:"";display:block;height:16px;pointer-events:none;
+  background:url('./halloween/moon-bats.svg') repeat-x center / 128px 20px;
+}
+.event-theme-scope[data-event-theme="halloween"] .edition-intro-heading::after{
+  content:"";flex:0 0 48px;height:48px;margin-left:auto;pointer-events:none;
+  background:url('./halloween/pumpkin.svg') no-repeat center / contain;
+}
+.event-theme-scope[data-event-theme="halloween"] .edition-intro-card::after,
+.event-portal-card[data-event-theme="halloween"]::before,
+.event-identity-preview[data-event-theme="halloween"]::after,
+.event-design-preview[data-event-theme="halloween"]::before{
+  content:"";display:block;width:100%;height:16px;flex:none;pointer-events:none;
+  background:url('./halloween/web-stars.svg') no-repeat center / min(100%,320px) 100%;
+}
+.event-theme-scope[data-event-theme="halloween"] .edition-intro-card::after{margin-top:12px}
+.event-identity-preview[data-event-theme="halloween"]::after{max-width:360px}
+.event-theme-swatch[data-event-theme="halloween"]{
+  background-image:url('./halloween/pumpkin.svg');background-size:auto 24px;background-repeat:no-repeat;background-position:center;
+}
+.event-app.event-theme-scope[data-event-theme="halloween"]:not([data-event-style="journal"]) .score-card,
+.event-design-preview[data-event-theme="halloween"]:not([data-event-style="journal"]) .event-preview-score{
+  background-image:url('./halloween/night.svg'),linear-gradient(120deg,var(--hero),var(--hero-end));
+  background-size:min(55%,180px) auto,100% 100%;
+  background-repeat:no-repeat;background-position:right 8px bottom 4px,center;
+}
+.event-app.event-theme-scope[data-event-theme="halloween"][data-event-style="journal"] .score-card,
+.event-design-preview[data-event-theme="halloween"][data-event-style="journal"] .event-preview-score{
+  background-image:url('./halloween/night.svg');
+  background-size:min(46%,180px) auto;background-repeat:no-repeat;background-position:right 8px bottom 4px;
+}
+.event-design-preview[data-event-theme="halloween"][data-event-style="journal"] .event-preview-score{
+  background-image:url('./halloween/night.svg'),repeating-linear-gradient(0deg,var(--surface) 0 23px,var(--journal-grid) 23px 24px);
+  background-size:min(46%,180px) auto,100% 100%;background-position:right 8px bottom 4px,center;
+}
+.event-theme-scope[data-event-theme="halloween"] .featured-event{
+  border-color:#ddb98e;
+}
+.event-theme-scope[data-event-theme="halloween"] .featured-event-heading::before{
+  content:"";flex:0 0 32px;height:32px;pointer-events:none;
+  background:url('./halloween/ghost.svg') no-repeat center / contain;
+}
+.event-theme-scope[data-event-theme="halloween"] .featured-event-heading>div{flex:1}
+:root[data-theme=dark] .event-theme-scope[data-event-theme="halloween"] .featured-event{border-color:#896344}
+@media(max-width:480px){
+  .event-theme-scope[data-event-theme="halloween"] .edition-intro-heading::after{flex-basis:36px;height:36px}
+  .event-theme-scope[data-event-theme="halloween"] .featured-event-heading::before{flex-basis:24px;height:24px}
+  .event-theme-scope[data-event-theme="halloween"] .featured-event-heading{gap:6px;flex-wrap:wrap}
+}

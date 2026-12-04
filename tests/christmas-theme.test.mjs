@@ -2,7 +2,7 @@ import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 const css=readFileSync(new URL('../src/style.css',import.meta.url),'utf8')
-const rules=css.slice(css.indexOf('/* Noël équilibré'))
+const rules=css.slice(css.indexOf('/* Noël équilibré'),css.indexOf('/* Halloween équilibré'))
 test('Christmas decorations are local, lightweight and scoped to the palette',()=>{
  for(const asset of ['sprig','garland','tree','forest','gift','snow']){
   const svg=readFileSync(new URL('../src/christmas/'+asset+'.svg',import.meta.url),'utf8')
