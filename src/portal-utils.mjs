@@ -29,3 +29,6 @@ export function sortPortalEvents(events,today){
 export function canPreviewClosedEvent(e){return e.access_mode!=='private'&&e.outsider_preview!==false}
 // Stable request identity; draft events do not have an official ranking.
 export function portalStatsIds(events){return [...new Set(events.filter(e=>e.status!=='draft').map(e=>e.id))].sort().join(',')}
+
+// Keep existing date formats and omit a repeated end date for single-day periods.
+export function formatDateRange(start,end,separator=' - '){return start===end?start:start+separator+end}
