@@ -19,7 +19,8 @@ test('team and bonus invitations take priority over unrelated edition content',(
  assert.equal(onboardingScreen({...base,team:true,bonus:true}),'event')
 })
 test('other pages and password recovery keep their own navigation',()=>{
- for(const page of ['privacy','account','home'])assert.equal(onboardingScreen({...base,page}),null)
+ for(const page of ['privacy','account','home','help'])assert.equal(onboardingScreen({...base,page}),null)
+ assert.equal(onboardingScreen({...base,page:'help',feedback:'confirmed',callbackPending:true}),null)
  assert.equal(onboardingScreen({...base,recovery:true,feedback:'confirmed'}),null)
  assert.equal(onboardingScreen({...base,ready:false}),null)
  assert.equal(onboardingScreen({...base,page:'home',event:false,feedback:'confirmed'}),'feedback')

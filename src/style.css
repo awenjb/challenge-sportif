@@ -1326,3 +1326,17 @@ button.reward-reactivate{background:var(--brand);color:var(--brand-ink);border:1
 
 /* Fil d’actualité : identité des participants, gain réel et quota. */
 .feed-actor{display:flex;align-items:center;gap:7px;min-width:0}.feed-avatar{display:inline-grid;place-items:center;flex:none;width:25px;height:25px;border-radius:50%;background:var(--brand-soft);color:var(--brand);font-size:.67rem;font-weight:800;line-height:1}.feed-row .feed-activity-points{color:var(--brand)}.feed-row .feed-quota{color:var(--brand);font-weight:750}.feed-reaction-people>div{display:flex;flex-wrap:wrap;gap:5px 12px}.feed-reaction-people .link{font-size:.78rem}
+
+/* Help and optional event regulation: use the current palette and native disclosure. */
+.help-center{max-width:850px;margin-inline:auto}
+.help-tabs{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 22px}
+.help-tabs button[aria-pressed=true]{background:var(--brand);color:var(--brand-ink);border-color:var(--brand)}
+.help-questions{display:grid;gap:8px}
+.help-questions details,.event-regulation{min-width:0;border:1px solid var(--line);border-radius:var(--radius,10px);background:var(--surface-2);padding:12px 14px}
+.help-questions summary,.event-regulation summary{cursor:pointer;font-weight:650;color:var(--brand);line-height:1.5}
+.help-questions details p,.event-regulation p{margin:10px 0 0;overflow-wrap:anywhere}
+.event-regulation{margin:12px 0;max-width:100%;text-align:left}
+.event-regulation-text{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.65;margin-top:12px}
+.event-regulation-editor textarea{width:100%;resize:vertical;min-height:160px;line-height:1.5}
+.event-regulation-editor form{display:grid;gap:9px}
+@media(max-width:520px){.help-tabs button{flex:1}.help-questions details,.event-regulation{padding:10px 12px}}
