@@ -12,8 +12,9 @@ test('the FAQ is public, contains both audiences and has no assistance action',(
 })
 test('the regulation viewer and editor are available in their intended places',()=>{
  const app=read('main.tsx'),editor=read('AdminPanel.tsx'),portal=read('EventPortal.tsx')
- assert.match(app,/Barèmes de l’édition<\/h2><EventRegulation/)
+ assert.match(app,/Barèmes de l’édition<\/h2>\{challenge\.has_regulation&&<EventRegulation/)
  assert.match(app,/challenge\.description\?\.trim\(\).*<EventRegulation/)
  assert.match(editor,/<EventRegulationEditor/)
- assert.match(portal,/<EventRegulation/)
+ assert.match(portal,/e\.has_regulation.*<EventRegulation/)
+ assert.match(portal,/data\.has_regulation&&<EventRegulation/)
 })
