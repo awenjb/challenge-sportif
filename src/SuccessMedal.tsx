@@ -39,12 +39,17 @@ const extra:Record<string,ReactNode>={
  'sport-moderate':<><path d="M3 16h5v5H3zm7-7h5v12h-5z" fill="currentColor"/><path d="M17 3h5v18h-5z" opacity=".5"/></>,
  'sport-high':<path fill="currentColor" d="M3 16h5v5H3zm7-7h5v12h-5zm7-6h5v18h-5z"/>
 }
+// SVG-only symbol, reusable inside the share poster without HTML or external CSS.
+export function MedalSymbol({icon,size=24}:{icon:string;size?:number}){
+ const {key}=decodeMedal(icon)
+ const basic=glyphs.find(g=>g===key)
+ return basic?<Glyph name={basic} size={size}/>:extra[key]?<svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">{extra[key]}</svg>:<SportGlyph name={key.slice(6)} size={size}/>
+}
 export function Medal({icon,earned=true,size=46,showTitle=true}:{icon:string;earned?:boolean;size?:number;showTitle?:boolean}){
  const {key,finish}=decodeMedal(icon)
  const name=(generalIcons as Record<string,string>)[key]??(sportIcons as Record<string,string>)[key]??'Trophée'
- const basic=glyphs.find(g=>g===key)
  return <span className={'success-medal medal-'+(earned?finish:'locked')} style={{width:size,height:size}} title={showTitle?name+' · '+(earned?finishes[finish]:'Non obtenu'):undefined} aria-hidden="true">
-  {!earned?<Glyph name="trophy" size={Math.round(size*.49)}/>:basic?<Glyph name={basic} size={Math.round(size*.51)}/>:extra[key]?<svg width={Math.round(size*.51)} height={Math.round(size*.51)} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">{extra[key]}</svg>:<SportGlyph name={key.slice(6)} size={Math.round(size*.51)}/>}
+  {!earned?<Glyph name="trophy" size={Math.round(size*.49)}/>:<MedalSymbol icon={icon} size={Math.round(size*.51)}/>}
  </span>
 }
 export function MedalPicker({value,onChange,disabled,legend='Icône du succès'}:{value:string;onChange:(v:string)=>void;disabled:boolean;legend?:string}){

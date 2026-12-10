@@ -5,7 +5,9 @@ import {Glyph,SportIcon} from './ui'
 import {Medal} from './SuccessMedal'
 import {formatEventDates} from './portal-utils.mjs'
 import {recapWeeks,recapDays,recapChange,recapSplit} from './recap-utils.mjs'
-type EventInfo={id:string;name:string;starts_on:string;ends_on:string}
+import ShareableRecap from './ShareableRecap'
+import type {ShareEvent} from './ShareableRecap'
+type EventInfo=ShareEvent
 type Recap={name:string;starts_on:string;ends_on:string;from_day:string;to_day:string;week:string|null;elapsed_days:number;points:number;rank:number|null;participant_count:number;team_rank:number|null;team_name:string|null;team_count:number;sport_points:number;bonus_points:number;activities:number;active_days:number;sports_count:number;success_count:number;medals:{id:string;label:string;icon:string;scope:string}[];active_dates:string[];sports:{rule_id:string;label:string;unit:string;quantity:number;points:number;activities:number}[];previous_points:number|null;best_week:{monday:string;points:number}|null;event_totals:{individual_points:number;active_participants:number;activities:number}|null}
 const fmt=(n:number)=>new Intl.NumberFormat('fr-CA',{maximumFractionDigits:2}).format(n)
 const rank=(n:number|null)=>n==null?'–':n===1?'1er':fmt(n)+'e'
@@ -41,7 +43,7 @@ function RecapBody({data,final}:{data:Recap;final:boolean}){
   {final&&<p className="recap-motto">Toutes les activités comptent.</p>}
  </div>
 }
-export default function SportRecap({event,final=false,defaultOpen=true,revision}:{event:EventInfo;final?:boolean;defaultOpen?:boolean;revision:number}){
+export default function SportRecap({event,final=false,defaultOpen=true,revision,participantName}:{event:EventInfo;final?:boolean;defaultOpen?:boolean;revision:number;participantName?:string}){
  const weeks=recapWeeks(event.starts_on,event.ends_on,today())
  const [open,O]=useState(defaultOpen),[selected,S]=useState(''),[retry,R]=useState(0)
  const week=weeks.some(w=>w.week===selected)?selected:weeks.at(-1)?.week??''
@@ -53,7 +55,7 @@ export default function SportRecap({event,final=false,defaultOpen=true,revision}
  return <details className="profile-statistics sport-recap" open={open} onToggle={e=>O(e.currentTarget.open)}><summary className="profile-statistics-title"><Glyph name={final?'trophy':'calendar'} size={21}/><strong>{final?'Mon bilan sportif':'Ma semaine'}</strong><span aria-hidden="true">⌄</span></summary><div className="profile-statistics-body">
  {open&&<>{!final&&!week?<p className="sub">Le challenge n’a pas encore commencé.</p>:<>
   {!final&&<label className="recap-week-picker">Semaine<select value={week} onChange={e=>S(e.target.value)}>{weeks.map(w=><option value={w.week} key={w.week}>Semaine {w.number} · {w.week.slice(8,10)}/{w.week.slice(5,7)}</option>)}</select></label>}
-  {!current?<p role="status">Chargement du bilan…</p>:current.error?<p role="alert" className="admin-error">Bilan momentanément indisponible. <button type="button" className="link" onClick={()=>R(v=>v+1)}>Réessayer</button></p>:current.data?<><RecapBody data={current.data} final={final}/><button type="button" className="link" onClick={()=>R(v=>v+1)}>Actualiser le bilan</button></>:<p className="sub">Ce bilan n’est pas disponible.</p>}
+  {!current?<p role="status">Chargement du bilan…</p>:current.error?<p role="alert" className="admin-error">Bilan momentanément indisponible. <button type="button" className="link" onClick={()=>R(v=>v+1)}>Réessayer</button></p>:current.data?<><RecapBody data={current.data} final={final}/>{final&&<ShareableRecap event={event} data={current.data} participantName={participantName}/>}<button type="button" className="link" onClick={()=>R(v=>v+1)}>Actualiser le bilan</button></>:<p className="sub">Ce bilan n’est pas disponible.</p>}
  </>}</>}
  </div></details>
 }
