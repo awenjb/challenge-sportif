@@ -18,8 +18,16 @@ export function recapSharePalette(theme){
 }
 export function recapShareLayout(format){
  return format==='story'
-  ? {width:1080,height:1920,header:220,label:345,title:407,date:532,name:568,hero:610,heroH:250,metrics:890,metricH:175,favorite:1295,favoriteH:190,footer:1554}
-  : {width:1080,height:1080,header:54,label:150,title:209,date:320,name:352,hero:375,heroH:165,metrics:557,metricH:110,favorite:815,favoriteH:126,footer:1000}
+  ? {width:1080,height:1920,header:200,label:315,title:380,date:510,name:546,hero:585,heroH:215,metrics:827,metricH:145,favorite:1158,favoriteH:155,medals:1334,medalH:334,medalRows:2,footer:1710}
+  : {width:1080,height:1080,header:44,label:132,title:184,date:280,name:310,hero:330,heroH:145,metrics:492,metricH:85,favorite:694,favoriteH:100,medals:809,medalH:148,medalRows:1,footer:1008}
+}
+// Select only earned medals, in their original order, with four cells per row.
+export function recapShareMedals(medals,format,selectedIds){
+ const limit=recapShareLayout(format).medalRows*4
+ const unique=[...new Map((medals??[]).map(m=>[m.id,m])).values()]
+ const selected=selectedIds===undefined?unique:unique.filter(m=>selectedIds.includes(m.id))
+ const visible=selected.slice(0,limit)
+ return {visible,remaining:unique.length-visible.length,limit,total:unique.length}
 }
 const fmt=new Intl.NumberFormat('fr-CA',{maximumFractionDigits:2})
 export function recapShareNumber(value){

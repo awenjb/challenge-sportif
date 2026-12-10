@@ -1,15 +1,25 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
-import {recapSharePalette,recapShareLayout,recapShareNumber,recapShareRank,recapShareFavorite,recapShareLines,recapShareFilename} from '../src/recap-share-utils.mjs'
+import {recapSharePalette,recapShareLayout,recapShareNumber,recapShareRank,recapShareFavorite,recapShareMedals,recapShareLines,recapShareFilename} from '../src/recap-share-utils.mjs'
 
 test('square and story export use exact pixel dimensions and non-overlapping sections',()=>{
  for(const format of ['square','story']){
   const l=recapShareLayout(format)
   assert.equal(l.width,1080);assert.equal(l.height,format==='story'?1920:1080)
   assert.ok(l.name<l.hero&&l.hero+l.heroH<l.metrics&&l.metrics+l.metricH*2+16<=l.favorite)
-  assert.ok(l.favorite+l.favoriteH<l.footer-34&&l.footer+42<l.height)
+  assert.ok(l.favorite+l.favoriteH<l.medals&&l.medals+l.medalH<l.footer-34&&l.footer+42<l.height)
+  assert.equal(l.medalRows,format==='story'?2:1)
  }
+})
+test('medals are earned, unique, bounded by format and optionally selected',()=>{
+ const medals=Array.from({length:10},(_,i)=>({id:String(i),label:'Succès '+i,icon:'star:gold',scope:'personal'}))
+ assert.deepEqual(recapShareMedals([], 'square'),{visible:[],remaining:0,limit:4,total:0})
+ assert.equal(recapShareMedals(medals,'story').visible.length,8)
+ const square=recapShareMedals([...medals,medals[0]],'square')
+ assert.equal(square.visible.length,4);assert.equal(square.remaining,6)
+ assert.deepEqual(recapShareMedals(medals,'square',['9','5','fake']).visible.map(m=>m.id),['5','9'])
+ assert.equal(recapShareMedals(medals,'story',[]).remaining,10)
 })
 test('event palette stays independent of temporary interface themes',()=>{
  assert.deepEqual(recapSharePalette('unknown'),recapSharePalette('original'))
@@ -37,6 +47,8 @@ test('share is available for final recaps only and excludes a hidden name or ran
  assert.match(recap,/final&&<ShareableRecap/)
  assert.match(share,/name=\{showName\?name\.trim\(\):''\}/)
  assert.match(share,/rank=showRank\?recapShareRank/)
+ assert.match(share,/recapShareMedals\(data\.medals,format,selectedIds\)/)
+ assert.match(share,/<MedalSymbol icon=\{medal\.icon\}/)
  assert.match(share,/XMLSerializer/)
  assert.match(share,/canvas\.toBlob/)
  assert.doesNotMatch(share,/\.rpc\(|\.storage\.|fetch\(/)
