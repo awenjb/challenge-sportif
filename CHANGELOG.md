@@ -1,0 +1,19 @@
+# Historique
+
+Les détails de chaque version et les anciennes procédures de déploiement sont conservés dans l’[historique Git avant nettoyage](https://github.com/awenjb/challenge-sportif/tree/2d381c2fbed582a141a051e7035e391bfb323218). Ce fichier ne recense que les grandes évolutions utiles à la maintenance.
+
+| Version | Principales évolutions |
+| --- | --- |
+| 0.9.14 | Bilan partageable PNG carré/story, médailles et sélection des succès, nom et classement facultatifs. |
+| 0.9.13 | Règlement facultatif par édition, FAQ publique ; migrations 083 et 084. |
+| 0.9.12 | Correctifs Supabase Advisor (migration 082), permissions et RLS, index dupliqué et RPC historiques. |
+| 0.9.10–0.9.11 | Logo Ze, harmonisation des polices, classement et données rétroactives. |
+| 0.9.6–0.9.9 | Modèles d’événements, palettes et styles, gestion des bonus, thèmes saisonniers et aviron. |
+| 0.9.2–0.9.5 | Confidentialité des activités, succès en progression, bilans périodiques, outils organisateur. |
+| 0.9.0–0.9.1 | Accueil global, catalogue, événements publics/privés, invitations, duplication, réactions. |
+| 0.8 | Profils d’équipe, bonus et succès collectifs, modèles de barèmes, QR d’invitation. |
+| 0.7 | Tableau de bord, actualité et succès. |
+| 0.5–0.6 | Profils, bonus, statistiques, optimisation, confidentialité et modération. |
+| 0.1–0.4 | Inscription, équipes, moteur de points et administration. |
+
+Maintenance de la V0.9.14 : documentation consolidée, mise en forme, noms de variables et découpage CSS ; aucune migration ni évolution fonctionnelle.
