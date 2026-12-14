@@ -23,7 +23,7 @@
     "@types/react-dom": "^19.0.0",
     "postcss": "8.5.35",
     "prettier": "3.8.1",
-    "typescript": "^5.7.0",
+    "typescript": "^7.0.2",
     "vite": "^6.1.0"
   }
 }
