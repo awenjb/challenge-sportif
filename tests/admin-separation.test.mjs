@@ -1,6 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
+import { css } from './read-styles.mjs'
 import { administrationAccess, managedEditionId } from '../src/admin-utils.mjs'
 
 const editions = [{ id: 'public' }, { id: 'draft' }, { id: 'private' }]
@@ -65,4 +66,20 @@ test('the app mounts independent pages guarded by their access and uses a separa
   assert.match(app, /cid=\{managedId\}/)
   assert.match(app, /onChange=\{\(e\) => setEventAdminId\(e.target.value\)\}/)
   assert.match(app, /!managementPage && \(\s*<label className="edition-picker header-edition"/)
+})
+
+test('event creation is a separate action reserved for site administrators', () => {
+  const panel = src('AdminPanel.tsx')
+  const toolbar = panel.split('<div className="event-admin-toolbar">')[1].split('{error && (')[0]
+  const navigation = toolbar.split('</nav>')[0]
+  assert.doesNotMatch(navigation, /Créer un événement/)
+  assert.match(toolbar, /\{globalAdmin && \(\s*<div className="event-admin-create">/)
+  assert.match(toolbar, /onClick=\{\(\) => openTab\('Créer un événement'\)\}/)
+  assert.match(toolbar, /aria-current=\{tab === 'Créer un événement' \? 'page' : undefined\}/)
+  assert.match(css, /\.event-admin-toolbar\{[^}]*gap:20px/)
+  assert.match(
+    css,
+    /\.event-admin-toolbar>\.admin-nav \+ \.event-admin-create\{[^}]*border-inline-start:1px solid var\(--line\)/
+  )
+  assert.match(css, /@media \(max-width: 760px\)\{\.event-admin-toolbar\{flex-direction:column/)
 })
