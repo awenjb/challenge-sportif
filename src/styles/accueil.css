@@ -1,0 +1,271 @@
+/* Accueil général : same frame and controls for all events.
+   Event palettes only provide an accent stripe and optional illustrations;
+   the actual event page retains its chosen visual style. */
+.home-page {
+  --home-gap: 16px;
+  --home-padding: clamp(14px, 3vw, 24px);
+  --home-card-padding: clamp(12px, 2vw, 16px);
+  --home-card-radius: 14px;
+  --home-brand: var(--brand);
+  --home-brand-ink: var(--brand-ink);
+  --home-brand-soft: var(--brand-soft);
+  --home-surface-2: var(--surface-2);
+  --home-line: var(--line);
+  display: grid;
+  gap: var(--home-gap);
+  min-width: 0;
+}
+.home-page .landing > section,
+.home-page .portal-section,
+.home-page .event-video-wrap .landing-video {
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  margin: 0;
+  padding: var(--home-padding);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+.home-page .landing .landing-neutral {
+  padding: var(--home-padding);
+}
+.home-page .event-portal {
+  display: grid;
+  gap: var(--home-gap);
+  margin: 0;
+  padding: 0;
+}
+.home-page .event-video-wrap {
+  margin: 0;
+}
+.home-page .event-video-wrap:empty {
+  display: none;
+}
+.home-page .portal-section-title {
+  margin-bottom: 12px;
+}
+.home-page .portal-section > :last-child {
+  margin-bottom: 0;
+}
+
+/* Three matching category tabs, including the neutral All choice.
+   Status filters remain separate and use the same control height. */
+.home-page .portal-kind-filter {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin: 0 0 12px;
+}
+.home-page .portal-kind-filter button,
+.home-page .portal-filters button {
+  margin: 0;
+  min-width: 0;
+  min-height: 42px;
+  border-radius: 9px;
+  justify-content: center;
+  text-align: center;
+  white-space: normal;
+}
+.home-page .portal-kind-filter button {
+  padding: 10px 8px;
+  gap: 7px;
+  font-size: 0.9rem;
+  overflow-wrap: anywhere;
+}
+.home-page .portal-kind-filter button svg {
+  color: var(--event-kind-ink, var(--brand));
+}
+.home-page .portal-kind-filter button[aria-pressed="true"],
+.home-page .portal-filters button[aria-pressed="true"] {
+  border-color: var(--brand);
+  background: var(--brand-soft);
+  color: var(--brand);
+}
+.home-page .portal-filters {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  max-width: 560px;
+  gap: 6px;
+  margin: 0 0 var(--home-gap);
+}
+.home-page .portal-filters button {
+  padding: 6px 8px;
+  font-size: 0.82rem;
+}
+
+/* Always use the same two-column rhythm on desktop. When both event types
+   exist, each has its own column. A lone type spans both columns but its
+   cards still occupy only one column each, even if there is just one card. */
+.home-page .portal-kind-groups {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--home-gap);
+  align-items: start;
+}
+.home-page .portal-kind-group {
+  min-width: 0;
+  display: grid;
+  grid-template-rows: auto 1fr;
+  gap: 10px;
+}
+.home-page .portal-kind-group:only-child {
+  grid-column: 1 / -1;
+}
+.home-page .portal-kind-heading {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 1rem;
+  line-height: 1.3;
+  color: var(--ink);
+  margin: 0;
+}
+.home-page .portal-kind-heading svg {
+  color: var(--event-kind-ink);
+  flex: none;
+}
+.home-page .portal-kind-group .event-card-grid {
+  grid-template-columns: minmax(0, 1fr);
+  margin: 0;
+  gap: var(--home-gap);
+  align-items: stretch;
+}
+.home-page .portal-kind-group:only-child .event-card-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+/* If there is exactly one card on each side, align the cards and their
+   footers without stretching an isolated card to the height of a long list. */
+.home-page .portal-kind-groups[data-balanced="true"] {
+  align-items: stretch;
+}
+
+/* Global surface, border and controls; keep event theme as a small accent. */
+:root[data-theme="dark"] .home-page .event-portal-card,
+.home-page .event-portal-card {
+  --brand: var(--home-brand);
+  --brand-ink: var(--home-brand-ink);
+  --brand-soft: var(--home-brand-soft);
+  --line: var(--home-line);
+  --surface-2: var(--home-surface-2);
+  position: relative;
+  min-width: 0;
+  border: 1px solid var(--line);
+  border-top: 3px solid var(--event-bg, var(--brand));
+  border-radius: var(--home-card-radius);
+  box-shadow: none;
+  padding: var(--home-card-padding);
+  gap: 10px;
+}
+.home-page
+  .event-portal-card:is(
+    [data-event-theme="christmas"],
+    [data-event-theme="halloween"],
+    [data-event-theme="rowing"]
+  )::before {
+  /* Do not insert a different-height row into special-theme cards. */
+  position: absolute;
+  inset: 0 12px auto;
+  width: auto;
+  height: 9px;
+  background-size: auto 9px;
+  pointer-events: none;
+}
+.home-page .event-card-kind-row,
+.home-page .event-card-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.home-page .event-kind-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 8px;
+  background: var(--event-kind-bg);
+  color: var(--event-kind-ink);
+  font-size: 0.75rem;
+  font-weight: 700;
+  line-height: 1.2;
+  min-height: 27px;
+  border-radius: 6px;
+}
+.home-page .event-kind-label svg {
+  flex: none;
+}
+.home-page .event-card-kind-row .event-status {
+  min-height: 27px;
+  white-space: nowrap;
+  margin: 0;
+}
+.home-page .event-card-heading {
+  min-height: 48px;
+}
+.home-page .event-card-heading > .success-medal {
+  flex: none;
+}
+.home-page .event-card-title h3 {
+  font-size: 1.1rem;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+.home-page .event-card-meta {
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+.home-page .event-card-meta .event-participant-count {
+  min-width: 0;
+  font-size: inherit;
+}
+.home-page .event-card-meta > small {
+  white-space: nowrap;
+}
+.home-page .portal-card-stats,
+.home-page .portal-event-progress {
+  margin: 0;
+}
+.home-page .event-card-actions {
+  display: grid;
+  gap: 8px;
+  margin-top: auto;
+  padding-top: 6px;
+}
+.home-page .event-card-actions > button {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 100%;
+  margin: 0;
+  min-height: 42px;
+  border-radius: 9px;
+}
+.home-page .event-card-actions > p {
+  margin: 0;
+}
+
+@media (max-width: 720px) {
+  .home-page .portal-kind-groups,
+  .home-page .portal-kind-group:only-child .event-card-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .home-page .portal-kind-group + .portal-kind-group {
+    padding-top: 14px;
+    border-top: 1px solid var(--line);
+  }
+}
+@media (max-width: 480px) {
+  .home-page {
+    --home-gap: 12px;
+  }
+  .home-page .portal-kind-filter button {
+    font-size: 0.8rem;
+    flex-direction: column;
+    padding: 7px 4px;
+    gap: 4px;
+    min-height: 54px;
+  }
+  .home-page .portal-filters {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

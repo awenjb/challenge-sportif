@@ -4,7 +4,7 @@
 
 Utiliser un projet Supabase distinct pour chaque environnement (DEV et PROD). Dans le tableau de bord Supabase, ouvrir SQL Editor.
 
-- Base neuve : exécuter une fois [schema.sql](../supabase/schema.sql), puis tous les fichiers de [migrations/](../supabase/migrations/) dans l’ordre numérique, de 002 à 084 pour la V0.9.14.
+- Base neuve : exécuter une fois [schema.sql](../supabase/schema.sql), puis tous les fichiers de [migrations/](../supabase/migrations/) dans l’ordre numérique, de 002 à 087 pour la V0.10.0.
 - Base existante : vérifier la dernière migration effectivement appliquée, sauvegarder données et schéma, puis appliquer seulement les migrations manquantes dans l’ordre. Ne pas rejouer schema.sql ni une ancienne migration isolément.
 - Les migrations 039 et 077 doivent être dans leur version finale du dépôt. Ne jamais supprimer/modifier une migration déjà publiée : créer un nouveau fichier numéroté pour toute évolution.
 - Arrêter en cas d’erreur avant la migration suivante. Les fichiers contenant une transaction gèrent leur propre commit. Ne jamais exécuter les fixtures ou les tests de tests/sql/ sur DEV contenant des données importantes ou sur PROD.
@@ -12,7 +12,7 @@ Utiliser un projet Supabase distinct pour chaque environnement (DEV et PROD). Da
 Vérifier les indicateurs de compatibilité après application (SQL Editor) :
 
 ~~~sql
-select public.release_schema_version(); -- 84 pour V0.9.14
+select public.release_schema_version(); -- 87 pour V0.10.0
 select public.release_096_ready();     -- true
 ~~~
 
@@ -51,7 +51,7 @@ Pour chaque modification :
 
 1. Créer une branche dev/version-* ; travailler contre DEV.
 2. Exécuter npm ci, npm run format:check, npm test et npm run build.
-3. Tester au moins deux comptes participants et un administrateur/modérateur sur DEV.
+3. Pour la V0.10.0, vérifier le [scénario de test des programmes](programmes.md) sur la base DEV migrée en 087. Tester au moins deux comptes participants et un administrateur/modérateur sur DEV.
 4. Vérifier les tests SQL sur une base PostgreSQL 17 jetable, ou via GitHub Actions (voir [maintenance.md](maintenance.md)).
 
 ## 4. Publier sur GitHub Pages

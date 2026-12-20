@@ -119,6 +119,13 @@ export function PrivacyPolicy({ onBack }: { onBack: () => void }) {
           et aux exports si cette permission leur est attribuée, sans accès aux courriels.
         </li>
       </ul>
+      <p>
+        Dans un programme d’entraînement, tes déclarations de séances et quantités sont enregistrées
+        séparément. Les autres inscrits ne voient que ton assiduité et le nombre de séances
+        réalisées si le classement est activé. Les gestionnaires peuvent consulter ces résultats;
+        seuls ceux autorisés à exporter les données peuvent télécharger les déclarations
+        individuelles.
+      </p>
       <p>Les profils et classements ne sont pas accessibles sans compte actif.</p>
       <h2>Où sont stockées tes données?</h2>
       <p style={{ whiteSpace: 'pre-line' }}>

@@ -7,7 +7,9 @@ import {
   eventFilter,
   sortPortalEvents,
   canPreviewClosedEvent,
-  portalStatsIds
+  portalStatsIds,
+  groupEventKinds,
+  eventKind
 } from '../src/portal-utils.mjs'
 const e = { id: 'a', status: 'published', starts_on: '2026-12-01', ends_on: '2026-12-31' }
 test('French date ranges', () => {
@@ -51,4 +53,59 @@ test('one-day challenges and rewards show just one date', () => {
   assert.equal(formatEventDates('2026-12-25', '2026-12-25'), '25 décembre 2026')
   assert.equal(formatDateRange('2026-12-24', '2026-12-25'), '2026-12-24 - 2026-12-25')
   assert.equal(formatDateRange('24 déc.', '25 déc.'), '24 déc. - 25 déc.')
+})
+
+test('event type groups keep classic and program events separate, preserving legacy editions and input order', () => {
+  const challenge = { ...e, id: 'classic', event_type: 'challenge' }
+  const program = { ...e, id: 'training', event_type: 'program' }
+  const legacy = { ...e, id: 'legacy' }
+  const events = [program, legacy, challenge]
+  assert.equal(eventKind(legacy), 'challenge')
+  assert.deepEqual(
+    groupEventKinds(events).map((g) => [g.type, g.events.map((e) => e.id)]),
+    [
+      ['challenge', ['legacy', 'classic']],
+      ['program', ['training']]
+    ]
+  )
+  assert.deepEqual(
+    groupEventKinds(events, 'program').map((g) => g.events.map((e) => e.id)),
+    [['training']]
+  )
+  assert.deepEqual(groupEventKinds([legacy], 'program'), [])
+  assert.deepEqual(groupEventKinds([], 'all'), [])
+  assert.deepEqual(
+    events.map((e) => e.id),
+    ['training', 'legacy', 'classic']
+  )
+})
+
+test('type filtering combines with the selected lifecycle independently', () => {
+  const active = { ...e, id: 'active', event_type: 'program' }
+  const future = {
+    ...e,
+    id: 'future',
+    event_type: 'program',
+    starts_on: '2027-01-01',
+    ends_on: '2027-01-31'
+  }
+  const classic = {
+    ...e,
+    id: 'classic',
+    event_type: 'challenge',
+    starts_on: '2027-01-01',
+    ends_on: '2027-01-31'
+  }
+  const closed = { ...e, id: 'closed', event_type: 'program', status: 'closed' }
+  const upcoming = [active, future, classic, closed].filter((v) =>
+    eventFilter(v, '2026-12-20', 'upcoming')
+  )
+  assert.deepEqual(
+    groupEventKinds(upcoming, 'program').flatMap((g) => g.events.map((v) => v.id)),
+    ['future']
+  )
+  assert.deepEqual(
+    groupEventKinds(upcoming, 'challenge').flatMap((g) => g.events.map((v) => v.id)),
+    ['classic']
+  )
 })

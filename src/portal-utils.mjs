@@ -60,3 +60,32 @@ export function portalStatsIds(events) {
 export function formatDateRange(start, end, separator = ' - ') {
   return start === end ? start : start + separator + end
 }
+
+// Keep legacy editions (without event_type) in the classic challenge category.
+export const eventKinds = [
+  {
+    type: 'challenge',
+    label: 'Challenges sportifs',
+    singular: 'Challenge sportif',
+    icon: 'trophy'
+  },
+  {
+    type: 'program',
+    label: 'Programmes d’entraînement',
+    singular: 'Programme d’entraînement',
+    icon: 'calendar'
+  }
+]
+
+export function eventKind(e) {
+  return e.event_type === 'program' ? 'program' : 'challenge'
+}
+
+// Reuse the same grouping in the catalogue, personal history and edition pickers.
+// Preserve the ordering within each type and never hide legacy editions.
+export function groupEventKinds(events, filter = 'all') {
+  return eventKinds
+    .filter((kind) => filter === 'all' || filter === kind.type)
+    .map((kind) => ({ ...kind, events: events.filter((event) => eventKind(event) === kind.type) }))
+    .filter((group) => group.events.length > 0)
+}

@@ -931,7 +931,6 @@
 .event-app[data-event-style="signature"] .event-style-day-track span.elapsed {
   background: var(--brand);
 }
-.event-theme-scope[data-event-style="signature"].event-portal-card,
 .event-identity-preview[data-event-style="signature"],
 .event-design-preview[data-event-style="signature"] {
   border-radius: 10px;
@@ -1279,7 +1278,6 @@
   overflow-wrap: anywhere;
 }
 .event-identity-preview[data-event-style="chrono"],
-.event-theme-scope[data-event-style="chrono"].event-portal-card,
 .event-design-preview[data-event-style="chrono"] {
   border-radius: 2px;
 }
@@ -1627,10 +1625,6 @@
   font-family: var(--font-ui);
   font-weight: 750;
   font-style: normal;
-}
-.event-theme-scope[data-event-style="journal"].event-portal-card {
-  border-radius: 13px;
-  box-shadow: 2px 3px 0 var(--line);
 }
 .event-design-preview[data-event-style="journal"] {
   background-image:

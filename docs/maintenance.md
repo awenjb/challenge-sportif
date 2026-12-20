@@ -8,7 +8,10 @@ L’application est un site statique React/TypeScript compilé par Vite, publié
 | --- | --- |
 | Navigation, session, contexte d’édition, déclaration d’activité | src/main.tsx, src/app-model.ts, src/RuleTable.tsx |
 | Accueil général et catalogue des éditions | src/Landing.tsx, EventPortal.tsx, FeaturedEvents.tsx |
-| Administration générale et paramètres | src/AdminPanel.tsx, OrganizerTools.tsx |
+| Administration du site (comptes, accueil, confidentialité, journal global) | src/SiteAdminPanel.tsx |
+| Gestion des événements (création, paramètres, modération) | src/AdminPanel.tsx, src/OrganizerTools.tsx |
+| Programmes d’entraînement | src/ProgramViews.tsx, ProgramAdmin.tsx, program-utils.mjs, program-xlsx.mjs ; migrations 085 à 087 |
+| Outils administratifs communs et périmètre des droits | src/admin-common.tsx, src/admin-utils.mjs |
 | Modèles, barèmes et identité d’une édition | src/EventTemplates.tsx, EventDesign.tsx |
 | Règlement et aide | src/EventRegulation.tsx, HelpCenter.tsx |
 | Activité et actualité | src/ActivityFeed.tsx, ActivityVisibility.tsx |
@@ -24,6 +27,8 @@ L’application est un site statique React/TypeScript compilé par Vite, publié
 
 Les modules .mjs sont des fonctions JavaScript testables directement avec Node.js ; les fichiers .d.mts donnent leurs signatures TypeScript. Les composants React .tsx utilisent ces modules. Les noms des champs et des RPC en anglais suivent le contrat PostgreSQL ; ne pas les traduire ou renommer arbitrairement.
 
+Les pages `site-admin` et `event-admin` sont indépendantes de la navigation du participant. La sélection administrative est distincte de l’édition active du participant. Le panneau des événements reçoit uniquement les éditions gérables ; l’administration du site ne reçoit aucun identifiant d’édition. Le journal global reste une vue de supervision en lecture seule. La nomination des modérateurs est effectuée dans chaque événement. Les RPC historiques et les droits SQL des challenges classiques restent inchangés. Les programmes utilisent des RPC distinctes.
+
 ## Styles
 
 src/style.css importe les modules dans leur **ordre de cascade d’origine**. Les variables CSS de thème sont partagées par les composants, le mode sombre et les palettes d’événement.
@@ -34,6 +39,8 @@ src/style.css importe les modules dans leur **ordre de cascade d’origine**. Le
 - themes-et-styles.css : palettes, variables sémantiques, Signature, Chrono et Carnet.
 - noel.css, halloween.css, aviron.css : décorations propres aux thèmes.
 - actualite-aide-bilan.css : actualité enrichie, règlement, aide, export partageable.
+- programme.css : calendrier responsive, suivi des séances et éditeur de programme.
+- accueil.css : gabarit commun des panneaux de l’accueil, filtres et grilles par type d’événement. Les styles propres aux événements restent dans leur espace; sur les cartes, conserver uniquement la bande de couleur, les emblèmes et les décorations discrètes.
 
 Respecter la portée .event-theme-scope et les attributs data-event-theme / data-event-style. Les images de thème locales résident dans src/christmas/, src/halloween/ et src/rowing/. Les deux noms SVG du favicon restent identiques pour la compatibilité avec les anciens liens ; le PNG 48 px est également utilisé.
 

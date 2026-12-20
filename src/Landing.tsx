@@ -4,7 +4,7 @@ import { youtubeId } from './site-utils.mjs'
 export type SiteHome = { title: string; body: string; youtube_id: string | null }
 export const defaultHome: SiteHome = {
   title: 'Toutes les activités comptent.',
-  body: 'Bienvenue sur ZeChallenge sportif! Relève des défis sportifs, accumule des points et partage tes efforts avec ton équipe.',
+  body: 'Bienvenue sur ZeChallenge sportif! Relève des défis sportifs, suis un programme d’entraînement et progresse à ton rythme.',
   youtube_id: null
 }
 export async function fetchHome(): Promise<SiteHome> {
@@ -31,7 +31,7 @@ export function Landing({
       {connected ? (
         <section className="landing-welcome">
           <h1>{name ? 'Bonjour ' + name + '!' : 'Bienvenue!'}</h1>
-          <p>Retrouve tes challenges et suis tes progrès.</p>
+          <p>Retrouve tes événements et suis tes progrès.</p>
         </section>
       ) : (
         <section className="hero landing-hero landing-neutral">
@@ -60,7 +60,7 @@ export function LandingVideo({ content }: { content: SiteHome }) {
     <>
       {content.youtube_id && (
         <section className="landing-video">
-          <h2>Découvrir le challenge en vidéo</h2>
+          <h2>Découvrir ZeChallenge sportif en vidéo</h2>
           <div className="video-frame">
             {play ? (
               <iframe
