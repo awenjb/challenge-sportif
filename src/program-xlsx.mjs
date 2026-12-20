@@ -89,12 +89,17 @@ export function openZip(input) {
       break
     }
   }
-  if (end < 0 || data.getUint16(end + 4, true) || data.getUint16(end + 6, true))
+  if (
+    end < 0 ||
+    data.getUint16(end + 4, true) ||
+    data.getUint16(end + 6, true) ||
+    data.getUint16(end + 8, true) !== data.getUint16(end + 10, true)
+  )
     throw Error('Archive XLSX invalide.')
   const count = data.getUint16(end + 10, true),
     size = data.getUint32(end + 12, true),
     start = data.getUint32(end + 16, true)
-  if (count > 1000 || start + size > end) throw Error('Structure ZIP non prise en charge.')
+  if (count > 1000 || start + size !== end) throw Error('Structure ZIP non prise en charge.')
   const files = new Map()
   let cursor = start
   for (let i = 0; i < count; i++) {
@@ -117,6 +122,7 @@ export function openZip(input) {
     })
     cursor = next
   }
+  if (cursor !== start + size) throw Error('Taille du répertoire ZIP incorrecte.')
   let expanded = 0
   async function read(name) {
     const f = files.get(name)
@@ -358,6 +364,7 @@ export async function readWorkbook(input) {
     for (const cell of elements(node, 'c')) {
       const col = cell.hasAttribute('r') ? colIndex(cell.getAttribute('r')) : row.length
       if (col < 0 || col > 63) throw Error('Trop de colonnes dans le modèle de programme.')
+      if (col in row) throw Error('Cellules Excel en double.')
       const type = cell.getAttribute('t'),
         value = elements(cell, 'v')[0]?.textContent ?? ''
       if (elements(cell, 'f').length || type === 'e')
@@ -366,13 +373,16 @@ export async function readWorkbook(input) {
         )
       if (type === 's') {
         const index = Number(value)
-        if (!Number.isInteger(index) || shared[index] == null) throw Error('Chaîne Excel invalide.')
+        if (!/^\d+$/.test(value) || !Number.isInteger(index) || shared[index] == null)
+          throw Error('Chaîne Excel invalide.')
         row[col] = shared[index]
       } else if (type === 'inlineStr') row[col] = texts(cell)
       else if (type === 'b') row[col] = value === '1' ? 'Oui' : 'Non'
       else if (type === 'd') row[col] = value.slice(0, 10)
-      else if (!type || type === 'n') row[col] = value === '' ? '' : Number(value)
-      else row[col] = value
+      else if (!type || type === 'n') {
+        if (value !== '' && !Number.isFinite(Number(value))) throw Error('Nombre Excel invalide.')
+        row[col] = value === '' ? '' : Number(value)
+      } else row[col] = value
     }
     rows[rowIndex] = row
   }

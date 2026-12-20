@@ -10,7 +10,7 @@ L’application est un site statique React/TypeScript compilé par Vite, publié
 | Accueil général et catalogue des éditions | src/Landing.tsx, EventPortal.tsx, FeaturedEvents.tsx |
 | Administration du site (comptes, accueil, confidentialité, journal global) | src/SiteAdminPanel.tsx |
 | Gestion des événements (création, paramètres, modération) | src/AdminPanel.tsx, src/OrganizerTools.tsx |
-| Programmes d’entraînement | src/ProgramViews.tsx, ProgramAdmin.tsx, program-utils.mjs, program-xlsx.mjs ; migrations 085 et 086 |
+| Programmes d’entraînement | src/ProgramViews.tsx, ProgramAdmin.tsx, program-utils.mjs, program-xlsx.mjs ; migrations 085 à 087 |
 | Outils administratifs communs et périmètre des droits | src/admin-common.tsx, src/admin-utils.mjs |
 | Modèles, barèmes et identité d’une édition | src/EventTemplates.tsx, EventDesign.tsx |
 | Règlement et aide | src/EventRegulation.tsx, HelpCenter.tsx |

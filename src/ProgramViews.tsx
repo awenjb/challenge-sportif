@@ -1,6 +1,6 @@
 // Shared calendar and participant views for program events. SQL owns the ranking
 // and mutations; local statistics use the same capped per-session calculation.
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { db } from './supabase'
 import { rpc, err } from './admin-common'
 import { readWithTimeout } from './read-timeout.mjs'
@@ -12,6 +12,7 @@ import {
   addDays,
   monday,
   dateLabel,
+  displayAdherence,
   sessionProgress,
   programStats,
   programWeeks,
@@ -21,7 +22,6 @@ import {
   sessionRow
 } from './program-utils.mjs'
 import type { ProgramSession, ProgramStats, ProgramRank } from './program-utils.mjs'
-import { downloadWorkbook } from './program-xlsx.mjs'
 
 export type ProgramData = {
   today: string
@@ -32,10 +32,11 @@ export type ProgramData = {
   ranking: ProgramRank[]
   can_export?: boolean
 }
+const percentFormat = new Intl.NumberFormat('fr-CA', { maximumFractionDigits: 2 })
+const quantityFormat = new Intl.NumberFormat('fr-CA', { maximumFractionDigits: 6 })
 export const percent = (n: number | null) =>
-  n == null ? '—' : new Intl.NumberFormat('fr-CA', { maximumFractionDigits: 1 }).format(n) + ' %'
-export const qty = (n: number | null | undefined) =>
-  n == null ? '—' : new Intl.NumberFormat('fr-CA', { maximumFractionDigits: 2 }).format(n)
+  n == null ? '—' : percentFormat.format(displayAdherence(n)!) + ' %'
+export const qty = (n: number | null | undefined) => (n == null ? '—' : quantityFormat.format(n))
 
 // Discard obsolete reads on navigation and keep mutations independent of page state.
 export function useProgramData(id: string, manager = false) {
@@ -43,6 +44,10 @@ export function useProgramData(id: string, manager = false) {
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(true)
   const [revision, setRevision] = useState(0)
+  const refresh = useCallback(() => {
+    setLoading(true)
+    setRevision((n) => n + 1)
+  }, [])
   useEffect(() => {
     const controller = new AbortController()
     setLoading(true)
@@ -75,17 +80,22 @@ export function useProgramData(id: string, manager = false) {
   }, [id, manager, revision])
   // Refresh after tab focus so changes and Toronto date transitions become visible.
   useEffect(() => {
-    const refresh = () => {
-      if (document.visibilityState === 'visible') setRevision((n) => n + 1)
+    let last = Date.now()
+    const refreshVisible = () => {
+      if (document.visibilityState !== 'visible' || Date.now() - last < 1000) return
+      last = Date.now()
+      refresh()
     }
-    const timer = window.setInterval(refresh, 300000)
-    window.addEventListener('focus', refresh)
+    const timer = window.setInterval(refreshVisible, 300000)
+    window.addEventListener('focus', refreshVisible)
+    document.addEventListener('visibilitychange', refreshVisible)
     return () => {
       window.clearInterval(timer)
-      window.removeEventListener('focus', refresh)
+      window.removeEventListener('focus', refreshVisible)
+      document.removeEventListener('visibilitychange', refreshVisible)
     }
-  }, [])
-  return { data, error, loading, refresh: () => setRevision((n) => n + 1) }
+  }, [refresh])
+  return { data, error, loading, refresh }
 }
 
 export function ProgramReadStatus({ error, retry }: { error: string; retry: () => void }) {
@@ -147,7 +157,6 @@ export function ProgramCalendar({
   const shift = (n: number) => {
     const next = view === 'week' ? addDays(anchor, n * 7) : nextMonth(anchor, n)
     setAnchor(next)
-    onPeriodChange?.(monday(next))
   }
   useEffect(() => {
     onPeriodChange?.(monday(anchor))
@@ -367,7 +376,8 @@ function ProgramWeekPanel({
   selectedId,
   onSelect,
   canLog,
-  onDeclare
+  onDeclare,
+  activityBusy
 }: {
   event: Pick<EventCard, 'starts_on' | 'ends_on'>
   sessions: ProgramSession[]
@@ -378,6 +388,7 @@ function ProgramWeekPanel({
   onSelect: (id: string) => void
   canLog: (session: ProgramSession) => boolean
   onDeclare: (session: ProgramSession) => void
+  activityBusy: boolean
 }) {
   const selected = sessions.find((session) => session.id === selectedId)
   const current = monday(today) === week
@@ -407,7 +418,7 @@ function ProgramWeekPanel({
       {selected && (
         <SessionDetails session={selected} today={today}>
           {canLog(selected) && (
-            <button type="button" onClick={() => onDeclare(selected)}>
+            <button type="button" disabled={activityBusy} onClick={() => onDeclare(selected)}>
               {selected.quantity != null ? 'Modifier l’activité' : 'Déclarer cette séance'}
             </button>
           )}
@@ -501,6 +512,7 @@ export default function ProgramParticipant({
   const read = useProgramData(event.id)
   const [tab, setTab] = useState('Accueil')
   const [selectedId, setSelectedId] = useState('')
+  const [activityId, setActivityId] = useState('')
   const [quantity, setQuantity] = useState('')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
@@ -515,14 +527,15 @@ export default function ProgramParticipant({
     !!data &&
     s.session_date <= data.today
   const chooseActivity = (s: ProgramSession) => {
-    setSelectedId(s.id)
+    if (busy || read.loading) return
+    setActivityId(s.id)
     setQuantity(s.quantity == null ? '' : String(s.quantity))
     setTab('Activités')
     setError('')
     setMessage('')
   }
   async function mutate(session: ProgramSession, remove = false) {
-    if (lock.current || !canLog(session)) return
+    if (lock.current || read.loading || !canLog(session)) return
     const amount = Number(quantity.replace(',', '.'))
     if (!remove && (!Number.isFinite(amount) || amount <= 0 || amount > 1000000)) {
       setError('Saisis une quantité valide.')
@@ -539,7 +552,7 @@ export default function ProgramParticipant({
         ...(!remove ? { p_quantity: amount } : {})
       })
       setMessage(remove ? 'Activité supprimée.' : 'Activité enregistrée.')
-      setSelectedId('')
+      setActivityId('')
       setQuantity('')
       read.refresh()
       onChanged()
@@ -550,16 +563,30 @@ export default function ProgramParticipant({
       setBusy(false)
     }
   }
-  if (!data) return <ProgramReadStatus error={read.error} retry={read.refresh} />
-  const sessions = data.sessions,
-    selected = sessions.find((s) => s.id === selectedId),
-    stats = programStats(sessions, data.today)
+  // Keep the calendar and statistics stable while the user edits a quantity.
+  // The backend cutoff is authoritative, also for the local calendar.
+  const visibleThrough = data?.visible_through ?? event.ends_on
+  const weeks = useMemo(
+    () => (data ? programCalendarWeeks(data.sessions, event.starts_on, visibleThrough) : []),
+    [data, event.starts_on, visibleThrough]
+  )
+  const statistics = useMemo(
+    () =>
+      data
+        ? {
+            total: programStats(data.sessions, data.today),
+            weeks: programWeeks(data.sessions, data.today),
+            achievements: programAchievements(data.sessions, data.today, event.ends_on)
+          }
+        : null,
+    [data, event.ends_on]
+  )
+  if (!data || !statistics) return <ProgramReadStatus error={read.error} retry={read.refresh} />
+  const sessions = data.sessions
+  const selected = sessions.find((s) => s.id === activityId)
   const available = sessions.filter(canLog)
-  // The backend provides the last visible date. Future sessions are never fetched
-  // in hidden mode, and the calendar does not create placeholder weeks for them.
-  const visibleThrough = data.visible_through ?? event.ends_on
+  const stats = statistics.total
   const visibleEvent = { starts_on: event.starts_on, ends_on: visibleThrough }
-  const weeks = programCalendarWeeks(sessions, event.starts_on, visibleThrough)
   const weekStart = monday(data.today),
     weekEnd = addDays(weekStart, 6)
   const currentWeek = weeks.find((week) => week.week === weekStart)
@@ -569,9 +596,10 @@ export default function ProgramParticipant({
     selectedId,
     onSelect: setSelectedId,
     canLog,
-    onDeclare: chooseActivity
+    onDeclare: chooseActivity,
+    activityBusy: busy || read.loading
   }
-  const achievements = programAchievements(sessions, data.today, event.ends_on)
+  const achievements = statistics.achievements
   const currentTab = tab === 'Classements' && !data.ranking_enabled ? 'Accueil' : tab
   const tabs = [
     { name: 'Accueil', icon: 'home' },
@@ -665,7 +693,7 @@ export default function ProgramParticipant({
           <section>
             <h2>Suivi par semaine</h2>
             <div className="program-week-stats">
-              {programWeeks(sessions, data.today)
+              {statistics.weeks
                 .filter((w) => w.week <= data.today)
                 .map((w) => (
                   <div key={w.week}>
@@ -736,12 +764,12 @@ export default function ProgramParticipant({
                 <select
                   required
                   value={selected && canLog(selected) ? selected.id : ''}
-                  disabled={busy}
+                  disabled={busy || read.loading}
                   onChange={(e) => {
                     const s = available.find((x) => x.id === e.target.value)
                     if (s) chooseActivity(s)
                     else {
-                      setSelectedId('')
+                      setActivityId('')
                       setQuantity('')
                     }
                   }}
@@ -771,7 +799,7 @@ export default function ProgramParticipant({
                       onChange={(e) => setQuantity(e.target.value)}
                     />
                   </label>
-                  <button disabled={busy}>
+                  <button disabled={busy || read.loading}>
                     {selected.quantity != null
                       ? 'Enregistrer la modification'
                       : 'Déclarer l’activité'}
@@ -801,7 +829,7 @@ export default function ProgramParticipant({
                       <button
                         type="button"
                         className="outline"
-                        disabled={busy}
+                        disabled={busy || read.loading}
                         onClick={() => chooseActivity(s)}
                       >
                         Modifier
@@ -809,7 +837,7 @@ export default function ProgramParticipant({
                       <button
                         type="button"
                         className="outline danger"
-                        disabled={busy}
+                        disabled={busy || read.loading}
                         onClick={() => {
                           if (confirm('Supprimer cette déclaration?')) void mutate(s, true)
                         }}
@@ -824,8 +852,10 @@ export default function ProgramParticipant({
           <button
             type="button"
             className="outline"
-            onClick={() => {
+            disabled={read.loading}
+            onClick={async () => {
               try {
+                const { downloadWorkbook } = await import('./program-xlsx.mjs')
                 downloadWorkbook('mon-programme', [
                   {
                     name: 'Programme',

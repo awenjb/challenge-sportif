@@ -48,7 +48,7 @@ jour. Les exports sont effectués localement dans le navigateur, sans service ti
 Le coach peut exporter le calendrier, ainsi que le bilan de suivi collectif
 avec la permission exports; le participant peut exporter son propre suivi.
 Pour les grands événements, le bilan peut utiliser une matrice de suivi à la
-place des déclarations détaillées, ou l'inverse, avec une indication dans le fichier.
+place des déclarations détaillées, ou l'inverse, avec une indication dans le fichier. Si les deux feuilles détaillées sont trop volumineuses, le bilan et le calendrier restent exportables.
 
 ## Suivi et score
 
@@ -66,8 +66,7 @@ dans le système de points des challenges classiques.
 
 ## Tester avant déploiement
 
-1. Vérifier la connexion à Supabase **DEV** et appliquer la migration
-   les migrations 085 puis 086 après 084 (uniquement les migrations manquantes). Vérifier `select public.release_schema_version();` (86).
+1. Vérifier la connexion à Supabase **DEV** et appliquer les migrations 085, 086 puis 087 après 084 (uniquement les migrations manquantes). Vérifier `select public.release_schema_version();` (87).
 2. Sur un compte administrateur, créer un programme public couvrant aujourd'hui
    puis attribuer un modérateur.
 3. Créer deux séances échues : une de 60 min et une de 10 km. Ajouter un repos,
@@ -82,4 +81,4 @@ dans le système de points des challenges classiques.
 6. Clôturer, vérifier le mode lecture seule. Tester aussi un challenge classique
    existant (équipes, activités, points, bonus et classements).
 
-CI : tests JS `program-*.test.mjs` et tests PostgreSQL `tests/sql/training-programs.sql` et `tests/sql/program-week-visibility.sql`.
+CI : tests JS `program-*.test.mjs` et tests PostgreSQL `tests/sql/training-programs.sql` et `tests/sql/program-week-visibility.sql`, puis `tests/sql/program-release-hardening.sql`.

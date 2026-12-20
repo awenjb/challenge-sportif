@@ -22,3 +22,14 @@ test('zip reads space and accented text and refuses corrupted data', async () =>
   await assert.rejects(openZip(bytes).read('test.xml'), /corrompu/)
   assert.throws(() => openZip(new Uint8Array(12)), /vide|volumineux/)
 })
+
+test('zip rejects malformed central-directory metadata', () => {
+  const bytes = zipStore({ 'test.xml': 'sample' })
+  const data = new DataView(bytes.buffer)
+  const end = bytes.length - 22
+  data.setUint16(end + 8, 0, true)
+  assert.throws(() => openZip(bytes), /invalide/)
+  data.setUint16(end + 8, 1, true)
+  data.setUint32(end + 12, data.getUint32(end + 12, true) - 1, true)
+  assert.throws(() => openZip(bytes), /Structure ZIP/)
+})

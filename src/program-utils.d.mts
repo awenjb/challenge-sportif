@@ -58,3 +58,12 @@ export function validateProgramRows(
   endsOn: string,
   date1904?: boolean
 ): { sessions: ProgramSessionInput[]; errors: string[] }
+
+export function programExportSections(
+  sessionCount: number,
+  participantCount: number,
+  activeSessionCount: number,
+  declarationCount: number
+): { includeMatrix: boolean; includeDeclarations: boolean }
+
+export function displayAdherence(value: number | null): number | null

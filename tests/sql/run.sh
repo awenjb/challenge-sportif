@@ -289,4 +289,7 @@ psql -h localhost -U postgres -d challenge_test -v ON_ERROR_STOP=1 \
   -f supabase/migrations/085_training_programs.sql \
   -f tests/sql/training-programs.sql \
   -f supabase/migrations/086_program_week_visibility.sql \
-  -f tests/sql/program-week-visibility.sql
+  -f tests/sql/program-week-visibility.sql \
+  -f supabase/migrations/087_program_release_hardening.sql \
+  -f tests/sql/training-programs.sql \
+  -f tests/sql/program-release-hardening.sql

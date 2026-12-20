@@ -11,7 +11,9 @@ import {
   programColumns,
   sessionRow,
   parseProgramDate,
-  validateProgramRows
+  validateProgramRows,
+  displayAdherence,
+  programExportSections
 } from '../src/program-utils.mjs'
 
 const date = '2026-12-20'
@@ -112,4 +114,57 @@ test('calendar respects the server cutoff, including a partial event week and fu
   assert.equal(visible[0].sessions.length, 2)
   assert.deepEqual(programCalendarWeeks(rows, '2026-12-21', '2026-12-20'), [])
   assert.equal(programCalendarWeeks(rows, '2026-12-17', '2026-12-19')[0].sessions.length, 0)
+})
+
+test('partial completion never displays a perfect score', () => {
+  assert.equal(displayAdherence(99.99999), 99.99)
+  assert.equal(displayAdherence(100), 100)
+  assert.equal(displayAdherence(null), null)
+  assert.equal(displayAdherence(75), 75)
+})
+test('Excel date limits include the last real date and reject 1904 overflow', () => {
+  assert.equal(parseProgramDate(2957003, true), '9999-12-31')
+  assert.equal(parseProgramDate(2957004, true), '')
+  assert.equal(parseProgramDate('0000-01-01'), '')
+  assert.equal(parseProgramDate('1'), '1900-01-01')
+})
+test('collective export shares its workbook budget across the schedule, summary and optional sheets', () => {
+  assert.deepEqual(programExportSections(60, 10, 55, 500), {
+    includeMatrix: true,
+    includeDeclarations: true
+  })
+  // Both optional sheets individually fit their old limits, but together
+  // with the summary and calendar exceed the writer's total budget.
+  assert.deepEqual(programExportSections(2000, 1000, 110, 12000), {
+    includeMatrix: true,
+    includeDeclarations: true
+  })
+  assert.deepEqual(programExportSections(2000, 4000, 28, 12000), {
+    includeMatrix: true,
+    includeDeclarations: false
+  })
+  assert.deepEqual(programExportSections(2000, 10000, 2000, 12001), {
+    includeMatrix: false,
+    includeDeclarations: false
+  })
+})
+test('weekly aggregation matches independent date-window statistics', () => {
+  const rows = Array.from({ length: 140 }, (_, i) =>
+    session({
+      session_date: addDays(date, i - 70),
+      quantity: i % 3 ? 60 : 30,
+      is_rest: i % 7 === 0
+    })
+  )
+  for (const week of programWeeks(rows, date)) {
+    const { week: start, completeWeek, ...stats } = week
+    assert.deepEqual(stats, programStats(rows, date, start, addDays(start, 6)))
+    assert.equal(
+      completeWeek,
+      !rows.some(
+        (s) =>
+          s.session_date > date && monday(s.session_date) === start && sessionProgress(s) !== null
+      )
+    )
+  }
 })

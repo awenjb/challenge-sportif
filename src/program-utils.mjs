@@ -29,10 +29,13 @@ export function programCalendarWeeks(sessions, startsOn, visibleThrough) {
   return weeks
 }
 
+// Calendars reuse a handful of formats across potentially thousands of days.
+const dateFormats = new Map()
 export function dateLabel(date, options = { day: 'numeric', month: 'short' }) {
-  return new Intl.DateTimeFormat('fr-CA', { ...options, timeZone: 'UTC' }).format(
-    new Date(date + 'T12:00:00Z')
-  )
+  const key = JSON.stringify(options)
+  if (!dateFormats.has(key))
+    dateFormats.set(key, new Intl.DateTimeFormat('fr-CA', { ...options, timeZone: 'UTC' }))
+  return dateFormats.get(key).format(new Date(date + 'T12:00:00Z'))
 }
 
 export function sessionProgress(session) {
@@ -58,16 +61,23 @@ export function programStats(sessions, today, start = '', end = '') {
 }
 
 export function programWeeks(sessions, today) {
-  const weeks = [...new Set(sessions.map((s) => monday(s.session_date)))].sort()
-  return weeks.map((week) => ({
-    week,
-    ...programStats(sessions, today, week, addDays(week, 6)),
-    // Do not reward a week while future scheduled sessions still remain.
-    completeWeek: !sessions.some(
-      (s) =>
-        monday(s.session_date) === week && s.session_date > today && sessionProgress(s) !== null
-    )
-  }))
+  // Group once instead of filtering the entire program twice for every week.
+  const groups = new Map()
+  for (const session of sessions) {
+    const week = monday(session.session_date)
+    const group = groups.get(week) ?? []
+    group.push(session)
+    groups.set(week, group)
+  }
+  return [...groups.keys()].sort().map((week) => {
+    const rows = groups.get(week)
+    return {
+      week,
+      ...programStats(rows, today),
+      // Do not reward a week while future scheduled sessions still remain.
+      completeWeek: !rows.some((s) => s.session_date > today && sessionProgress(s) !== null)
+    }
+  })
 }
 
 export function programAchievements(sessions, today, endsOn) {
@@ -139,15 +149,21 @@ const string = (s) => String(s ?? '').trim()
 // Excel dates may be native serials, ISO text, or day/month/year text.
 // Round native dates to whole days, rejecting the imaginary 1900-02-29.
 export function parseProgramDate(value, date1904 = false) {
-  if (typeof value === 'number' || /^\d{4,6}(?:\.0+)?$/.test(string(value))) {
+  if (typeof value === 'number' || /^\d{1,7}(?:\.0+)?$/.test(string(value))) {
     const n = Number(value)
-    if (!Number.isInteger(n) || n < 0 || n > 2958465 || (!date1904 && n === 60)) return ''
+    if (
+      !Number.isInteger(n) ||
+      n < 0 ||
+      n > (date1904 ? 2957003 : 2958465) ||
+      (!date1904 && n === 60)
+    )
+      return ''
     return addDays(date1904 ? '1904-01-01' : '1899-12-31', date1904 || n < 60 ? n : n - 1)
   }
   let date = string(value)
   const fr = /^(\d{1,2})[/-](\d{1,2})[/-](\d{4})$/.exec(date)
   if (fr) date = fr[3] + '-' + fr[2].padStart(2, '0') + '-' + fr[1].padStart(2, '0')
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return ''
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || date.startsWith('0000-')) return ''
   const d = new Date(date + 'T12:00:00Z')
   return Number.isFinite(d.getTime()) && d.toISOString().slice(0, 10) === date ? date : ''
 }
@@ -260,4 +276,27 @@ export function validateProgramRows(rows, startsOn, endsOn, date1904 = false) {
   }
   if (!sessions.length && !errors.length) errors.push('Le fichier ne contient aucune séance.')
   return { sessions, errors }
+}
+
+// Keep the full summary and schedule. Optional worksheets share the same cell
+// budget as the workbook writer; never promise two sheets that won't fit.
+export function programExportSections(
+  sessionCount,
+  participantCount,
+  activeSessionCount,
+  declarationCount
+) {
+  const base = 12 * (sessionCount + 1) + 6 * (participantCount + 1)
+  const matrix = (participantCount + 1) * (activeSessionCount + 1)
+  const details = 8 * (declarationCount + 1)
+  const budget = 250000 - base - 4 // information sheet, when needed
+  const includeMatrix = matrix <= 120000 && matrix <= budget && participantCount <= 100000
+  const includeDeclarations =
+    declarationCount <= 12000 && details <= budget - (includeMatrix ? matrix : 0)
+  return { includeMatrix, includeDeclarations }
+}
+
+// Do not display 100% for any incomplete session or program.
+export function displayAdherence(value) {
+  return value == null ? null : value < 100 ? Math.min(value, 99.99) : value
 }

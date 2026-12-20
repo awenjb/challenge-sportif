@@ -17,10 +17,10 @@ import {
   dateLabel,
   programColumns,
   sessionRow,
-  validateProgramRows
+  validateProgramRows,
+  programExportSections
 } from './program-utils.mjs'
 import type { ProgramSessionInput, ProgramSession, ProgramRank } from './program-utils.mjs'
-import { downloadWorkbook, readWorkbook } from './program-xlsx.mjs'
 import type { ExcelSheet } from './program-xlsx.mjs'
 import { Glyph } from './ui'
 
@@ -375,7 +375,7 @@ function SessionEditor({
 type ProgramExport = ProgramData & {
   activities: { session_id: string; user_id: string; quantity: number; updated_at: string }[]
 }
-function exportParticipants(data: ProgramExport) {
+async function exportParticipants(data: ProgramExport) {
   const schedule = data.sessions.filter((s) => !s.is_rest && !s.cancelled)
   const memberById = new Map(data.ranking.map((r) => [r.user_id, r]))
   const sessionById = new Map(schedule.map((s) => [s.id, s]))
@@ -398,7 +398,15 @@ function exportParticipants(data: ProgramExport) {
     { name: 'Programme', rows: [programColumns, ...data.sessions.map((s) => sessionRow(s))] },
     summary
   ]
-  const includeMatrix = data.ranking.length * (schedule.length + 1) <= 120000
+  const eligible = data.activities.filter(
+    (a) => memberById.has(a.user_id) && sessionById.has(a.session_id)
+  )
+  const { includeMatrix, includeDeclarations } = programExportSections(
+    data.sessions.length,
+    data.ranking.length,
+    schedule.length,
+    eligible.length
+  )
   if (includeMatrix) {
     sheets.push({
       name: 'Suivi par séance (%)',
@@ -415,23 +423,17 @@ function exportParticipants(data: ProgramExport) {
       ]
     })
   }
-  const eligible = data.activities.filter(
-    (a) => memberById.has(a.user_id) && sessionById.has(a.session_id)
-  )
-  const includeDeclarations = eligible.length <= 12000
-  if (!includeMatrix && !includeDeclarations)
-    throw Error(
-      'Trop de données pour un export complet. Limite de 120 000 cellules ou 12 000 déclarations.'
-    )
   if (!includeMatrix || !includeDeclarations)
     sheets.push({
       name: 'Informations',
       rows: [
         ['Export'],
         [
-          !includeMatrix
-            ? 'Suivi par séance trop volumineux : les déclarations détaillées sont incluses à la place.'
-            : 'Déclarations trop volumineuses : le suivi par séance (%) est inclus à la place.'
+          !includeMatrix && !includeDeclarations
+            ? 'Données détaillées trop volumineuses : seul le calendrier et le bilan d’assiduité sont inclus.'
+            : !includeMatrix
+              ? 'Suivi par séance trop volumineux : les déclarations détaillées sont incluses à la place.'
+              : 'Déclarations trop volumineuses : le suivi par séance (%) est inclus à la place.'
         ]
       ]
     })
@@ -465,6 +467,7 @@ function exportParticipants(data: ProgramExport) {
       ]
     })
   }
+  const { downloadWorkbook } = await import('./program-xlsx.mjs')
   downloadWorkbook('bilan-programme', sheets)
 }
 
@@ -489,6 +492,7 @@ export default function ProgramAdmin({
     file: string
   } | null>(null)
   const [busy, setBusy] = useState(false)
+  const [importing, setImporting] = useState(false)
   const [error, setError] = useState('')
   const [message, setMessage] = useState('')
   const lock = useRef(false)
@@ -538,21 +542,26 @@ export default function ProgramAdmin({
   }
   async function importFile(file: File) {
     const rev = ++uploadRevision.current
+    setImporting(true)
     setImported(null)
     setError('')
     setMessage('')
     try {
       if (!/\.xlsx$/i.test(file.name) || file.size > 10 * 1024 * 1024)
         throw Error('Choisis un fichier .xlsx de 10 Mo maximum.')
+      const { readWorkbook } = await import('./program-xlsx.mjs')
       const book = await readWorkbook(await file.arrayBuffer())
       const preview = validateProgramRows(book.rows, event.starts_on, event.ends_on, book.date1904)
       if (rev === uploadRevision.current) setImported({ ...preview, file: file.name })
     } catch (e) {
       if (rev === uploadRevision.current) setError(err(e))
+    } finally {
+      if (rev === uploadRevision.current) setImporting(false)
     }
   }
-  function exportSchedule(template = false) {
+  async function exportSchedule(template = false) {
     try {
+      const { downloadWorkbook } = await import('./program-xlsx.mjs')
       downloadWorkbook(template ? 'modele-programme' : 'programme-entrainement', [
         {
           name: 'Programme',
@@ -664,7 +673,7 @@ export default function ProgramAdmin({
           <label className="check-label">
             <input
               type="checkbox"
-              disabled={busy}
+              disabled={!writable || busy || read.loading}
               checked={data.ranking_enabled}
               onChange={(e) => {
                 const enabled = e.target.checked
@@ -764,11 +773,11 @@ export default function ProgramAdmin({
             </button>
             {writable && (
               <label className="program-file-label">
-                Importer Excel
+                {importing ? 'Lecture du fichier…' : 'Importer Excel'}
                 <input
                   type="file"
                   accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
-                  disabled={busy}
+                  disabled={busy || importing}
                   onChange={(e) => {
                     const file = e.target.files?.[0]
                     e.target.value = ''
