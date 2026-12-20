@@ -25,16 +25,18 @@ async function readRegulation(id: string, code: string | null, signal: AbortSign
 export function EventRegulation({
   id,
   code = null,
-  revision = 0
+  revision = 0,
+  label = 'Règlement du challenge'
 }: {
   id: string
   code?: string | null
   revision?: number
+  label?: string
 }) {
   const [open, setOpen] = useState(false)
   return (
     <details className="event-regulation" onToggle={(e) => setOpen(e.currentTarget.open)}>
-      <summary>Règlement du challenge</summary>
+      <summary>{label}</summary>
       {open && (
         <RegulationContent key={id + '|' + (code ?? '')} id={id} code={code} revision={revision} />
       )}

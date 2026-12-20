@@ -1689,7 +1689,7 @@ function App() {
             suspended={suspended}
           />
         ) : page === 'home' && !recovery ? (
-          <>
+          <div className="home-page">
             <Landing
               content={home}
               connected={!!session}
@@ -1730,7 +1730,7 @@ function App() {
                 revision={dataRevision}
               />
             </div>
-          </>
+          </div>
         ) : !db ? (
           <>
             <section className="hero">

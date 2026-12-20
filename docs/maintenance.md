@@ -40,6 +40,7 @@ src/style.css importe les modules dans leur **ordre de cascade d’origine**. Le
 - noel.css, halloween.css, aviron.css : décorations propres aux thèmes.
 - actualite-aide-bilan.css : actualité enrichie, règlement, aide, export partageable.
 - programme.css : calendrier responsive, suivi des séances et éditeur de programme.
+- accueil.css : gabarit commun des panneaux de l’accueil, filtres et grilles par type d’événement. Les styles propres aux événements restent dans leur espace; sur les cartes, conserver uniquement la bande de couleur, les emblèmes et les décorations discrètes.
 
 Respecter la portée .event-theme-scope et les attributs data-event-theme / data-event-style. Les images de thème locales résident dans src/christmas/, src/halloween/ et src/rowing/. Les deux noms SVG du favicon restent identiques pour la compatibilité avec les anciens liens ; le PNG 48 px est également utilisé.
 
