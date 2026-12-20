@@ -248,47 +248,62 @@ export default function AdminPanel({
       )}
     </div>
   )
-  const tabs = [
-    ...(globalAdmin ? ['Créer un événement'] : []),
-    ...(cid
-      ? [
-          ...(isProgram
-            ? ['Programme', 'Participants']
-            : [
-                'Vue générale',
-                'Participants',
-                'Équipes',
-                'Activités',
-                ...(permissions?.rules ? ['Barèmes'] : []),
-                ...(permissions?.rewards ? ['Bonus', 'Succès'] : []),
-                ...(permissions?.exports ? ['Exports'] : [])
-              ]),
-          ...(globalAdmin ? ['Modérateurs'] : []),
-          'Journal événement',
-          'Paramètres'
-        ]
-      : [])
-  ]
+  const tabs = cid
+    ? [
+        ...(isProgram
+          ? ['Programme', 'Participants']
+          : [
+              'Vue générale',
+              'Participants',
+              'Équipes',
+              'Activités',
+              ...(permissions?.rules ? ['Barèmes'] : []),
+              ...(permissions?.rewards ? ['Bonus', 'Succès'] : []),
+              ...(permissions?.exports ? ['Exports'] : [])
+            ]),
+        ...(globalAdmin ? ['Modérateurs'] : []),
+        'Journal événement',
+        'Paramètres'
+      ]
+    : []
+  const openTab = (name: string) => {
+    setTab(name)
+    E('')
+    setMessage('')
+  }
 
   return (
     <section className="admin-panel">
-      <nav className="admin-nav" aria-label="Gestion de l’événement">
-        {tabs.map((name) => (
-          <button
-            type="button"
-            key={name}
-            className={tab === name ? 'selected' : ''}
-            aria-current={tab === name ? 'page' : undefined}
-            onClick={() => {
-              setTab(name)
-              E('')
-              setMessage('')
-            }}
-          >
-            {name}
-          </button>
-        ))}
-      </nav>
+      <div className="event-admin-toolbar">
+        {tabs.length > 0 && (
+          <nav className="admin-nav" aria-label="Gestion de l’événement">
+            {tabs.map((name) => (
+              <button
+                type="button"
+                key={name}
+                className={tab === name ? 'selected' : ''}
+                aria-current={tab === name ? 'page' : undefined}
+                onClick={() => openTab(name)}
+              >
+                {name}
+              </button>
+            ))}
+          </nav>
+        )}
+        {globalAdmin && (
+          <div className="event-admin-create">
+            <button
+              type="button"
+              className="event-admin-create-button"
+              aria-current={tab === 'Créer un événement' ? 'page' : undefined}
+              onClick={() => openTab('Créer un événement')}
+            >
+              <Glyph name="plus" size={18} />
+              Créer un événement
+            </button>
+          </div>
+        )}
+      </div>
       {error && (
         <p role="alert" className="admin-error">
           {error}

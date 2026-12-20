@@ -4,6 +4,7 @@ Les détails de chaque version et les anciennes procédures de déploiement sont
 
 | Version | Principales évolutions |
 | --- | --- |
+| 0.10.1 | Bouton de création isolé des onglets de gestion des événements. Aucune migration supplémentaire. |
 | 0.10.0 | Événements Programme d’entraînement : calendrier commun, déclarations liées à une séance, assiduité, classement facultatif, import/export Excel, calendrier complet et visibilité hebdomadaire ; validation des limites et séparation des données classiques, corrections d’édition, exports et optimisations ; migrations 085 à 087. |
 | 0.9.15 | Deux espaces distincts : administration du site et gestion des événements ; sélection indépendante et modération par événement. Aucune migration supplémentaire. |
 | 0.9.14 | Bilan partageable PNG carré/story, médailles et sélection des succès, nom et classement facultatifs. |
