@@ -1,11 +1,11 @@
-// Administration globale et par édition. Les droits sont vérifiés côté base ; cette vue contrôle seulement les actions proposées.
+// Administration d’une édition. Les droits restent vérifiés côté base.
 import { formatDateRange } from './portal-utils.mjs'
 import { useEffect, useState } from 'react'
 import type { FormEvent } from 'react'
 import { db } from './supabase'
+import { err, rpc, emptyPage, Pager } from './admin-common'
 import { rulePoints } from './scoring.mjs'
 import { Glyph, SportIcon, Status } from './ui'
-import { HomeEditor } from './Landing'
 import { EventAccessEditor, EventEmblemEditor } from './EventPortal'
 import { EventRegulationEditor } from './EventRegulation'
 import type { EventCard } from './EventPortal'
@@ -15,7 +15,6 @@ import CollectiveBonusAdmin from './CollectiveBonusAdmin'
 import SuccessAdmin from './SuccessAdmin'
 import { FeatureToggle } from './BonusFeatureToggle'
 import { orderSports } from './sports-order.mjs'
-import { PrivacyAdmin } from './Privacy'
 import EventTemplateWizard, {
   EventIdentityEditor,
   EventTemplateSave,
@@ -45,16 +44,6 @@ type Rule = {
   final_rate?: number
   weekly_points_cap?: number | null
   rounding?: 'none' | 'floor' | 'nearest'
-}
-type Account = {
-  id: string
-  display_name: string
-  email: string | null
-  created_at: string
-  last_sign_in_at: string | null
-  suspended: boolean
-  is_admin: boolean
-  moderated_events?: number
 }
 type Member = {
   user_id: string
@@ -86,74 +75,32 @@ type Snapshot = {
   team_ranks: Rank[]
 }
 type Page<T> = { rows: T[]; total: number }
-type Audit = { id: number; at: string; actor: string; action: string; target: string | null }
 const fmt = (n: number) => new Intl.NumberFormat('fr-CA', { maximumFractionDigits: 2 }).format(n)
-const err = (e: unknown) =>
-  e instanceof Error
-    ? e.message
-    : typeof e === 'object' && e && 'message' in e
-      ? String(e.message)
-      : String(e)
-async function rpc<T>(name: string, args: Record<string, unknown> = {}): Promise<T> {
-  if (!db) throw Error('Supabase non configuré')
-  const { data, error } = await db.rpc(name, args)
-  if (error) throw error
-  return data as T
-}
-const emptyPage = { rows: [], total: 0 }
-function Pager({
-  offset,
-  total,
-  change
-}: {
-  offset: number
-  total: number
-  change: (n: number) => void
-}) {
-  return (
-    <div className="admin-actions">
-      <button disabled={offset === 0} onClick={() => change(Math.max(0, offset - 50))}>
-        Précédent
-      </button>
-      <span>
-        {total ? offset + 1 : 0}-{Math.min(offset + 50, total)} / {total}
-      </span>
-      <button disabled={offset + 50 >= total} onClick={() => change(offset + 50)}>
-        Suivant
-      </button>
-    </div>
-  )
-}
 export default function AdminPanel({
   cid,
-  userId,
   week,
   onChange,
-  onHomeSaved,
   globalAdmin,
   editions,
   onDraftCreated
 }: {
   cid: string
-  userId: string
   week: string
   onChange: () => Promise<void>
-  onHomeSaved: () => Promise<void>
   globalAdmin: boolean
   editions: Challenge[]
   onDraftCreated: (id: string) => Promise<void>
 }) {
   const [tab, setTab] = useState(
-    editions.find((e) => e.id === cid)?.status === 'draft' ? 'Paramètres' : 'Vue générale'
+    !cid && globalAdmin
+      ? 'Créer un événement'
+      : editions.find((e) => e.id === cid)?.status === 'draft'
+        ? 'Paramètres'
+        : 'Vue générale'
   )
   const [snapshot, setSnapshot] = useState<Snapshot | null>(null)
   const [loadedSection, setLoadedSection] = useState<string | null>(null)
-  const [accounts, setAccounts] = useState<Page<Account>>(emptyPage)
   const [acts, setActs] = useState<Page<Activity>>(emptyPage)
-  const [audit, setAudit] = useState<Audit[]>([])
-  const [query, setQuery] = useState('')
-  const [search, setSearch] = useState('')
-  const [offset, setOffset] = useState(0)
   const [ao, setAo] = useState(0)
   const [filter, setFilter] = useState('')
   const [busy, setBusy] = useState(false)
@@ -230,22 +177,6 @@ export default function AdminPanel({
   }, [cid, snapshotWeek, snapshotSection, revision, retry])
   useEffect(() => {
     let alive = true
-    if (tab === 'Utilisateurs') {
-      setAccounts(emptyPage)
-      rpc<Page<Account>>('admin_accounts', { p_search: search, p_offset: offset })
-        .then((x) => {
-          if (alive) setAccounts(x)
-        })
-        .catch((e) => {
-          if (alive) E(err(e))
-        })
-    }
-    return () => {
-      alive = false
-    }
-  }, [tab, search, offset, revision])
-  useEffect(() => {
-    let alive = true
     setActs(emptyPage)
     if (cid && tab === 'Activités')
       rpc<Page<Activity>>('admin_activities', {
@@ -267,21 +198,7 @@ export default function AdminPanel({
     setAo(0)
     setFilter('')
   }, [cid])
-  useEffect(() => {
-    let alive = true
-    if (tab === 'Journal')
-      rpc<Audit[]>('admin_audit_recent')
-        .then((x) => {
-          if (alive) setAudit(x)
-        })
-        .catch((e) => {
-          if (alive) E(err(e))
-        })
-    return () => {
-      alive = false
-    }
-  }, [tab, revision])
-  async function run(fn: () => Promise<unknown>) {
+  async function run(fn: () => Promise<unknown>, refresh = true) {
     if (busy) return
     setBusy(true)
     setMessage('')
@@ -290,7 +207,7 @@ export default function AdminPanel({
       await fn()
       setMessage('Modification enregistrée.')
       try {
-        await onChange()
+        if (refresh) await onChange()
       } catch (e) {
         E('Modification enregistrée, mais actualisation incomplète : ' + err(e))
       } finally {
@@ -303,7 +220,7 @@ export default function AdminPanel({
     }
   }
   const action = (name: string, data: Record<string, unknown>) =>
-    run(() => rpc('admin_action', { p_action: name, p_data: { challenge_id: cid, ...data } }))
+    run(() => rpc('admin_action', { p_action: name, p_data: { ...data, challenge_id: cid } }))
   const status = (value: string) =>
     run(() => rpc('admin_set_status', { p_challenge: cid, p_status: value }))
   const s = snapshot?.challenge.id === cid && loadedSection === snapshotSection ? snapshot : null
@@ -321,79 +238,41 @@ export default function AdminPanel({
       )}
     </div>
   )
-  const navGroups = [
-    ...(globalAdmin
+  const tabs = [
+    ...(globalAdmin ? ['Créer un événement'] : []),
+    ...(cid
       ? [
-          {
-            label: 'Gestion générale',
-            tabs: [
-              'Page générale',
-              'Utilisateurs',
-              'Créer un événement',
-              'Confidentialité',
-              'Journal'
-            ]
-          }
+          'Vue générale',
+          'Participants',
+          'Équipes',
+          'Activités',
+          ...(permissions?.rules ? ['Barèmes'] : []),
+          ...(permissions?.rewards ? ['Bonus', 'Succès'] : []),
+          ...(permissions?.exports ? ['Exports'] : []),
+          ...(globalAdmin ? ['Modérateurs'] : []),
+          'Journal événement',
+          'Paramètres'
         ]
-      : []),
-    {
-      label: 'Gestion des événements',
-      tabs: [
-        'Vue générale',
-        'Participants',
-        'Équipes',
-        'Activités',
-        ...(permissions?.rules ? ['Barèmes'] : []),
-        ...(permissions?.rewards ? ['Bonus', 'Succès'] : []),
-        ...(permissions?.exports ? ['Exports'] : []),
-        ...(globalAdmin ? ['Modérateurs'] : []),
-        'Journal événement',
-        'Paramètres'
-      ]
-    }
+      : [])
   ]
 
   return (
     <section className="admin-panel">
-      <h2 className="section-title section-title-blue">
-        <Glyph name="settings" />
-        Administration
-      </h2>
-      <p className="sub">
-        {globalAdmin
-          ? 'Gestion de la plateforme et de l’édition sélectionnée.'
-          : 'Gère les événements dont tu es modérateur.'}
-      </p>
-      <nav className="admin-nav admin-nav-grouped" aria-label="Administration">
-        {navGroups.map((group) => (
-          <div className="admin-nav-group" role="group" aria-label={group.label} key={group.label}>
-            <span className="admin-nav-label">
-              {group.label}
-              {group.label === 'Gestion des événements' && (
-                <span style={{ fontWeight: 500, letterSpacing: 'normal' }}>
-                  {' '}
-                  · {editions.find((e) => e.id === cid)?.name ?? 'Aucune édition sélectionnée'}
-                </span>
-              )}
-            </span>
-            <div className="admin-nav-items">
-              {group.tabs.map((n) => (
-                <button
-                  type="button"
-                  key={n}
-                  className={tab === n ? 'selected' : ''}
-                  aria-current={tab === n ? 'page' : undefined}
-                  onClick={() => {
-                    setTab(n)
-                    E('')
-                    setMessage('')
-                  }}
-                >
-                  {n}
-                </button>
-              ))}
-            </div>
-          </div>
+      <nav className="admin-nav" aria-label="Gestion de l’événement">
+        {tabs.map((name) => (
+          <button
+            type="button"
+            key={name}
+            className={tab === name ? 'selected' : ''}
+            aria-current={tab === name ? 'page' : undefined}
+            onClick={() => {
+              setTab(name)
+              E('')
+              setMessage('')
+            }}
+          >
+            {name}
+          </button>
         ))}
       </nav>
       {error && (
@@ -406,120 +285,7 @@ export default function AdminPanel({
           {message}
         </p>
       )}
-      {tab === 'Confidentialité' ? (
-        <PrivacyAdmin />
-      ) : tab === 'Page générale' ? (
-        <HomeEditor onSaved={onHomeSaved} />
-      ) : tab === 'Utilisateurs' ? (
-        <>
-          <h3>Comptes utilisateurs ({accounts.total})</h3>
-          <form
-            className="admin-actions"
-            onSubmit={(e) => {
-              e.preventDefault()
-              setOffset(0)
-              setSearch(query)
-            }}
-          >
-            <label>
-              Rechercher un nom ou courriel
-              <input value={query} onChange={(e) => setQuery(e.target.value)} />
-            </label>
-            <button>Rechercher</button>
-          </form>
-          <div className="scroll">
-            <table>
-              <thead>
-                <tr>
-                  <th>Nom / courriel</th>
-                  <th>Inscription</th>
-                  <th>Dernière connexion</th>
-                  <th>Rôle</th>
-                  <th>État</th>
-                  <th>Actions</th>
-                </tr>
-              </thead>
-              <tbody>
-                {accounts.rows.map((a) => (
-                  <tr key={a.id}>
-                    <td>
-                      {a.display_name}
-                      <br />
-                      <small>{a.email}</small>
-                    </td>
-                    <td>{a.created_at?.slice(0, 10)}</td>
-                    <td>{a.last_sign_in_at?.slice(0, 10) ?? '-'}</td>
-                    <td>
-                      {a.is_admin
-                        ? 'Administrateur'
-                        : Number(a.moderated_events) > 0
-                          ? 'Modérateur (' + a.moderated_events + ')'
-                          : 'Participant'}
-                    </td>
-                    <td>{a.suspended ? 'Suspendu' : 'Actif'}</td>
-                    <td>
-                      {a.id === userId ? (
-                        'Ton compte'
-                      ) : (
-                        <>
-                          <button
-                            disabled={busy || a.suspended}
-                            className="outline"
-                            onClick={() => {
-                              if (
-                                confirm(
-                                  (a.is_admin ? 'Retirer' : 'Attribuer') +
-                                    ' les droits administrateur?'
-                                )
-                              )
-                                void action('set_role', { user_id: a.id, value: !a.is_admin })
-                            }}
-                          >
-                            {a.is_admin ? 'Retirer admin' : 'Promouvoir'}
-                          </button>
-                          {!a.is_admin && (
-                            <ModeratorAssignment
-                              key={a.id}
-                              account={a}
-                              editions={editions}
-                              disabled={busy}
-                              onSaved={async () => {
-                                setRevision((x) => x + 1)
-                                await onChange()
-                              }}
-                            />
-                          )}
-                          <button
-                            disabled={busy || a.is_admin}
-                            className="outline"
-                            onClick={() => {
-                              if (
-                                confirm(
-                                  a.suspended
-                                    ? 'Réactiver ce compte?'
-                                    : 'Suspendre les accès de ce compte?'
-                                )
-                              )
-                                void action('suspend', { user_id: a.id, value: !a.suspended })
-                            }}
-                          >
-                            {a.suspended ? 'Réactiver' : 'Suspendre'}
-                          </button>
-                        </>
-                      )}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-          <Pager offset={offset} total={accounts.total} change={setOffset} />
-          <p>
-            La suspension bloque l’accès aux challenges et les écritures, pas la connexion Supabase.
-            Les données historiques sont conservées.
-          </p>
-        </>
-      ) : tab === 'Paramètres' ? (
+      {tab === 'Paramètres' ? (
         <div className="admin-challenge-layout" style={{ gridTemplateColumns: 'minmax(0,1fr)' }}>
           <section
             className="admin-challenge-card admin-challenge-current"
@@ -641,46 +407,25 @@ export default function AdminPanel({
                   c={c}
                   busy={busy}
                   onDuplicate={(name, start, end) =>
-                    run(() =>
-                      rpc('admin_duplicate_event', {
+                    run(async () => {
+                      const id = await rpc<string>('admin_duplicate_event', {
                         p_challenge: c.id,
                         p_name: name,
                         p_start: start,
                         p_end: end
                       })
-                    )
+                      try {
+                        await onDraftCreated(id)
+                      } catch (e) {
+                        E('Événement dupliqué, mais actualisation incomplète : ' + err(e))
+                      }
+                    }, false)
                   }
                 />
               </details>
             )}
           </section>
         </div>
-      ) : tab === 'Journal' ? (
-        <>
-          <h3>100 dernières actions administratives</h3>
-          <div className="scroll">
-            <table>
-              <thead>
-                <tr>
-                  <th>Date</th>
-                  <th>Action</th>
-                  <th>Administrateur (ID)</th>
-                  <th>Cible</th>
-                </tr>
-              </thead>
-              <tbody>
-                {audit.map((a) => (
-                  <tr key={a.id}>
-                    <td>{new Date(a.at).toLocaleString('fr-CA')}</td>
-                    <td>{a.action}</td>
-                    <td>{a.actor}</td>
-                    <td>{a.target}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </>
       ) : !cid ? (
         <p>Sélectionne une édition dans le menu supérieur.</p>
       ) : ['Vue générale', 'Participants', 'Exports'].includes(tab) ? (
@@ -1596,120 +1341,6 @@ function BonusManagement({
           <GroupBonusEditor c={edition} busy={busy} save={saveGroup} />
         </details>
       </section>
-    </div>
-  )
-}
-
-function ModeratorAssignment({
-  account,
-  editions,
-  disabled,
-  onSaved
-}: {
-  account: Account
-  editions: Challenge[]
-  disabled: boolean
-  onSaved: () => Promise<void>
-}) {
-  const [open, setOpen] = useState(false)
-  const [ids, setIds] = useState<string[]>([])
-  const [loaded, setLoaded] = useState(false)
-  const [loading, setLoading] = useState(false)
-  const [error, E] = useState('')
-  const [message, M] = useState('')
-  async function load() {
-    setOpen(true)
-    setLoading(true)
-    setLoaded(false)
-    setIds([])
-    E('')
-    M('')
-    try {
-      setIds(await rpc<string[]>('admin_moderator_events', { p_user: account.id }))
-      setLoaded(true)
-    } catch (e) {
-      E(err(e))
-    } finally {
-      setLoading(false)
-    }
-  }
-  async function save() {
-    if (!loaded || loading || disabled) return
-    setLoading(true)
-    E('')
-    M('')
-    try {
-      await rpc('admin_set_moderator_events', { p_user: account.id, p_events: ids })
-      M('Attributions enregistrées.')
-      try {
-        await onSaved()
-      } catch (e) {
-        E('Attributions enregistrées, mais actualisation incomplète : ' + err(e))
-      }
-    } catch (e) {
-      E(err(e))
-    } finally {
-      setLoading(false)
-    }
-  }
-  return (
-    <div className="moderator-assignment">
-      <button
-        className="outline"
-        type="button"
-        disabled={disabled || loading}
-        onClick={() => (open ? setOpen(false) : void load())}
-      >
-        {open ? 'Fermer' : 'Événements modérés'}
-      </button>
-      {open && (
-        <div className="admin-block">
-          <strong>Attribution de la modération</strong>
-          {loading ? (
-            <p>Chargement…</p>
-          ) : !loaded ? (
-            <button type="button" className="outline" onClick={() => void load()}>
-              Réessayer
-            </button>
-          ) : (
-            <>
-              {editions.map((c) => (
-                <label className="check-label" key={c.id}>
-                  <input
-                    type="checkbox"
-                    checked={ids.includes(c.id)}
-                    disabled={loading || disabled || account.suspended}
-                    onChange={(e) =>
-                      setIds((old) =>
-                        e.target.checked ? [...old, c.id] : old.filter((id) => id !== c.id)
-                      )
-                    }
-                  />
-                  {c.name} ({c.status})
-                </label>
-              ))}
-              {!editions.length && <p>Aucun événement.</p>}
-              <button
-                type="button"
-                disabled={disabled || loading || account.suspended || !loaded}
-                onClick={() => void save()}
-              >
-                Enregistrer les attributions
-              </button>
-            </>
-          )}
-          {error && (
-            <p role="alert" className="admin-error">
-              {error}
-            </p>
-          )}
-          {message && (
-            <p role="status" className="notice">
-              {message}
-            </p>
-          )}
-        </div>
-      )}
     </div>
   )
 }

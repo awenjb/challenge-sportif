@@ -31,6 +31,7 @@ import { startVisibleRefresh, screenRefreshInterval } from './visible-refresh.mj
 import './style.css'
 import { orderSports } from './sports-order.mjs'
 import { visibleEditions, showEditionStatus, editionOptionLabel } from './edition-visibility.mjs'
+import { administrationAccess, managedEditionId } from './admin-utils.mjs'
 import { Landing, LandingVideo, defaultHome, fetchHome } from './Landing'
 import { EventPortal, EventInviteClaim } from './EventPortal'
 import { EventStyleHeader } from './EventDesign'
@@ -72,8 +73,10 @@ import {
   useTheme
 } from './ui'
 declare const __APP_VERSION__: string
+type Page = 'home' | 'challenge' | 'privacy' | 'account' | 'help' | 'site-admin' | 'event-admin'
 // Les interfaces plus lourdes sont chargées seulement quand leur onglet est ouvert.
 const AdminPanel = lazy(() => import('./AdminPanel'))
+const SiteAdminPanel = lazy(() => import('./SiteAdminPanel'))
 const ParticipantProfile = lazy(() => import('./ParticipantProfile'))
 const TeamProfile = lazy(() => import('./TeamProfile'))
 // Composant racine : session, édition active, navigation et coordination des vues.
@@ -96,7 +99,7 @@ function App() {
   const [groupIds, setGroupIds] = useState<string[]>([])
   const [profileId, setProfileId] = useState('')
   const [teamProfileId, setTeamProfileId] = useState('')
-  const [page, setPage] = useState<'home' | 'challenge' | 'privacy' | 'account' | 'help'>(() =>
+  const [page, setPage] = useState<Page>(() =>
     bonusToken(window.location.href) ||
     teamInvitation(window.location.href) ||
     eventInvitation(window.location.href)
@@ -104,7 +107,7 @@ function App() {
       : 'home'
   )
   const [home, setHome] = useState(defaultHome)
-  const helpBack = useRef<'home' | 'challenge' | 'privacy' | 'account'>('home')
+  const helpBack = useRef<Exclude<Page, 'help'>>('home')
   const openHelp = () => {
     if (page !== 'help') {
       helpBack.current = page
@@ -144,6 +147,8 @@ function App() {
   const [contextError, setContextError] = useState('')
   const [challenges, setChallenges] = useState<Challenge[]>([])
   const [challengeId, setChallengeId] = useState('')
+  // La sélection administrative est indépendante de celle du participant.
+  const [eventAdminId, setEventAdminId] = useState('')
   const [rules, setRules] = useState<Rule[]>([])
   const [activities, setActivities] = useState<Activity[]>([])
   const [membership, setMembership] = useState<Member | null>(null)
@@ -164,12 +169,36 @@ function App() {
   const [moderation, setModeration] = useState<{ uid: string; ids: string[] }>({ uid: '', ids: [] })
   const isAdmin = !!session && adminUser === session.user.id
   const managedIds = moderation.uid === session?.user.id ? moderation.ids : []
-  const hasManagement = isAdmin || managedIds.length > 0
   const canManage = isAdmin || managedIds.includes(challengeId)
   const visibleChallenges = visibleEditions(
     session && contextOwner === session.user.id ? challenges : [],
     isAdmin || managedIds.length > 0
   ).filter((c) => c.status !== 'draft' || isAdmin || managedIds.includes(c.id))
+  const managementPage = page === 'site-admin' || page === 'event-admin'
+  const {
+    siteAdmin,
+    eventAdmin,
+    editions: managedEditions
+  } = administrationAccess({
+    active: !!session && contextOwner === session.user.id && !suspended,
+    isAdmin,
+    managedIds,
+    editions: visibleChallenges
+  })
+  const managedId = managedEditionId(managedEditions, eventAdminId)
+  const managedEdition = managedEditions.find((c) => c.id === managedId)
+  useEffect(() => {
+    if (page === 'event-admin' && eventAdmin && eventAdminId !== managedId)
+      setEventAdminId(managedId)
+  }, [page, eventAdmin, eventAdminId, managedId])
+  const openManagement = (destination: 'site-admin' | 'event-admin') => {
+    if (destination === 'site-admin' ? !siteAdmin : !eventAdmin) return
+    // En entrant depuis un challenge, proposer celui-ci s’il relève du gestionnaire.
+    if (destination === 'event-admin' && page === 'challenge' && canManage)
+      setEventAdminId(challengeId)
+    setPage(destination)
+    window.scrollTo(0, 0)
+  }
   const challenge = visibleChallenges.find((c) => c.id === challengeId)
   // Invalider les réponses tardives après un changement de compte ou d’édition.
   const userScope = useRef('')
@@ -205,8 +234,7 @@ function App() {
     team: !!pendingTeam,
     bonus: !!pendingBonus
   })
-  const participantPage =
-    !flow && page === 'challenge' && !recovery && tab !== 'Administration' && !suspended && enrolled
+  const participantPage = !flow && page === 'challenge' && !recovery && !suspended && enrolled
   const loadMode = tab === 'Activités' ? 'personal' : tab === 'Barèmes' ? 'rules' : 'basic'
   // Le contexte participant et celui de l’onglet ont des clés distinctes :
   // ne jamais afficher des informations chargées pour une autre édition ou vue.
@@ -259,7 +287,7 @@ function App() {
   const viewReady = loadedViewKey === viewKey
   const restrictedPreview = !enrolled
   useEffect(() => {
-    if (!enrolled && tab !== 'Administration' && tab !== 'Accueil') setTab('Accueil')
+    if (!enrolled && tab !== 'Accueil') setTab('Accueil')
   }, [enrolled, tab])
   const goToBonuses = () => {
     bonusJump.current = true
@@ -495,21 +523,14 @@ function App() {
   const managementRefresh = useRef(loadChallenges)
   managementRefresh.current = loadChallenges
   useEffect(() => {
-    if (
-      flow ||
-      !session ||
-      contextOwner !== session.user.id ||
-      page !== 'challenge' ||
-      tab !== 'Administration'
-    )
-      return
+    if (flow || !session || contextOwner !== session.user.id || !managementPage) return
     return startVisibleRefresh({
       document,
       window,
       interval: screenRefreshInterval('Administration'),
       refresh: () => managementRefresh.current().catch(reportError)
     })
-  }, [session?.user.id, page, tab, contextOwner, flow])
+  }, [session?.user.id, managementPage, contextOwner, flow])
   // Only the active screen requests its supplementary data.
   // Rafraîchir la vue courante sans écraser un résultat plus récent.
   async function refreshRankings(id: string, force = false): Promise<void> {
@@ -721,6 +742,7 @@ function App() {
     setContextError('')
     setChallenges([])
     setChallengeId('')
+    setEventAdminId('')
     setActivities([])
     setBonusActivities([])
     setAutomaticRules([])
@@ -1284,7 +1306,7 @@ function App() {
             >
               <Brand />
             </button>
-            {session && !recovery && !flow && page !== 'home' && (
+            {session && !recovery && !flow && page !== 'home' && !managementPage && (
               <label className="edition-picker header-edition">
                 <span>Édition</span>
                 <select
@@ -1299,13 +1321,11 @@ function App() {
                   <option value="" disabled>
                     Sélectionner
                   </option>
-                  {visibleChallenges
-                    .filter((c) => tab !== 'Administration' || isAdmin || managedIds.includes(c.id))
-                    .map((c) => (
-                      <option key={c.id} value={c.id}>
-                        {editionOptionLabel(c, isAdmin || managedIds.includes(c.id))}
-                      </option>
-                    ))}
+                  {visibleChallenges.map((c) => (
+                    <option key={c.id} value={c.id}>
+                      {editionOptionLabel(c, isAdmin || managedIds.includes(c.id))}
+                    </option>
+                  ))}
                 </select>
               </label>
             )}
@@ -1357,6 +1377,39 @@ function App() {
         </div>
       </header>
       <main>
+        {ready &&
+          !flow &&
+          !recovery &&
+          (page === 'home' || page === 'challenge' || managementPage) &&
+          (siteAdmin || eventAdmin) && (
+            <nav className="management-nav" aria-label="Espaces d’administration">
+              {managementPage && (
+                <button type="button" className="outline" onClick={() => setPage('home')}>
+                  <Glyph name="home" size={16} /> Accueil du site
+                </button>
+              )}
+              {siteAdmin && (
+                <button
+                  type="button"
+                  className={page === 'site-admin' ? 'selected' : 'outline'}
+                  aria-current={page === 'site-admin' ? 'page' : undefined}
+                  onClick={() => openManagement('site-admin')}
+                >
+                  <Glyph name="settings" size={16} /> Administration du site
+                </button>
+              )}
+              {eventAdmin && (
+                <button
+                  type="button"
+                  className={page === 'event-admin' ? 'selected' : 'outline'}
+                  aria-current={page === 'event-admin' ? 'page' : undefined}
+                  onClick={() => openManagement('event-admin')}
+                >
+                  <Glyph name="trophy" size={16} /> Gestion des événements
+                </button>
+              )}
+            </nav>
+          )}
         {page === 'challenge' && session && !flow && !recovery && challenge && (
           <EventStyleHeader event={challenge} today={today()} />
         )}
@@ -1508,6 +1561,93 @@ function App() {
           <PrivacyPolicy onBack={() => setPage(session ? 'account' : 'home')} />
         ) : !ready ? (
           <p>Chargement…</p>
+        ) : managementPage && session && !recovery ? (
+          contextOwner !== session.user.id && !contextError ? (
+            <p role="status">Vérification des droits d’accès…</p>
+          ) : page === 'site-admin' && siteAdmin ? (
+            <Suspense fallback={<p role="status">Chargement de l’administration du site…</p>}>
+              <SiteAdminPanel
+                key={session.user.id}
+                userId={session.user.id}
+                onHomeSaved={loadHome}
+                onChange={async () => {
+                  await loadChallenges()
+                  setDataRevision((v) => v + 1)
+                }}
+              />
+            </Suspense>
+          ) : page === 'event-admin' && eventAdmin ? (
+            <>
+              <section className="management-heading">
+                <div>
+                  <h2 className="section-title section-title-blue">
+                    <Glyph name="trophy" /> Gestion des événements
+                  </h2>
+                  {managedEdition && (
+                    <p className="sub">
+                      {formatDateRange(managedEdition.starts_on, managedEdition.ends_on)}
+                    </p>
+                  )}
+                </div>
+                {managedEditions.length > 0 && (
+                  <label className="edition-picker management-edition">
+                    <span>Événement à gérer</span>
+                    <select
+                      aria-label="Événement à gérer"
+                      value={managedId}
+                      onChange={(e) => setEventAdminId(e.target.value)}
+                    >
+                      {managedEditions.map((event) => (
+                        <option key={event.id} value={event.id}>
+                          {editionOptionLabel(event, true)}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                )}
+              </section>
+              <Suspense fallback={<p role="status">Chargement de la gestion des événements…</p>}>
+                <AdminPanel
+                  key={session.user.id + '|' + siteAdmin + '|' + managedId}
+                  cid={managedId}
+                  week={weekStart(today())}
+                  globalAdmin={siteAdmin}
+                  editions={managedEditions}
+                  onDraftCreated={async (id) => {
+                    const uid = session.user.id
+                    const data = await loadChallenges()
+                    if (userScope.current !== uid) return
+                    if (!data?.some((event) => event.id === id))
+                      throw Error(
+                        'Brouillon créé, mais la liste des événements n’a pas pu être actualisée.'
+                      )
+                    setEventAdminId(id)
+                    setDataRevision((v) => v + 1)
+                  }}
+                  onChange={async () => {
+                    await loadChallenges()
+                    setDataRevision((v) => v + 1)
+                  }}
+                />
+              </Suspense>
+            </>
+          ) : (
+            <section>
+              <h2>Accès indisponible</h2>
+              <p>{contextError || 'Tu n’as pas accès à cet espace de gestion.'}</p>
+              {contextError && (
+                <button
+                  className="outline"
+                  onClick={() => void loadChallenges().catch(reportError)}
+                >
+                  Réessayer
+                </button>
+              )}
+              <button className="outline" onClick={() => setPage('home')}>
+                Retour à l’accueil
+              </button>
+            </section>
+          )
         ) : page === 'account' && session && !recovery ? (
           <AccountPrivacy
             key={session.user.id}
@@ -1575,19 +1715,6 @@ function App() {
                 revision={dataRevision}
               />
             </div>
-            {hasManagement && (
-              <button
-                className="outline"
-                onClick={() => {
-                  if (!isAdmin && !managedIds.includes(challengeId) && managedIds.length)
-                    setChallengeId(managedIds[0])
-                  setPage('challenge')
-                  setTab('Administration')
-                }}
-              >
-                Administration des événements
-              </button>
-            )}
           </>
         ) : !db ? (
           <>
@@ -1825,61 +1952,10 @@ function App() {
                 </>
               )}
             </div>
-            {(enrolled || hasManagement) && (
-              <MainNav
-                tab={tab === 'Profil équipe' ? 'Classements' : tab}
-                isAdmin={hasManagement}
-                restricted={restrictedPreview}
-                onChange={(next) => {
-                  if (restrictedPreview && next !== 'Administration' && next !== 'Accueil') {
-                    setTab('Accueil')
-                    showMessage('Inscris-toi à cet événement pour consulter ses données.')
-                    return
-                  }
-                  if (
-                    next === 'Administration' &&
-                    !isAdmin &&
-                    !managedIds.includes(challengeId) &&
-                    managedIds.length
-                  )
-                    setChallengeId(managedIds[0])
-                  setTab(next)
-                }}
-              />
+            {enrolled && (
+              <MainNav tab={tab === 'Profil équipe' ? 'Classements' : tab} onChange={setTab} />
             )}
-            {tab === 'Administration' ? (
-              hasManagement && (canManage || isAdmin) ? (
-                <Suspense fallback={<p role="status">Chargement de l’administration…</p>}>
-                  <AdminPanel
-                    key={session.user.id + '|' + isAdmin + '|' + challengeId}
-                    cid={challengeId}
-                    userId={session.user.id}
-                    week={selectedWeek}
-                    globalAdmin={isAdmin}
-                    editions={visibleChallenges}
-                    onDraftCreated={async (id) => {
-                      await loadChallenges(id)
-                      setChallengeId(id)
-                      setTab('Administration')
-                      setPage('challenge')
-                    }}
-                    onHomeSaved={loadHome}
-                    onChange={async () => {
-                      await loadChallenges()
-                      setDataRevision((v) => v + 1)
-                    }}
-                  />
-                </Suspense>
-              ) : (
-                <section>
-                  <h2>Gestion des événements</h2>
-                  <p>Sélectionnez un événement attribué à votre compte.</p>
-                  <button className="outline" onClick={() => setTab('Accueil')}>
-                    Retour à l’accueil
-                  </button>
-                </section>
-              )
-            ) : suspended && contextOwner === session.user.id ? (
+            {suspended && contextOwner === session.user.id ? (
               <section>
                 <h2>Compte suspendu</h2>
                 <p>Contacte le responsable du site pour réactiver ton compte.</p>

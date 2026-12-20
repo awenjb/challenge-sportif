@@ -58,7 +58,7 @@ const questions: Record<'participants' | 'organisateurs', Question[]> = {
     {
       question: 'Comment créer un événement?',
       answer:
-        'Avec un compte administrateur global, ouvre Administration puis Créer un événement. Choisis un modèle ou configure ton challenge; il est créé en brouillon avant publication.'
+        'Avec un compte administrateur global, ouvre Gestion des événements puis Créer un événement. Choisis un modèle ou configure ton challenge; il est créé en brouillon avant publication.'
     },
     {
       question: 'Comment personnaliser un challenge et son règlement?',
@@ -83,7 +83,7 @@ const questions: Record<'participants' | 'organisateurs', Question[]> = {
     {
       question: 'Comment répartir les droits de gestion?',
       answer:
-        'L’administrateur global peut attribuer des modérateurs à chaque événement et définir leurs droits pour les récompenses, les barèmes, les exports et la clôture.'
+        'L’administrateur du site gère les comptes dans Administration du site. Dans Gestion des événements, sélectionne un challenge puis Modérateurs pour attribuer ses droits : récompenses, barèmes, exports et clôture. Un modérateur n’a accès qu’aux événements qui lui sont confiés.'
     },
     {
       question: 'Comment consulter ou exporter les résultats?',

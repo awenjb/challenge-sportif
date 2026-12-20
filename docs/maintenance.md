@@ -8,7 +8,9 @@ L’application est un site statique React/TypeScript compilé par Vite, publié
 | --- | --- |
 | Navigation, session, contexte d’édition, déclaration d’activité | src/main.tsx, src/app-model.ts, src/RuleTable.tsx |
 | Accueil général et catalogue des éditions | src/Landing.tsx, EventPortal.tsx, FeaturedEvents.tsx |
-| Administration générale et paramètres | src/AdminPanel.tsx, OrganizerTools.tsx |
+| Administration du site (comptes, accueil, confidentialité, journal global) | src/SiteAdminPanel.tsx |
+| Gestion des événements (création, paramètres, modération) | src/AdminPanel.tsx, src/OrganizerTools.tsx |
+| Outils administratifs communs et périmètre des droits | src/admin-common.tsx, src/admin-utils.mjs |
 | Modèles, barèmes et identité d’une édition | src/EventTemplates.tsx, EventDesign.tsx |
 | Règlement et aide | src/EventRegulation.tsx, HelpCenter.tsx |
 | Activité et actualité | src/ActivityFeed.tsx, ActivityVisibility.tsx |
@@ -23,6 +25,8 @@ L’application est un site statique React/TypeScript compilé par Vite, publié
 | Base de données | supabase/schema.sql, supabase/migrations/ |
 
 Les modules .mjs sont des fonctions JavaScript testables directement avec Node.js ; les fichiers .d.mts donnent leurs signatures TypeScript. Les composants React .tsx utilisent ces modules. Les noms des champs et des RPC en anglais suivent le contrat PostgreSQL ; ne pas les traduire ou renommer arbitrairement.
+
+Les pages `site-admin` et `event-admin` sont indépendantes de la navigation du participant. La sélection administrative est distincte de l’édition active du participant. Le panneau des événements reçoit uniquement les éditions gérables ; l’administration du site ne reçoit aucun identifiant d’édition. Le journal global reste une vue de supervision en lecture seule. La nomination des modérateurs est effectuée dans chaque événement. Les RPC et les droits SQL existants restent inchangés.
 
 ## Styles
 
