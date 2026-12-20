@@ -10,6 +10,25 @@ export function monday(date) {
   return addDays(date, -((day + 6) % 7))
 }
 
+// Build the whole calendar in Monday-to-Sunday weeks, including empty weeks.
+// The caller supplies the server's visible-through date, not the event's hidden end.
+export function programCalendarWeeks(sessions, startsOn, visibleThrough) {
+  if (!startsOn || !visibleThrough || startsOn > visibleThrough) return []
+  const byWeek = new Map()
+  for (const session of sessions) {
+    if (session.session_date < startsOn || session.session_date > visibleThrough) continue
+    const key = monday(session.session_date)
+    const group = byWeek.get(key) ?? []
+    group.push(session)
+    byWeek.set(key, group)
+  }
+  const weeks = []
+  for (let week = monday(startsOn); week <= visibleThrough; week = addDays(week, 7)) {
+    weeks.push({ week, end: addDays(week, 6), sessions: byWeek.get(week) ?? [] })
+  }
+  return weeks
+}
+
 export function dateLabel(date, options = { day: 'numeric', month: 'short' }) {
   return new Intl.DateTimeFormat('fr-CA', { ...options, timeZone: 'UTC' }).format(
     new Date(date + 'T12:00:00Z')

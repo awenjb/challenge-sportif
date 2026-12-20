@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 import {
   addDays,
   monday,
+  programCalendarWeeks,
   programStats,
   programWeeks,
   programAchievements,
@@ -80,4 +81,35 @@ test('import rejects duplicates, out of range, nonpositive targets and invalid i
   assert.equal(data.sessions.length, 1)
   assert.equal(data.errors.length, 4)
   assert.equal(validateProgramRows([['Date'], row], date, date).errors.length, 1)
+})
+
+test('full calendar groups every week in order, even weeks without sessions', () => {
+  const rows = [
+    session({ session_date: '2026-12-13', title: 'Sunday' }),
+    session({ session_date: '2026-12-28', title: 'Next' }),
+    session({ session_date: '2027-01-03', title: 'End' })
+  ]
+  const weeks = programCalendarWeeks(rows, '2026-12-10', '2027-01-03')
+  assert.deepEqual(
+    weeks.map((w) => w.week),
+    ['2026-12-07', '2026-12-14', '2026-12-21', '2026-12-28']
+  )
+  assert.deepEqual(
+    weeks.map((w) => w.sessions.length),
+    [1, 0, 0, 2]
+  )
+  assert.equal(weeks[3].end, '2027-01-03')
+})
+
+test('calendar respects the server cutoff, including a partial event week and future start', () => {
+  const rows = [
+    session({ session_date: '2026-12-14' }),
+    session({ session_date: '2026-12-20' }),
+    session({ session_date: '2026-12-21' })
+  ]
+  const visible = programCalendarWeeks(rows, '2026-12-14', '2026-12-20')
+  assert.equal(visible.length, 1)
+  assert.equal(visible[0].sessions.length, 2)
+  assert.deepEqual(programCalendarWeeks(rows, '2026-12-21', '2026-12-20'), [])
+  assert.equal(programCalendarWeeks(rows, '2026-12-17', '2026-12-19')[0].sessions.length, 0)
 })

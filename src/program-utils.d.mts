@@ -27,6 +27,11 @@ export type ProgramStats = {
 export type ProgramRank = ProgramStats & { user_id: string; name: string; rank: number | null }
 export function addDays(date: string, days: number): string
 export function monday(date: string): string
+export function programCalendarWeeks(
+  sessions: ProgramSession[],
+  startsOn: string,
+  visibleThrough: string
+): { week: string; end: string; sessions: ProgramSession[] }[]
 export function dateLabel(date: string, options?: Intl.DateTimeFormatOptions): string
 export function sessionProgress(session: ProgramSession): number | null
 export function programStats(

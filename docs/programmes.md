@@ -15,6 +15,21 @@ l’assiduité. Une séance ayant reçu une déclaration est verrouillée pour c
 les objectifs historiques. Le programme peut être dupliqué sans inscriptions
 ni déclarations.
 
+## Calendrier et visibilité
+
+L’accueil de chaque programme affiche la semaine en cours, du lundi au dimanche,
+avec les détails des séances et un lien de déclaration. L’onglet Programme affiche toutes
+les semaines publiées en ordre chronologique; cliquer sur une séance ouvre le détail
+dans sa semaine.
+
+Dans Gestion des événements → Programme, le coach peut activer
+« Masquer les semaines à venir aux participants ». Les inscrits conservent les
+semaines passées et la semaine actuelle. Chaque nouvelle semaine est dévoilée automatiquement
+le lundi, selon la date sportive America/Toronto. Le masquage s’applique aussi aux
+données renvoyées par Supabase et aux exports personnels. Le coach conserve l’intégralité
+du calendrier et peut continuer à l’éditer; l’assiduité ne change pas.
+Par défaut, le programme complet est visible.
+
 ## Excel
 
 Dans Programme, télécharger **Modèle Excel**. Remplir la feuille Programme sans
@@ -52,7 +67,7 @@ dans le système de points des challenges classiques.
 ## Tester avant déploiement
 
 1. Vérifier la connexion à Supabase **DEV** et appliquer la migration
-   `085_training_programs.sql` après 084. Vérifier `select public.release_schema_version();` (85).
+   les migrations 085 puis 086 après 084 (uniquement les migrations manquantes). Vérifier `select public.release_schema_version();` (86).
 2. Sur un compte administrateur, créer un programme public couvrant aujourd'hui
    puis attribuer un modérateur.
 3. Créer deux séances échues : une de 60 min et une de 10 km. Ajouter un repos,
@@ -62,9 +77,9 @@ dans le système de points des challenges classiques.
    assiduité de 75 %. Le second doit être à 0 %. Modifier puis supprimer la
    déclaration et vérifier la mise à jour des résultats.
 5. Le second participant ne doit pas voir les quantités du premier. Tester
-   l'option de classement masqué, les exports, et vérifier que le modérateur
+   l'option de classement masqué, la visibilité hebdomadaire (dimanche inclus, lundi suivant masqué), les exports, et vérifier que le modérateur
    sans permission exports ne peut pas récupérer les déclarations individuelles.
 6. Clôturer, vérifier le mode lecture seule. Tester aussi un challenge classique
    existant (équipes, activités, points, bonus et classements).
 
-CI : tests JS `program-*.test.mjs` et tests PostgreSQL `tests/sql/training-programs.sql`.
+CI : tests JS `program-*.test.mjs` et tests PostgreSQL `tests/sql/training-programs.sql` et `tests/sql/program-week-visibility.sql`.

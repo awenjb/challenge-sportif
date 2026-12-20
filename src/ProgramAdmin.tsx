@@ -719,6 +719,33 @@ export default function ProgramAdmin({
             </button>
           </div>
           {!writable && <p className="notice">Programme en lecture seule.</p>}
+          <div className="program-visibility-settings">
+            <label className="check-label">
+              <input
+                type="checkbox"
+                disabled={!writable || busy || read.loading}
+                checked={!!data.hide_future_weeks}
+                onChange={(e) => {
+                  const hide = e.target.checked
+                  void run(
+                    () =>
+                      rpc('admin_program_set_week_visibility', {
+                        p_challenge: event.id,
+                        p_hide: hide
+                      }),
+                    'Visibilité du programme actualisée.'
+                  )
+                }}
+              />
+              Masquer les semaines à venir aux participants
+            </label>
+            <p className="sub">
+              {data.hide_future_weeks
+                ? 'Les participants voient la semaine en cours et les précédentes. Les suivantes deviennent visibles automatiquement le lundi (heure de Montréal).'
+                : 'Les participants voient toutes les semaines du programme.'}{' '}
+              Le coach conserve l’accès à l’intégralité du calendrier.
+            </p>
+          </div>
           <div className="admin-actions">
             {writable && (
               <button

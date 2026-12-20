@@ -379,3 +379,66 @@
     padding: 9px 5px;
   }
 }
+
+/* Participant overview: each week of the published calendar remains visible
+   and the selected session expands directly beneath its own week. */
+.program-home-week-title {
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.program-home-week-title h2 {
+  margin: 0;
+}
+.program-home-week-title button {
+  margin: 0;
+}
+.program-all-weeks {
+  display: grid;
+  gap: 16px;
+}
+.program-week-panel {
+  min-width: 0;
+  border: 1px solid var(--line);
+  padding: clamp(8px, 1.5vw, 14px);
+  border-radius: 12px;
+}
+.program-week-panel.program-week-current {
+  border-color: var(--brand);
+}
+.program-week-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+.program-week-heading h3,
+.program-week-panel > p {
+  margin: 0;
+}
+.program-week-current .program-week-heading .program-status {
+  color: var(--brand);
+  background: var(--brand-soft);
+  border-color: transparent;
+}
+.program-calendar-static {
+  margin: 0;
+}
+.program-week-panel > .program-session-detail {
+  margin: 12px 0 0;
+}
+.program-visibility-settings {
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface-2);
+}
+.program-visibility-settings .check-label {
+  margin: 0;
+}
+.program-visibility-settings p {
+  margin: 6px 0 0;
+}

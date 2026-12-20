@@ -15,6 +15,7 @@ import {
   sessionProgress,
   programStats,
   programWeeks,
+  programCalendarWeeks,
   programAchievements,
   programColumns,
   sessionRow
@@ -25,6 +26,8 @@ import { downloadWorkbook } from './program-xlsx.mjs'
 export type ProgramData = {
   today: string
   ranking_enabled: boolean
+  hide_future_weeks?: boolean
+  visible_through?: string
   sessions: ProgramSession[]
   ranking: ProgramRank[]
   can_export?: boolean
@@ -141,17 +144,6 @@ export function ProgramCalendar({
   const first = view === 'week' ? monday(anchor) : monday(monthStart(anchor))
   const last =
     view === 'week' ? addDays(first, 6) : addDays(monday(addDays(nextMonth(anchor, 1), -1)), 6)
-  const days: string[] = []
-  for (let d = first; d <= last; d = addDays(d, 1)) days.push(d)
-  const byDay = useMemo(() => {
-    const map = new Map<string, ProgramSession[]>()
-    for (const s of sessions) {
-      const current = map.get(s.session_date) ?? []
-      current.push(s)
-      map.set(s.session_date, current)
-    }
-    return map
-  }, [sessions])
   const shift = (n: number) => {
     const next = view === 'week' ? addDays(anchor, n * 7) : nextMonth(anchor, n)
     setAnchor(next)
@@ -212,58 +204,102 @@ export function ProgramCalendar({
           </button>
         </div>
       </div>
-      <div
-        className={'program-calendar-grid ' + (view === 'month' ? 'program-month' : 'program-week')}
-      >
-        {days.map((day) => {
-          const outside =
-            day < event.starts_on ||
-            day > event.ends_on ||
-            (view === 'month' && monthStart(day) !== monthStart(anchor))
-          return (
-            <div
-              key={day}
-              className={
-                'program-day' +
-                (outside ? ' program-day-outside' : '') +
-                (day === today ? ' program-today' : '')
-              }
-            >
-              <div className="program-day-title">
-                <span>{dateLabel(day, { weekday: 'short' })}</span>
-                <strong>{Number(day.slice(-2))}</strong>
-              </div>
-              {(outside ? [] : (byDay.get(day) ?? [])).map((s) => {
-                const state = sessionState(s, today, manager)
-                return (
-                  <button
-                    key={s.id}
-                    type="button"
-                    className={
-                      'program-session program-session-' +
-                      state.kind +
-                      (selectedId === s.id ? ' program-session-selected' : '')
-                    }
-                    aria-pressed={selectedId === s.id}
-                    onClick={() => onSelect(s.id)}
-                  >
-                    <strong>
-                      {s.starts_at ? s.starts_at.slice(0, 5) + ' · ' : ''}
-                      {s.title}
-                    </strong>
-                    {!s.is_rest && (
-                      <small>
-                        {qty(s.target)} {s.unit} · {s.sport}
-                      </small>
-                    )}
-                    <small className="program-state">{state.label}</small>
-                  </button>
-                )
-              })}
+      <ProgramDaysGrid
+        event={event}
+        sessions={sessions}
+        today={today}
+        first={first}
+        last={last}
+        selectedId={selectedId}
+        onSelect={onSelect}
+        manager={manager}
+        month={view === 'month' ? monthStart(anchor) : undefined}
+      />
+    </div>
+  )
+}
+
+// Shared day grid: one navigable period for coaches, fixed weeks for participants.
+function ProgramDaysGrid({
+  event,
+  sessions,
+  today,
+  first,
+  last,
+  selectedId,
+  onSelect,
+  manager = false,
+  month
+}: {
+  event: Pick<EventCard, 'starts_on' | 'ends_on'>
+  sessions: ProgramSession[]
+  today: string
+  first: string
+  last: string
+  selectedId: string
+  onSelect: (id: string) => void
+  manager?: boolean
+  month?: string
+}) {
+  const days: string[] = []
+  for (let d = first; d <= last; d = addDays(d, 1)) days.push(d)
+  const byDay = useMemo(() => {
+    const map = new Map<string, ProgramSession[]>()
+    for (const s of sessions) {
+      const current = map.get(s.session_date) ?? []
+      current.push(s)
+      map.set(s.session_date, current)
+    }
+    return map
+  }, [sessions])
+  return (
+    <div className={'program-calendar-grid ' + (month ? 'program-month' : 'program-week')}>
+      {days.map((day) => {
+        const outside =
+          day < event.starts_on || day > event.ends_on || (month && monthStart(day) !== month)
+        return (
+          <div
+            key={day}
+            className={
+              'program-day' +
+              (outside ? ' program-day-outside' : '') +
+              (day === today ? ' program-today' : '')
+            }
+          >
+            <div className="program-day-title">
+              <span>{dateLabel(day, { weekday: 'short' })}</span>
+              <strong>{Number(day.slice(-2))}</strong>
             </div>
-          )
-        })}
-      </div>
+            {(outside ? [] : (byDay.get(day) ?? [])).map((s) => {
+              const state = sessionState(s, today, manager)
+              return (
+                <button
+                  key={s.id}
+                  type="button"
+                  className={
+                    'program-session program-session-' +
+                    state.kind +
+                    (selectedId === s.id ? ' program-session-selected' : '')
+                  }
+                  aria-pressed={selectedId === s.id}
+                  onClick={() => onSelect(s.id)}
+                >
+                  <strong>
+                    {s.starts_at ? s.starts_at.slice(0, 5) + ' · ' : ''}
+                    {s.title}
+                  </strong>
+                  {!s.is_rest && (
+                    <small>
+                      {qty(s.target)} {s.unit} · {s.sport}
+                    </small>
+                  )}
+                  <small className="program-state">{state.label}</small>
+                </button>
+              )
+            })}
+          </div>
+        )
+      })}
     </div>
   )
 }
@@ -319,6 +355,65 @@ export function SessionDetails({
       )}
       {children}
     </article>
+  )
+}
+
+function ProgramWeekPanel({
+  event,
+  sessions,
+  today,
+  week,
+  end,
+  selectedId,
+  onSelect,
+  canLog,
+  onDeclare
+}: {
+  event: Pick<EventCard, 'starts_on' | 'ends_on'>
+  sessions: ProgramSession[]
+  today: string
+  week: string
+  end: string
+  selectedId: string
+  onSelect: (id: string) => void
+  canLog: (session: ProgramSession) => boolean
+  onDeclare: (session: ProgramSession) => void
+}) {
+  const selected = sessions.find((session) => session.id === selectedId)
+  const current = monday(today) === week
+  return (
+    <div className={'program-week-panel' + (current ? ' program-week-current' : '')}>
+      <div className="program-week-heading">
+        <h3>
+          {dateLabel(week)} – {dateLabel(end, { day: 'numeric', month: 'long', year: 'numeric' })}
+        </h3>
+        {current && <span className="program-status">Semaine en cours</span>}
+      </div>
+      {sessions.length ? (
+        <div className="program-calendar program-calendar-static">
+          <ProgramDaysGrid
+            event={event}
+            sessions={sessions}
+            today={today}
+            first={week}
+            last={end}
+            selectedId={selectedId}
+            onSelect={(id) => onSelect(id === selectedId ? '' : id)}
+          />
+        </div>
+      ) : (
+        <p className="sub">Aucune séance planifiée cette semaine.</p>
+      )}
+      {selected && (
+        <SessionDetails session={selected} today={today}>
+          {canLog(selected) && (
+            <button type="button" onClick={() => onDeclare(selected)}>
+              {selected.quantity != null ? 'Modifier l’activité' : 'Déclarer cette séance'}
+            </button>
+          )}
+        </SessionDetails>
+      )}
+    </div>
   )
 }
 
@@ -460,6 +555,22 @@ export default function ProgramParticipant({
     selected = sessions.find((s) => s.id === selectedId),
     stats = programStats(sessions, data.today)
   const available = sessions.filter(canLog)
+  // The backend provides the last visible date. Future sessions are never fetched
+  // in hidden mode, and the calendar does not create placeholder weeks for them.
+  const visibleThrough = data.visible_through ?? event.ends_on
+  const visibleEvent = { starts_on: event.starts_on, ends_on: visibleThrough }
+  const weeks = programCalendarWeeks(sessions, event.starts_on, visibleThrough)
+  const weekStart = monday(data.today),
+    weekEnd = addDays(weekStart, 6)
+  const currentWeek = weeks.find((week) => week.week === weekStart)
+  const weekPanelProps = {
+    event: visibleEvent,
+    today: data.today,
+    selectedId,
+    onSelect: setSelectedId,
+    canLog,
+    onDeclare: chooseActivity
+  }
   const achievements = programAchievements(sessions, data.today, event.ends_on)
   const currentTab = tab === 'Classements' && !data.ranking_enabled ? 'Accueil' : tab
   const tabs = [
@@ -517,19 +628,39 @@ export default function ProgramParticipant({
       {currentTab === 'Accueil' && (
         <>
           <section>
+            <div className="section-heading program-home-week-title">
+              <h2 className="section-title section-title-blue">
+                <Glyph name="calendar" /> Cette semaine
+              </h2>
+              <button type="button" className="outline" onClick={() => setTab('Programme')}>
+                Voir tout le programme
+              </button>
+            </div>
+            {currentWeek ? (
+              <ProgramWeekPanel {...weekPanelProps} {...currentWeek} />
+            ) : (
+              <p className="sub">
+                {event.starts_on > weekEnd
+                  ? 'Le programme commence le ' +
+                    dateLabel(event.starts_on, { day: 'numeric', month: 'long', year: 'numeric' }) +
+                    '.'
+                  : 'Aucune séance du programme pour la semaine en cours.'}
+              </p>
+            )}
+          </section>
+          <section>
             <h2 className="section-title section-title-blue">
               <Glyph name="activity" /> Ma progression
             </h2>
             {event.description && <p className="program-description">{event.description}</p>}
-            {event.has_regulation && <EventRegulation id={event.id} />}
+            {event.has_regulation && (
+              <EventRegulation id={event.id} label="Règlement du programme" />
+            )}
             <ProgramStatsCards stats={stats} />
             <p className="sub">
               L’assiduité est calculée sur les séances prévues à ce jour, sans les repos ni les
               séances annulées. Chaque objectif est plafonné à 100 %.
             </p>
-            <button type="button" onClick={() => setTab('Programme')}>
-              <Glyph name="calendar" /> Voir le programme
-            </button>
           </section>
           <section>
             <h2>Suivi par semaine</h2>
@@ -572,25 +703,19 @@ export default function ProgramParticipant({
           <h2 className="section-title section-title-blue">
             <Glyph name="calendar" /> Programme
           </h2>
-          <ProgramCalendar
-            event={event}
-            sessions={sessions}
-            today={data.today}
-            selectedId={selectedId}
-            onSelect={setSelectedId}
-          />
-          {selected ? (
-            <SessionDetails session={selected} today={data.today}>
-              {canLog(selected) && (
-                <button type="button" onClick={() => chooseActivity(selected)}>
-                  {selected.quantity != null ? 'Modifier l’activité' : 'Déclarer cette séance'}
-                </button>
-              )}
-            </SessionDetails>
-          ) : (
-            <p className="sub">
-              Sélectionne une séance dans le calendrier pour consulter son détail.
+          {data.hide_future_weeks && visibleThrough < event.ends_on && (
+            <p className="notice">
+              Les semaines à venir seront dévoilées automatiquement chaque lundi.
             </p>
+          )}
+          {weeks.length ? (
+            <div className="program-all-weeks">
+              {weeks.map((week) => (
+                <ProgramWeekPanel key={week.week} {...weekPanelProps} {...week} />
+              ))}
+            </div>
+          ) : (
+            <p className="sub">Aucune semaine disponible pour le moment.</p>
           )}
         </section>
       )}
