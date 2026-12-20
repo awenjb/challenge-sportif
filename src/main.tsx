@@ -77,6 +77,7 @@ type Page = 'home' | 'challenge' | 'privacy' | 'account' | 'help' | 'site-admin'
 // Les interfaces plus lourdes sont chargées seulement quand leur onglet est ouvert.
 const AdminPanel = lazy(() => import('./AdminPanel'))
 const SiteAdminPanel = lazy(() => import('./SiteAdminPanel'))
+const ProgramParticipant = lazy(() => import('./ProgramViews'))
 const ParticipantProfile = lazy(() => import('./ParticipantProfile'))
 const TeamProfile = lazy(() => import('./TeamProfile'))
 // Composant racine : session, édition active, navigation et coordination des vues.
@@ -234,7 +235,13 @@ function App() {
     team: !!pendingTeam,
     bonus: !!pendingBonus
   })
-  const participantPage = !flow && page === 'challenge' && !recovery && !suspended && enrolled
+  const participantPage =
+    !flow &&
+    page === 'challenge' &&
+    !recovery &&
+    !suspended &&
+    enrolled &&
+    challenge?.event_type !== 'program'
   const loadMode = tab === 'Activités' ? 'personal' : tab === 'Barèmes' ? 'rules' : 'basic'
   // Le contexte participant et celui de l’onglet ont des clés distinctes :
   // ne jamais afficher des informations chargées pour une autre édition ou vue.
@@ -1871,6 +1878,15 @@ function App() {
               </>
             )}
           </section>
+        ) : challenge?.event_type === 'program' && enrolled && !suspended ? (
+          <Suspense fallback={<p role="status">Chargement du programme…</p>}>
+            <ProgramParticipant
+              key={session.user.id + '|' + challenge.id}
+              event={challenge}
+              userId={session.user.id}
+              onChanged={() => setDataRevision((v) => v + 1)}
+            />
+          </Suspense>
         ) : (
           <>
             <div className="toolbar member-toolbar">
@@ -2013,7 +2029,9 @@ function App() {
                   )}
                 <p>
                   {canEnroll
-                    ? 'Inscris-toi pour accéder aux activités, classements et autres fonctionnalités du challenge.'
+                    ? challenge.event_type === 'program'
+                      ? 'Inscris-toi pour retrouver le calendrier, le détail des séances et ton suivi d’entraînement.'
+                      : 'Inscris-toi pour accéder aux activités, classements et autres fonctionnalités du challenge.'
                     : challenge.status === 'draft'
                       ? 'Cette édition n’est pas encore publiée.'
                       : finished

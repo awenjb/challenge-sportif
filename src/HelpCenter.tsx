@@ -19,6 +19,11 @@ const questions: Record<'participants' | 'organisateurs', Question[]> = {
         'Dans l’onglet Activités, choisis un sport, la date et la quantité dans l’unité demandée. Enregistre l’activité pour actualiser tes résultats. Tu peux modifier ou supprimer tes propres déclarations tant que l’édition le permet.'
     },
     {
+      question: 'Comment suivre un programme d’entraînement?',
+      answer:
+        'Dans l’onglet Programme de ton événement, ouvre une séance du calendrier et déclare la quantité réalisée. Ton assiduité correspond à la moyenne des pourcentages réalisés sur les séances prévues jusqu’à aujourd’hui, plafonnés à 100 % par séance. Les jours de repos, séances annulées et séances futures ne comptent pas. Le classement peut être désactivé par le coach.'
+    },
+    {
       question: 'Comment sont calculés les points et les quotas?',
       answer:
         'Chaque événement a ses propres barèmes. Consulte l’onglet Barèmes pour connaître les unités par point, les quotas et les taux applicables après un quota. Les bonus peuvent s’ajouter aux points sportifs.'
@@ -59,6 +64,11 @@ const questions: Record<'participants' | 'organisateurs', Question[]> = {
       question: 'Comment créer un événement?',
       answer:
         'Avec un compte administrateur global, ouvre Gestion des événements puis Créer un événement. Choisis un modèle ou configure ton challenge; il est créé en brouillon avant publication.'
+    },
+    {
+      question: 'Comment préparer ou importer un programme?',
+      answer:
+        'Crée un événement de type Programme d’entraînement. Dans Programme, ajoute tes séances, duplique une semaine ou télécharge le modèle Excel. Remplis la feuille Programme et importe le fichier .xlsx : vérifie l’aperçu puis confirme. Les identifiants présents dans un export servent à modifier les séances existantes; celles déjà déclarées sont verrouillées.'
     },
     {
       question: 'Comment personnaliser un challenge et son règlement?',

@@ -1,0 +1,83 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import {
+  addDays,
+  monday,
+  programStats,
+  programWeeks,
+  programAchievements,
+  sessionProgress,
+  programColumns,
+  sessionRow,
+  parseProgramDate,
+  validateProgramRows
+} from '../src/program-utils.mjs'
+
+const date = '2026-12-20'
+const session = (fields = {}) => ({ session_date: date, target: 60, ...fields })
+test('adherence gives equal weight to due sessions, caps quantities and excludes rest/future/cancelled', () => {
+  const sessions = [
+    session({ quantity: 30 }),
+    session({ quantity: 100 }),
+    session(),
+    session({ is_rest: true }),
+    session({ cancelled: true }),
+    session({ session_date: addDays(date, 1) })
+  ]
+  assert.equal(sessionProgress(sessions[1]), 1)
+  assert.equal(sessionProgress(sessions[3]), null)
+  assert.deepEqual(programStats(sessions, date), {
+    planned: 3,
+    completed: 1,
+    partial: 1,
+    adherence: 50
+  })
+  assert.equal(programStats(sessions, '2026-01-01').adherence, null)
+})
+test('weeks start Monday and perfect-week rewards wait for future sessions', () => {
+  assert.equal(monday(date), '2026-12-14')
+  const rows = [
+    session({ quantity: 60, session_date: '2026-12-14' }),
+    session({ session_date: date })
+  ]
+  assert.equal(programWeeks(rows, '2026-12-15')[0].completeWeek, false)
+  assert.equal(programAchievements(rows, '2026-12-15', date)[1].earned, false)
+  rows[1].quantity = 60
+  assert.equal(programAchievements(rows, date, date)[1].earned, true)
+  assert.equal(programAchievements(rows, date, date)[3].earned, true)
+})
+test('Excel native serials, 1904 dates, and French date strings work', () => {
+  assert.equal(parseProgramDate(1), '1900-01-01')
+  assert.equal(parseProgramDate(60), '')
+  assert.equal(parseProgramDate(61), '1900-03-01')
+  assert.equal(parseProgramDate(0, true), '1904-01-01')
+  assert.equal(parseProgramDate('20/12/2026'), date)
+  assert.equal(parseProgramDate('2026-02-29'), '')
+})
+const row = [date, 0.5, 'Endurance', 'Vélo', 60, 'min', '', 'Facile', '', 'Non', 'Non', '']
+test('template round trips, including native Excel time and rest rows', () => {
+  const result = validateProgramRows(
+    [programColumns, row, [date, '', 'Repos', '', '', '', '', '', '', 'Oui']],
+    date,
+    date
+  )
+  assert.deepEqual(result.errors, [])
+  assert.equal(result.sessions[0].starts_at, '12:00')
+  assert.equal(result.sessions[1].target, null)
+  assert.deepEqual(
+    validateProgramRows([programColumns, ...result.sessions.map((s) => sessionRow(s))], date, date)
+      .sessions,
+    result.sessions
+  )
+})
+test('import rejects duplicates, out of range, nonpositive targets and invalid identifiers', () => {
+  const bad = (idx, value) => row.map((v, i) => (i === idx ? value : v))
+  const data = validateProgramRows(
+    [programColumns, row, row, bad(0, '2026-12-21'), bad(4, -2), bad(11, 'wrong')],
+    date,
+    date
+  )
+  assert.equal(data.sessions.length, 1)
+  assert.equal(data.errors.length, 4)
+  assert.equal(validateProgramRows([['Date'], row], date, date).errors.length, 1)
+})

@@ -6,6 +6,8 @@ ZeChallenge permet d’organiser des challenges sportifs : les participants déc
 - Version courante : voir [package.json](package.json).
 - React 19, TypeScript, Vite ; Supabase (PostgreSQL et authentification) ; GitHub Pages.
 
+Les événements de type **Programme d’entraînement** proposent un calendrier commun, une déclaration par séance, un suivi de l’assiduité et des échanges Excel. Ils sont indépendants du système de points des challenges classiques. Voir [le guide du programme](docs/programmes.md).
+
 ## Démarrer en local
 
 Installer Node.js 22 (version utilisée par l’intégration continue) et Git.

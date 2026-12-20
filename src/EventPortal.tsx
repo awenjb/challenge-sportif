@@ -22,6 +22,8 @@ import type { EventInvitation } from './event-invite.mjs'
 export type EventCard = {
   id: string
   name: string
+  event_type?: 'challenge' | 'program'
+  program_ranking_enabled?: boolean
   description?: string
   has_regulation?: boolean
   starts_on: string
@@ -151,9 +153,13 @@ export function EventPortal({
     ),
     history = sortPortalEvents(mine.filter(finished), now)
   const statsEnabled = !!db && connected && !contextLoading && !contextError
-  const activeStats = usePortalStats(portalStatsIds(current), statsEnabled, revision)
+  const activeStats = usePortalStats(
+    portalStatsIds(current.filter((e) => e.event_type !== 'program')),
+    statsEnabled,
+    revision
+  )
   const historyStats = usePortalStats(
-    portalStatsIds(history),
+    portalStatsIds(history.filter((e) => e.event_type !== 'program')),
     statsEnabled && historyOpen,
     revision
   )
@@ -185,7 +191,10 @@ export function EventPortal({
           <Medal icon={e.emblem ?? 'trophy:neutral'} size={48} showTitle={false} />
           <div className="event-card-title">
             <h3>{e.name}</h3>
-            <small>{e.access_mode === 'private' ? 'Privé' : 'Public'}</small>
+            <small>
+              {e.event_type === 'program' ? 'Programme · ' : ''}
+              {e.access_mode === 'private' ? 'Privé' : 'Public'}
+            </small>
           </div>
           <span className={'status-chip event-status ' + status.style}>
             <span className="status-dot" />
@@ -211,33 +220,39 @@ export function EventPortal({
           )}
         {own && (
           <>
-            <div
-              className="portal-card-stats"
-              aria-label="Mes résultats"
-              aria-busy={result.loading}
-            >
-              <div>
-                <small>Mes points</small>
-                <strong>{stat?.points != null ? num.format(stat.points) : '–'}</strong>
+            {e.event_type !== 'program' && (
+              <div
+                className="portal-card-stats"
+                aria-label="Mes résultats"
+                aria-busy={result.loading}
+              >
+                <div>
+                  <small>Mes points</small>
+                  <strong>{stat?.points != null ? num.format(stat.points) : '–'}</strong>
+                </div>
+                <div>
+                  <small>Classement</small>
+                  <strong>{rank(stat?.rank)}</strong>
+                </div>
+                <div>
+                  <small>Mon équipe</small>
+                  <strong>{rank(stat?.team_rank)}</strong>
+                  {stat?.team_name && (
+                    <small className="portal-team-name" title={stat.team_name}>
+                      {stat.team_name}
+                    </small>
+                  )}
+                </div>
               </div>
-              <div>
-                <small>Classement</small>
-                <strong>{rank(stat?.rank)}</strong>
-              </div>
-              <div>
-                <small>Mon équipe</small>
-                <strong>{rank(stat?.team_rank)}</strong>
-                {stat?.team_name && (
-                  <small className="portal-team-name" title={stat.team_name}>
-                    {stat.team_name}
-                  </small>
-                )}
-              </div>
-            </div>
+            )}
             {progress && !progress.finished && (
               <div className="portal-event-progress">
                 <div>
-                  <small>Progression du challenge</small>
+                  <small>
+                    {e.event_type === 'program'
+                      ? 'Progression calendaire du programme'
+                      : 'Progression du challenge'}
+                  </small>
                   <small>
                     {progress.day === 0
                       ? 'À venir'
@@ -256,9 +271,9 @@ export function EventPortal({
         {own ? (
           <>
             <button type="button" onClick={() => onOpen(e.id)}>
-              Accéder au challenge
+              {e.event_type === 'program' ? 'Accéder au programme' : 'Accéder au challenge'}
             </button>
-            {finished(e) && e.status !== 'draft' && (
+            {finished(e) && e.status !== 'draft' && e.event_type !== 'program' && (
               <SportRecap event={e} final defaultOpen={false} revision={revision} />
             )}
           </>
@@ -552,8 +567,17 @@ export function EventInviteClaim({
               <EventRegulation key={data.id} id={data.id} code={invitation.code} />
             )}
             <p className="sub">
-              Équipes : {data.max_team_size ?? 'taille libre'} · Classement :{' '}
-              {data.team_scoring === 'average' ? 'moyenne' : 'somme'}
+              {data.event_type === 'program' ? (
+                'Programme d’entraînement commun · ' +
+                (data.program_ranking_enabled
+                  ? 'Classement d’assiduité'
+                  : 'Suivi individuel uniquement')
+              ) : (
+                <>
+                  Équipes : {data.max_team_size ?? 'taille libre'} · Classement :{' '}
+                  {data.team_scoring === 'average' ? 'moyenne' : 'somme'}
+                </>
+              )}
             </p>
             {!!data.preview_rules?.length && (
               <details>

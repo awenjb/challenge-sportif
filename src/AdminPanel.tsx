@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react'
 import type { FormEvent } from 'react'
 import { db } from './supabase'
 import { err, rpc, emptyPage, Pager } from './admin-common'
+import ProgramAdmin, { ProgramCreate } from './ProgramAdmin'
 import { rulePoints } from './scoring.mjs'
 import { Glyph, SportIcon, Status } from './ui'
 import { EventAccessEditor, EventEmblemEditor } from './EventPortal'
@@ -94,10 +95,13 @@ export default function AdminPanel({
   const [tab, setTab] = useState(
     !cid && globalAdmin
       ? 'Créer un événement'
-      : editions.find((e) => e.id === cid)?.status === 'draft'
-        ? 'Paramètres'
-        : 'Vue générale'
+      : editions.find((e) => e.id === cid)?.event_type === 'program'
+        ? 'Programme'
+        : editions.find((e) => e.id === cid)?.status === 'draft'
+          ? 'Paramètres'
+          : 'Vue générale'
   )
+  const [creationType, setCreationType] = useState<'challenge' | 'program'>('challenge')
   const [snapshot, setSnapshot] = useState<Snapshot | null>(null)
   const [loadedSection, setLoadedSection] = useState<string | null>(null)
   const [acts, setActs] = useState<Page<Activity>>(emptyPage)
@@ -125,6 +129,7 @@ export default function AdminPanel({
     tab === 'Succès' ||
     (globalAdmin && tab === 'Créer un événement')
   const edition = editions.find((e) => e.id === cid) ?? null
+  const isProgram = edition?.event_type === 'program'
   const permissions = useOrganizerPermissions(cid, globalAdmin, revision)
   const editionLoading = false,
     editionError = ''
@@ -222,7 +227,12 @@ export default function AdminPanel({
   const action = (name: string, data: Record<string, unknown>) =>
     run(() => rpc('admin_action', { p_action: name, p_data: { ...data, challenge_id: cid } }))
   const status = (value: string) =>
-    run(() => rpc('admin_set_status', { p_challenge: cid, p_status: value }))
+    run(() =>
+      rpc(isProgram ? 'admin_program_set_status' : 'admin_set_status', {
+        p_challenge: cid,
+        p_status: value
+      })
+    )
   const s = snapshot?.challenge.id === cid && loadedSection === snapshotSection ? snapshot : null
   const c = needsEdition ? (edition?.id === cid ? edition : null) : s?.challenge
   const retryLoad = () => Retry((v) => v + 1)
@@ -242,13 +252,17 @@ export default function AdminPanel({
     ...(globalAdmin ? ['Créer un événement'] : []),
     ...(cid
       ? [
-          'Vue générale',
-          'Participants',
-          'Équipes',
-          'Activités',
-          ...(permissions?.rules ? ['Barèmes'] : []),
-          ...(permissions?.rewards ? ['Bonus', 'Succès'] : []),
-          ...(permissions?.exports ? ['Exports'] : []),
+          ...(isProgram
+            ? ['Programme', 'Participants']
+            : [
+                'Vue générale',
+                'Participants',
+                'Équipes',
+                'Activités',
+                ...(permissions?.rules ? ['Barèmes'] : []),
+                ...(permissions?.rewards ? ['Bonus', 'Succès'] : []),
+                ...(permissions?.exports ? ['Exports'] : [])
+              ]),
           ...(globalAdmin ? ['Modérateurs'] : []),
           'Journal événement',
           'Paramètres'
@@ -320,15 +334,31 @@ export default function AdminPanel({
                 <EventEmblemEditor key={'emblem:' + c.id} event={c} onSaved={onChange} />
                 <EventIdentityEditor key={'identity:' + c.id} event={c} onSaved={onChange} />
                 <EventRegulationEditor key={'regulation:' + c.id} event={c} onSaved={onChange} />
-                {globalAdmin && <EventTemplateSave key={'template:' + c.id} event={c} />}
-                {c.status === 'draft' && <EventValidation cid={c.id} revision={revision} />}
+                {globalAdmin && !isProgram && (
+                  <EventTemplateSave key={'template:' + c.id} event={c} />
+                )}
+                {c.status === 'draft' && !isProgram && (
+                  <EventValidation cid={c.id} revision={revision} />
+                )}
+                {c.status === 'draft' && isProgram && (
+                  <p className="sub">
+                    Ajoute au moins une séance (hors repos et annulation) dans Programme avant
+                    publication.
+                  </p>
+                )}
                 <EventAccessEditor key={'access:' + c.id} event={c} onSaved={onChange} />
                 <div className="admin-actions">
                   {c.status === 'draft' && permissions?.closure && (
                     <button
                       disabled={busy}
                       onClick={() => {
-                        if (confirm('Publier et verrouiller dates, barèmes et paramètres?'))
+                        if (
+                          confirm(
+                            isProgram
+                              ? 'Publier le programme et verrouiller ses dates? Les séances sans déclaration restent modifiables.'
+                              : 'Publier et verrouiller dates, barèmes et paramètres?'
+                          )
+                        )
                           void status('published')
                       }}
                     >
@@ -394,11 +424,33 @@ export default function AdminPanel({
                 <Glyph name="plus" size={22} />
               </span>
               <div>
-                <h3 id="new-challenge-title">Créer un nouveau challenge</h3>
+                <h3 id="new-challenge-title">Créer un nouvel événement</h3>
                 <p>Crée une édition indépendante, sans modifier l’édition sélectionnée.</p>
               </div>
             </div>
-            <EventTemplateWizard onCreated={onDraftCreated} />
+            <div className="program-type-options" role="group" aria-label="Type d’événement">
+              <button
+                type="button"
+                className={creationType === 'challenge' ? 'selected' : 'outline'}
+                aria-pressed={creationType === 'challenge'}
+                onClick={() => setCreationType('challenge')}
+              >
+                <Glyph name="trophy" /> Challenge sportif
+              </button>
+              <button
+                type="button"
+                className={creationType === 'program' ? 'selected' : 'outline'}
+                aria-pressed={creationType === 'program'}
+                onClick={() => setCreationType('program')}
+              >
+                <Glyph name="calendar" /> Programme d’entraînement
+              </button>
+            </div>
+            {creationType === 'program' ? (
+              <ProgramCreate onCreated={onDraftCreated} />
+            ) : (
+              <EventTemplateWizard onCreated={onDraftCreated} />
+            )}
             {c && !editionLoading && (
               <details className="admin-challenge-duplicate">
                 <summary>Créer à partir de l’édition sélectionnée</summary>
@@ -408,12 +460,17 @@ export default function AdminPanel({
                   busy={busy}
                   onDuplicate={(name, start, end) =>
                     run(async () => {
-                      const id = await rpc<string>('admin_duplicate_event', {
-                        p_challenge: c.id,
-                        p_name: name,
-                        p_start: start,
-                        p_end: end
-                      })
+                      const id = await rpc<string>(
+                        c.event_type === 'program'
+                          ? 'admin_duplicate_program'
+                          : 'admin_duplicate_event',
+                        {
+                          p_challenge: c.id,
+                          p_name: name,
+                          p_start: start,
+                          p_end: end
+                        }
+                      )
                       try {
                         await onDraftCreated(id)
                       } catch (e) {
@@ -428,6 +485,13 @@ export default function AdminPanel({
         </div>
       ) : !cid ? (
         <p>Sélectionne une édition dans le menu supérieur.</p>
+      ) : isProgram && edition && (tab === 'Programme' || tab === 'Participants') ? (
+        <ProgramAdmin
+          key={cid + '|' + tab}
+          event={edition}
+          view={tab === 'Programme' ? 'schedule' : 'participants'}
+          onChange={onChange}
+        />
       ) : ['Vue générale', 'Participants', 'Exports'].includes(tab) ? (
         edition && (tab !== 'Exports' || permissions?.exports) ? (
           <OrganizerTools
@@ -742,32 +806,42 @@ function ChallengeEditor({ c, busy, action }: { c: Challenge; busy: boolean; act
             onChange={(e) => setEnd(e.target.value)}
           />
         </label>
-        <label>
-          Taille maximale (vide = illimitée)
-          <input
-            type="number"
-            min={1}
-            max={10000}
-            step={1}
-            value={limit}
-            disabled={disabled || lock}
-            onChange={(e) => L(e.target.value)}
-          />
-        </label>
+        {c.event_type !== 'program' && (
+          <label>
+            Taille maximale (vide = illimitée)
+            <input
+              type="number"
+              min={1}
+              max={10000}
+              step={1}
+              value={limit}
+              disabled={disabled || lock}
+              onChange={(e) => L(e.target.value)}
+            />
+          </label>
+        )}
       </div>
-      <label>
-        Classement par équipe
-        <select
-          value={scoring}
-          disabled={disabled || lock}
-          onChange={(e) => setScoring(e.target.value)}
-        >
-          <option value="sum">Somme</option>
-          <option value="average">Moyenne (tous les membres, y compris à zéro)</option>
-        </select>
-      </label>
+      {c.event_type !== 'program' && (
+        <label>
+          Classement par équipe
+          <select
+            value={scoring}
+            disabled={disabled || lock}
+            onChange={(e) => setScoring(e.target.value)}
+          >
+            <option value="sum">Somme</option>
+            <option value="average">Moyenne (tous les membres, y compris à zéro)</option>
+          </select>
+        </label>
+      )}
       <button disabled={disabled}>Enregistrer</button>
-      {lock && <p>Dates et paramètres de score verrouillés après publication.</p>}
+      {lock && (
+        <p>
+          {c.event_type === 'program'
+            ? 'Dates verrouillées après publication.'
+            : 'Dates et paramètres de score verrouillés après publication.'}
+        </p>
+      )}
     </form>
   )
 }
@@ -792,9 +866,9 @@ function DuplicateForm({
     >
       <h3>Dupliquer un événement</h3>
       <p>
-        Les paramètres, barèmes, bonus et succès sont copiés dans un nouveau brouillon. Les dates
-        sont décalées et les codes d’invitation sont renouvelés. Les comptes, équipes, inscriptions
-        et activités ne sont pas copiés.
+        {c.event_type === 'program'
+          ? 'Les paramètres et séances sont copiés dans un nouveau brouillon et les dates sont décalées. Les inscriptions et déclarations ne sont pas copiées.'
+          : 'Les paramètres, barèmes, bonus et succès sont copiés dans un nouveau brouillon. Les dates sont décalées et les codes d’invitation sont renouvelés. Les comptes, équipes, inscriptions et activités ne sont pas copiés.'}
       </p>
       <div className="fields">
         <label>

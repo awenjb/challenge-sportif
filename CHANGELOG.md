@@ -4,6 +4,7 @@ Les détails de chaque version et les anciennes procédures de déploiement sont
 
 | Version | Principales évolutions |
 | --- | --- |
+| 0.10.0 | Événements Programme d’entraînement : calendrier commun, déclarations liées à une séance, assiduité, classement facultatif, import/export Excel ; migration 085. |
 | 0.9.15 | Deux espaces distincts : administration du site et gestion des événements ; sélection indépendante et modération par événement. Aucune migration supplémentaire. |
 | 0.9.14 | Bilan partageable PNG carré/story, médailles et sélection des succès, nom et classement facultatifs. |
 | 0.9.13 | Règlement facultatif par édition, FAQ publique ; migrations 083 et 084. |
