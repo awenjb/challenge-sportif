@@ -310,7 +310,11 @@ export default function AdminPanel({
                 <Glyph name="settings" size={22} />
               </span>
               <div>
-                <h3 id="selected-challenge-title">Modifier le challenge sélectionné</h3>
+                <h3 id="selected-challenge-title">
+                  {isProgram
+                    ? 'Modifier le programme sélectionné'
+                    : 'Modifier le challenge sélectionné'}
+                </h3>
                 <p>Paramètres et gestion de l’édition actuellement sélectionnée.</p>
               </div>
             </div>
@@ -431,19 +435,29 @@ export default function AdminPanel({
             <div className="program-type-options" role="group" aria-label="Type d’événement">
               <button
                 type="button"
-                className={creationType === 'challenge' ? 'selected' : 'outline'}
+                className="outline"
+                data-event-kind="challenge"
                 aria-pressed={creationType === 'challenge'}
                 onClick={() => setCreationType('challenge')}
               >
-                <Glyph name="trophy" /> Challenge sportif
+                <Glyph name="trophy" size={24} />
+                <span>
+                  <strong>Challenge sportif</strong>
+                  <small>Points, équipes et classements</small>
+                </span>
               </button>
               <button
                 type="button"
-                className={creationType === 'program' ? 'selected' : 'outline'}
+                className="outline"
+                data-event-kind="program"
                 aria-pressed={creationType === 'program'}
                 onClick={() => setCreationType('program')}
               >
-                <Glyph name="calendar" /> Programme d’entraînement
+                <Glyph name="calendar" size={24} />
+                <span>
+                  <strong>Programme d’entraînement</strong>
+                  <small>Calendrier, séances et assiduité</small>
+                </span>
               </button>
             </div>
             {creationType === 'program' ? (

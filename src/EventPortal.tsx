@@ -13,9 +13,13 @@ import {
   eventFilter,
   sortPortalEvents,
   canPreviewClosedEvent,
-  portalStatsIds
+  portalStatsIds,
+  eventKind,
+  eventKinds,
+  groupEventKinds
 } from './portal-utils.mjs'
 import { eventLifecycle } from './event-status.mjs'
+import type { EventKindFilter } from './portal-utils.mjs'
 import { readWithTimeout } from './read-timeout.mjs'
 import { eventLink, validEventCode } from './event-invite.mjs'
 import type { EventInvitation } from './event-invite.mjs'
@@ -120,6 +124,7 @@ export function EventPortal({
   const [code, setCode] = useState('')
   const [retry, R] = useState(0)
   const [filter, setFilter] = useState('all')
+  const [kindFilter, setKindFilter] = useState<EventKindFilter>('all')
   const [codeOpen, setCodeOpen] = useState(false)
   const [historyOpen, setHistoryOpen] = useState(false)
   const codeInput = useRef<HTMLInputElement>(null)
@@ -170,6 +175,7 @@ export function EventPortal({
     catalog.filter((e) => !myIds.has(e.id)),
     now
   ).filter((e) => eventFilter(e, now, filter))
+  const discoverGroups = groupEventKinds(discover, kindFilter)
   const showCode = () => {
     setCodeOpen(true)
     if (codeOpen) codeInput.current?.focus()
@@ -179,22 +185,27 @@ export function EventPortal({
       count = counts.get(e.id) ?? e.participant_count,
       result = finished(e) ? historyStats : activeStats,
       stat = result.stats[e.id],
-      progress = eventProgress(e, now)
+      progress = eventProgress(e, now),
+      kind = eventKinds.find((item) => item.type === eventKind(e))!,
+      isProgram = kind.type === 'program'
     return (
       <article
         className={'event-portal-card event-theme-scope' + (own ? ' personal-event-card' : '')}
         key={e.id}
+        data-event-kind={kind.type}
         data-event-theme={effectiveEventTheme(e.visual_theme, now)}
         data-event-style={e.visual_style ?? 'standard'}
       >
+        <div className="event-card-kind-row">
+          <span className="event-kind-label" data-event-kind={kind.type}>
+            <Glyph name={kind.icon} size={15} /> {kind.singular}
+          </span>
+          <small>{e.access_mode === 'private' ? 'Privé' : 'Public'}</small>
+        </div>
         <div className="event-card-heading">
           <Medal icon={e.emblem ?? 'trophy:neutral'} size={48} showTitle={false} />
           <div className="event-card-title">
             <h3>{e.name}</h3>
-            <small>
-              {e.event_type === 'program' ? 'Programme · ' : ''}
-              {e.access_mode === 'private' ? 'Privé' : 'Public'}
-            </small>
           </div>
           <span className={'status-chip event-status ' + status.style}>
             <span className="status-dot" />
@@ -262,7 +273,11 @@ export function EventPortal({
                 <Progress
                   value={progress.day}
                   limit={progress.total}
-                  label="Progression calendaire du challenge"
+                  label={
+                    isProgram
+                      ? 'Progression calendaire du programme'
+                      : 'Progression calendaire du challenge'
+                  }
                 />
               </div>
             )}
@@ -271,7 +286,8 @@ export function EventPortal({
         {own ? (
           <>
             <button type="button" onClick={() => onOpen(e.id)}>
-              {e.event_type === 'program' ? 'Accéder au programme' : 'Accéder au challenge'}
+              <Glyph name={kind.icon} size={17} />
+              {isProgram ? 'Accéder au programme' : 'Accéder au challenge'}
             </button>
             {finished(e) && e.status !== 'draft' && e.event_type !== 'program' && (
               <SportRecap event={e} final defaultOpen={false} revision={revision} />
@@ -282,7 +298,7 @@ export function EventPortal({
             <p className="sub">Inscriptions fermées</p>
             {connected && canPreviewClosedEvent(e) && (
               <button type="button" className="outline" onClick={() => onOpen(e.id)}>
-                Voir l’événement
+                {isProgram ? 'Voir le programme' : 'Voir le challenge'}
               </button>
             )}
           </>
@@ -296,10 +312,25 @@ export function EventPortal({
             className="outline"
             onClick={() => onInvite({ event: e.id, code: null })}
           >
-            Découvrir et rejoindre
+            {isProgram ? 'Découvrir le programme' : 'Découvrir le challenge'}
           </button>
         )}
       </article>
+    )
+  }
+  // A grouped list remains readable even with a mixture of active and future events.
+  function groupedCards(groups: ReturnType<typeof groupEventKinds<EventCard>>, own = false) {
+    return (
+      <div className="portal-kind-groups">
+        {groups.map((group) => (
+          <div className="portal-kind-group" key={group.type}>
+            <h3 className="portal-kind-heading" data-event-kind={group.type}>
+              <Glyph name={group.icon} size={20} /> {group.label}
+            </h3>
+            <div className="event-card-grid">{group.events.map((event) => card(event, own))}</div>
+          </div>
+        ))}
+      </div>
     )
   }
   return (
@@ -317,7 +348,7 @@ export function EventPortal({
               </button>
             </p>
           ) : current.length ? (
-            <div className="event-card-grid">{current.map((e) => card(e, true))}</div>
+            groupedCards(groupEventKinds(current), true)
           ) : (
             <p className="sub">Tu ne participes à aucun événement en cours ou à venir.</p>
           )}
@@ -372,9 +403,39 @@ export function EventPortal({
             </form>
           )}
         </div>
-        <div className="portal-filters" role="group" aria-label="Filtrer les événements">
+        <div className="portal-kind-filter" role="group" aria-label="Type d’événement">
+          <button
+            type="button"
+            className="outline"
+            aria-pressed={kindFilter === 'all'}
+            onClick={() => setKindFilter('all')}
+          >
+            <strong>Tous les événements</strong>
+          </button>
+          {eventKinds.map((kind) => (
+            <button
+              type="button"
+              className="outline"
+              key={kind.type}
+              data-event-kind={kind.type}
+              aria-pressed={kindFilter === kind.type}
+              onClick={() => setKindFilter(kind.type)}
+            >
+              <Glyph name={kind.icon} size={22} />
+              <span>
+                <strong>{kind.label}</strong>
+                <small>
+                  {kind.type === 'challenge'
+                    ? 'Points, équipes et classements'
+                    : 'Calendrier, séances et assiduité'}
+                </small>
+              </span>
+            </button>
+          ))}
+        </div>
+        <div className="portal-filters" role="group" aria-label="Filtrer par statut">
           {[
-            ['all', 'Tous'],
+            ['all', 'Tous les statuts'],
             ['active', 'En cours'],
             ['upcoming', 'À venir'],
             ['closed', 'Clôturés']
@@ -406,13 +467,17 @@ export function EventPortal({
               Réessayer
             </button>
           </p>
-        ) : discover.length ? (
-          <div className="event-card-grid">{discover.map((e) => card(e))}</div>
+        ) : discoverGroups.length ? (
+          groupedCards(discoverGroups)
         ) : (
           <p className="sub">
-            {filter === 'all'
-              ? 'Aucun nouvel événement répertorié.'
-              : 'Aucun événement dans cette catégorie.'}
+            {kindFilter === 'program'
+              ? 'Aucun programme d’entraînement dans cette catégorie.'
+              : kindFilter === 'challenge'
+                ? 'Aucun challenge sportif dans cette catégorie.'
+                : filter === 'all'
+                  ? 'Aucun nouvel événement répertorié.'
+                  : 'Aucun événement dans cette catégorie.'}
           </p>
         )}
       </section>
@@ -447,7 +512,7 @@ export function EventPortal({
                     </button>
                   </p>
                 )}
-                <div className="event-card-grid">{history.map((e) => card(e, true))}</div>
+                {groupedCards(groupEventKinds(history), true)}
               </>
             )}
           </div>
@@ -692,7 +757,7 @@ export function EventAccessEditor({
     <div className="event-access-editor">
       <h3>Accès et visibilité</h3>
       <label>
-        Type d’événement
+        Mode d’accès
         <select
           value={mode}
           disabled={busy}
@@ -713,8 +778,9 @@ export function EventAccessEditor({
           checked={mode === 'public' && preview}
           onChange={(e) => setPreview(e.target.checked)}
         />{' '}
-        Autoriser l’accès aux résultats et barèmes publics (les onglets restent réservés aux
-        inscrits)
+        {event.event_type === 'program'
+          ? 'Autoriser la consultation du règlement par les non-inscrits (le calendrier et l’assiduité restent réservés aux inscrits)'
+          : 'Autoriser l’accès aux résultats et barèmes publics (les onglets restent réservés aux inscrits)'}
       </label>
       <label className="check-label">
         <input

@@ -7,7 +7,7 @@ Un administrateur global crée l’événement en brouillon. Un modérateur affe
 événement peut préparer le calendrier; la publication/clôture et les exports
 collectifs demandent leurs permissions habituelles.
 
-Ajouter au moins une séance active avant publication. Chaque séance a une date,
+Ajouter au moins une séance active avant publication. Dans Paramètres → Accès et visibilité, répertorier le programme dans le catalogue et ouvrir les inscriptions. Une fois publié, il apparaît dans la catégorie Programmes d’entraînement de Découvrir les événements; le filtre de type est indépendant du filtre de statut. Les événements inscrits et terminés sont également regroupés par type. Chaque séance a une date,
 une heure facultative, un titre, un sport, une quantité cible et une unité
 librement choisies (ex. 45 min ou 8 km), une description, une intensité et un lien
 vidéo HTTPS facultatifs. Les repos et séances annulées ne comptent pas dans

@@ -11,7 +11,7 @@ import type {
 } from './app-model'
 import { fmt, today, dailyPoints, dailyRank, demoRules } from './app-model'
 import RuleTable from './RuleTable'
-import { formatDateRange } from './portal-utils.mjs'
+import { formatDateRange, groupEventKinds } from './portal-utils.mjs'
 import {
   torontoDate,
   festiveTheme,
@@ -1328,10 +1328,14 @@ function App() {
                   <option value="" disabled>
                     Sélectionner
                   </option>
-                  {visibleChallenges.map((c) => (
-                    <option key={c.id} value={c.id}>
-                      {editionOptionLabel(c, isAdmin || managedIds.includes(c.id))}
-                    </option>
+                  {groupEventKinds(visibleChallenges).map((group) => (
+                    <optgroup key={group.type} label={group.label}>
+                      {group.events.map((c) => (
+                        <option key={c.id} value={c.id}>
+                          {editionOptionLabel(c, isAdmin || managedIds.includes(c.id))}
+                        </option>
+                      ))}
+                    </optgroup>
                   ))}
                 </select>
               </label>
@@ -1604,10 +1608,14 @@ function App() {
                       value={managedId}
                       onChange={(e) => setEventAdminId(e.target.value)}
                     >
-                      {managedEditions.map((event) => (
-                        <option key={event.id} value={event.id}>
-                          {editionOptionLabel(event, true)}
-                        </option>
+                      {groupEventKinds(managedEditions).map((group) => (
+                        <optgroup key={group.type} label={group.label}>
+                          {group.events.map((event) => (
+                            <option key={event.id} value={event.id}>
+                              {editionOptionLabel(event, true)}
+                            </option>
+                          ))}
+                        </optgroup>
                       ))}
                     </select>
                   </label>
