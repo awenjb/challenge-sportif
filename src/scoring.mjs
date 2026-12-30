@@ -1,3 +1,5 @@
+import { DecimalSum } from './decimal-sum.mjs'
+
 // Aperçu seulement. Le résultat officiel est calculé dans PostgreSQL.
 export function weeklyPoints(quantity, unitsPerPoint, fullRateLimit, excessRate = 0) {
   if (
@@ -61,23 +63,39 @@ export function rulePoints(q, r) {
   return Math.min(rounded, cap ?? rounded)
 }
 
+// A zero threshold can still disable scoring or start a reduced rate, but
+// it is not an achievable quota. Match the SQL achievement rule.
+export function quotaState(quantity, points, rule, fraction = 1) {
+  const limit = Number(rule.full_rate_limit)
+  const cap = Number(rule.weekly_points_cap)
+  const volume = quantity > 0 && limit > 0 && quantity >= limit * fraction
+  const target = cap * fraction
+  // Only for calculated points: accept rounding at the scale of the numbers,
+  // not a fixed epsilon which would accidentally complete tiny quotas.
+  const roundingError = Number.EPSILON * Math.max(Math.abs(points), Math.abs(target)) * 4
+  const pointCap = quantity > 0 && cap > 0 && (points >= target || target - points <= roundingError)
+  return { volume, pointCap, reached: volume || pointCap }
+}
+
 // Aggregate across category and Monday-based week; do not mix units.
 export function scoreBreakdown(activities, rules) {
   const byId = new Map(rules.map((r) => [r.id, r])),
-    groups = new Map()
+    groups = new Map(),
+    weeks = new Map()
   for (const a of activities) {
     const r = byId.get(a.rule_id)
     if (!r) continue
-    const week = weekStart(a.activity_date),
+    if (!weeks.has(a.activity_date)) weeks.set(a.activity_date, weekStart(a.activity_date))
+    const week = weeks.get(a.activity_date),
       key = a.rule_id + '|' + week
-    const row = groups.get(key) ?? { rule_id: a.rule_id, week, quantity: 0, points: 0 }
-    row.quantity += Number(a.quantity)
+    const row = groups.get(key) ?? { rule_id: a.rule_id, week, sum: new DecimalSum() }
+    row.sum.add(a.quantity)
     groups.set(key, row)
   }
-  return [...groups.values()].map((row) => ({
-    ...row,
-    points: rulePoints(row.quantity, byId.get(row.rule_id))
-  }))
+  return [...groups.values()].map(({ rule_id, week, sum }) => {
+    const quantity = sum.value
+    return { rule_id, week, quantity, points: rulePoints(quantity, byId.get(rule_id)) }
+  })
 }
 // Compare entire score before/after: handles changes of sport or week, including caps.
 export function activityImpact(activities, rules, replacement) {

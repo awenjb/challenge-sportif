@@ -24,7 +24,7 @@ import type { Session } from '@supabase/supabase-js'
 import { db, redirectTo, initialAuthCallback } from './supabase'
 import { authRedirect, callbackOutcome, clearAuthCallback } from './auth-flow.mjs'
 import { onboardingScreen } from './onboarding-screen.mjs'
-import { scoreBreakdown, weekStart } from './scoring.mjs'
+import { scoreBreakdown, weekStart, quotaState } from './scoring.mjs'
 import { applyActivityChange } from './activity-history.mjs'
 import { fetchAllRows } from './pagination.mjs'
 import { readWithTimeout } from './read-timeout.mjs'
@@ -220,6 +220,7 @@ function App() {
   // Les écritures d'activités confirmées ne rendent pas le contexte personnel caduc.
   const [activityRevision, setActivityRevision] = useState(0)
   const [bonusLoading, setBonusLoading] = useState(false)
+  const loadedBonusHistory = useRef('')
   const [bonusError, setBonusError] = useState('')
   const [loadedPeerKey, setLoadedPeerKey] = useState('')
   const [dataError, setDataError] = useState('')
@@ -668,6 +669,7 @@ function App() {
     const current = () =>
       !controller.signal.aborted && scope.current === key && request.current === seq
     if (!bonusesOnly) {
+      loadedBonusHistory.current = ''
       setLoading(true)
       setDataError('')
     }
@@ -727,7 +729,7 @@ function App() {
           ).then((result) => {
             if (current()) setAutomaticRules(unwrapResult(result) as AutomaticBonusRule[])
           }),
-          personal
+          personal && loadedBonusHistory.current !== key
             ? fetchAllRows(
                 (from, to) =>
                   read(
@@ -740,7 +742,10 @@ function App() {
                 250,
                 current
               ).then((result) => {
-                if (current()) setBonusActivities(unwrapResult(result) as BonusActivity[])
+                if (current()) {
+                  setBonusActivities(unwrapResult(result) as BonusActivity[])
+                  loadedBonusHistory.current = key
+                }
               })
             : Promise.resolve()
         ])
@@ -2707,70 +2712,63 @@ function App() {
                           <p className="sub">Aucune activité enregistrée cette semaine.</p>
                         )}
                         <div className="weekly-grid">
-                          {weeklyRows.map(({ rule: r, quantity: q, points: p }) => (
-                            <article
-                              key={r.id}
-                              className={
-                                'sport-progress' +
-                                (dataReady &&
-                                q > 0 &&
-                                ((r.full_rate_limit != null && q >= Number(r.full_rate_limit)) ||
-                                  (r.weekly_points_cap != null && p >= Number(r.weekly_points_cap)))
-                                  ? ' sport-quota-complete'
-                                  : '')
-                              }
-                            >
-                              <div className="sport-top">
-                                <strong className="sport-name">
-                                  <SportIcon label={r.label} />
-                                  {r.label}
-                                </strong>
-                                <strong className="sport-points">{fmt(p)} pts</strong>
-                              </div>
-                              <p>
-                                {fmt(q)} {r.unit}
-                                {r.full_rate_limit != null
-                                  ? ' / ' + fmt(r.full_rate_limit) + ' ' + r.unit
-                                  : ''}
-                              </p>
-                              {r.full_rate_limit != null ? (
-                                <>
-                                  <Progress
-                                    value={q}
-                                    limit={Number(r.full_rate_limit)}
-                                    label={'Progression du quota hebdomadaire : ' + r.label}
-                                  />
-                                  <small
-                                    className={
-                                      q > 0 && q >= Number(r.full_rate_limit)
-                                        ? 'quota-reached-label'
-                                        : undefined
-                                    }
-                                  >
-                                    {q > 0 && q >= Number(r.full_rate_limit) ? (
-                                      <>
-                                        <Glyph name="check" size={14} /> Quota atteint
-                                      </>
-                                    ) : (
-                                      fmt(Math.max(0, Number(r.full_rate_limit) - q)) +
-                                      ' ' +
-                                      r.unit +
-                                      ' avant le quota'
-                                    )}
-                                  </small>
-                                </>
-                              ) : (
-                                <small>Sans quota hebdomadaire</small>
-                              )}
-                              {q > 0 &&
-                                r.weekly_points_cap != null &&
-                                p >= Number(r.weekly_points_cap) && (
+                          {weeklyRows.map(({ rule: r, quantity: q, points: p }) => {
+                            const quota = quotaState(q, p, r)
+                            const hasVolumeQuota = Number(r.full_rate_limit) > 0
+                            return (
+                              <article
+                                key={r.id}
+                                className={
+                                  'sport-progress' +
+                                  (dataReady && quota.reached ? ' sport-quota-complete' : '')
+                                }
+                              >
+                                <div className="sport-top">
+                                  <strong className="sport-name">
+                                    <SportIcon label={r.label} />
+                                    {r.label}
+                                  </strong>
+                                  <strong className="sport-points">{fmt(p)} pts</strong>
+                                </div>
+                                <p>
+                                  {fmt(q)} {r.unit}
+                                  {hasVolumeQuota
+                                    ? ' / ' + fmt(Number(r.full_rate_limit)) + ' ' + r.unit
+                                    : ''}
+                                </p>
+                                {hasVolumeQuota ? (
+                                  <>
+                                    <Progress
+                                      value={q}
+                                      limit={Number(r.full_rate_limit)}
+                                      label={'Progression du quota hebdomadaire : ' + r.label}
+                                    />
+                                    <small
+                                      className={quota.volume ? 'quota-reached-label' : undefined}
+                                    >
+                                      {quota.volume ? (
+                                        <>
+                                          <Glyph name="check" size={14} /> Quota atteint
+                                        </>
+                                      ) : (
+                                        fmt(Math.max(0, Number(r.full_rate_limit) - q)) +
+                                        ' ' +
+                                        r.unit +
+                                        ' avant le quota'
+                                      )}
+                                    </small>
+                                  </>
+                                ) : (
+                                  <small>Sans quota hebdomadaire</small>
+                                )}
+                                {quota.pointCap && (
                                   <small className="cap-label quota-reached-label">
                                     <Glyph name="check" size={14} /> Plafond de points atteint
                                   </small>
                                 )}
-                            </article>
-                          ))}
+                              </article>
+                            )
+                          })}
                         </div>
                         {groupWeekly > 0 && <p>Bonus de groupe : +{fmt(groupWeekly)} pts</p>}
                         {bonusWeekly > 0 && <p>Activités bonus : +{fmt(bonusWeekly)} pts</p>}

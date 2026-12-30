@@ -296,5 +296,8 @@ psql -h localhost -U postgres -d challenge_test -v ON_ERROR_STOP=1 \
   -f supabase/migrations/088_activity_responsiveness.sql \
   -f tests/sql/activity-responsiveness.sql \
   -f tests/sql/daily-rank-reference.sql \
-  -f tests/sql/training-programs.sql
+  -f tests/sql/training-programs.sql \
+  -f supabase/migrations/089_quota_consistency.sql \
+  -f tests/sql/quota-consistency.sql \
+  -f tests/sql/activity-privacy-success-progress.sql
 bash tests/sql/activity-concurrency.sh

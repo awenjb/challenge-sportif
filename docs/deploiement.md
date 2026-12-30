@@ -4,7 +4,7 @@
 
 Utiliser un projet Supabase distinct pour chaque environnement (DEV et PROD). Dans le tableau de bord Supabase, ouvrir SQL Editor.
 
-- Base neuve : exécuter une fois [schema.sql](../supabase/schema.sql), puis tous les fichiers de [migrations/](../supabase/migrations/) dans l’ordre numérique, de 002 à 088 pour la V0.10.2.
+- Base neuve : exécuter une fois [schema.sql](../supabase/schema.sql), puis tous les fichiers de [migrations/](../supabase/migrations/) dans l’ordre numérique, de 002 à 089 pour la V0.10.3.
 - Base existante : vérifier la dernière migration effectivement appliquée, sauvegarder données et schéma, puis appliquer seulement les migrations manquantes dans l’ordre. Ne pas rejouer schema.sql ni une ancienne migration isolément.
 - Les migrations 039 et 077 doivent être dans leur version finale du dépôt. Ne jamais supprimer/modifier une migration déjà publiée : créer un nouveau fichier numéroté pour toute évolution.
 - Arrêter en cas d’erreur avant la migration suivante. Les fichiers contenant une transaction gèrent leur propre commit. Ne jamais exécuter les fixtures ou les tests de tests/sql/ sur DEV contenant des données importantes ou sur PROD.
@@ -12,7 +12,7 @@ Utiliser un projet Supabase distinct pour chaque environnement (DEV et PROD). Da
 Vérifier les indicateurs de compatibilité après application (SQL Editor) :
 
 ~~~sql
-select public.release_schema_version(); -- 88 pour V0.10.2
+select public.release_schema_version(); -- 89 pour V0.10.3
 select public.release_096_ready();     -- true
 ~~~
 
@@ -82,3 +82,7 @@ En cas de problème frontend, envisager un revert du commit seulement si cette v
 
 ### Test de réactivité V0.10.2
 Sur DEV migré en 088, créer un challenge avec un quota de marche de 30 km/semaine et un bonus automatique de quota atteint. Déclarer successivement deux marches de 20 km dans la même semaine, puis une course de 5 km. Vérifier que la quantité cumulée est de 40 km, que le quota n’est compté qu’une fois, que le formulaire et le détail des points restent utilisables pendant l’actualisation des bonus, et que le classement change dès sa prochaine lecture. Modifier ou supprimer une marche : le quota et les points doivent diminuer conformément au barème. Tester également une session avec le réseau ralenti et un second compte ouvert sur le classement. Consulter les logs Supabase en cas d’erreur ou de temps d’attente anormal (requêtes RPC, erreurs 57014/55P03/40P01, et limites de ressources).
+
+### Test de cohérence V0.10.3
+
+Sur DEV après la migration 089, vérifier un quota de 30 km avec les déclarations 0,2 + 25,9 + 3,9 km. Le quota doit apparaître atteint localement, dans le profil, le classement, le fil d’activité et les récompenses. Un quota ou plafond de zéro reste une limite de calcul du barème mais ne constitue pas un quota à atteindre. Tester un succès « quantité sur une seule activité » à 28 km : les 30 km cumulés ne doivent pas le valider, et sa progression doit être la plus longue activité (25,9 km). Tester une combinaison de sports, le bonus collectif de quotas et les déclarations d’un programme sur réseau ralenti. Les tests intégrés utilisent uniquement la base jetable CI.

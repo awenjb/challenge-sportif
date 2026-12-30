@@ -168,3 +168,20 @@ test('weekly aggregation matches independent date-window statistics', () => {
     )
   }
 })
+
+test('confirmed program declarations update personal progress without replacing the schedule', async () => {
+  const { applyProgramDeclaration, programStats } = await import('../src/program-utils.mjs')
+  const rows = [
+    { id: 'a', session_date: '2026-12-29', target: 20, quantity: null, is_rest: false },
+    { id: 'b', session_date: '2026-12-30', target: 10, quantity: null, is_rest: false },
+    { id: 'c', session_date: '2026-12-31', target: 5, quantity: null, is_rest: true }
+  ]
+  const after = applyProgramDeclaration(rows, 'a', 25)
+  assert.equal(rows[0].quantity, null)
+  assert.equal(after[1], rows[1])
+  assert.equal(programStats(after, '2026-12-30').adherence, 50)
+  const both = applyProgramDeclaration(after, 'b', 5)
+  assert.equal(programStats(both, '2026-12-30').adherence, 75)
+  const removed = applyProgramDeclaration(both, 'a', null)
+  assert.equal(programStats(removed, '2026-12-30').adherence, 25)
+})

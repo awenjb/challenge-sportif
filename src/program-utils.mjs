@@ -43,21 +43,33 @@ export function sessionProgress(session) {
   return Math.min(1, Math.max(0, Number(session.quantity ?? 0) / Number(session.target)))
 }
 
-export function programStats(sessions, today, start = '', end = '') {
-  const due = sessions.filter(
-    (s) =>
-      s.session_date <= today &&
-      (!start || s.session_date >= start) &&
-      (!end || s.session_date <= end) &&
-      sessionProgress(s) !== null
+// Update only a session whose write was confirmed by the server.
+export function applyProgramDeclaration(sessions, sessionId, quantity) {
+  return sessions.map((session) =>
+    session.id === sessionId ? { ...session, quantity, declared_at: null } : session
   )
-  const fractions = due.map(sessionProgress)
-  return {
-    planned: due.length,
-    completed: fractions.filter((p) => p === 1).length,
-    partial: fractions.filter((p) => p > 0 && p < 1).length,
-    adherence: due.length ? (100 * fractions.reduce((sum, p) => sum + p, 0)) / due.length : null
+}
+
+export function programStats(sessions, today, start = '', end = '') {
+  let planned = 0,
+    completed = 0,
+    partial = 0,
+    sum = 0
+  for (const s of sessions) {
+    if (
+      s.session_date > today ||
+      (start && s.session_date < start) ||
+      (end && s.session_date > end)
+    )
+      continue
+    const progress = sessionProgress(s)
+    if (progress === null) continue
+    planned++
+    if (progress === 1) completed++
+    else if (progress > 0) partial++
+    sum += progress
   }
+  return { planned, completed, partial, adherence: planned ? (100 * sum) / planned : null }
 }
 
 export function programWeeks(sessions, today) {
@@ -80,12 +92,15 @@ export function programWeeks(sessions, today) {
   })
 }
 
-export function programAchievements(sessions, today, endsOn) {
-  const stats = programStats(sessions, today)
+export function programAchievements(
+  sessions,
+  today,
+  endsOn,
+  stats = programStats(sessions, today),
+  weeks = programWeeks(sessions, today)
+) {
   const first = stats.completed > 0,
-    perfect = programWeeks(sessions, today).some(
-      (w) => w.completeWeek && w.planned && w.completed === w.planned
-    ),
+    perfect = weeks.some((w) => w.completeWeek && w.planned && w.completed === w.planned),
     regular = stats.completed >= 20,
     finish = today >= endsOn && stats.planned > 0 && stats.completed === stats.planned
   return [

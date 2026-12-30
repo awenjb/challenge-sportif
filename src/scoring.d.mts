@@ -19,6 +19,13 @@ export function rulePoints(
   }
 ): number
 
+export function quotaState(
+  quantity: number,
+  points: number,
+  rule: Parameters<typeof rulePoints>[1],
+  fraction?: number
+): { volume: boolean; pointCap: boolean; reached: boolean }
+
 export type ScoreRule = Parameters<typeof rulePoints>[1] & { id: string }
 export type ScoreActivity = { id: string; rule_id: string; activity_date: string; quantity: number }
 export function scoreBreakdown(

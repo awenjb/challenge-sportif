@@ -34,6 +34,11 @@ export function programCalendarWeeks(
 ): { week: string; end: string; sessions: ProgramSession[] }[]
 export function dateLabel(date: string, options?: Intl.DateTimeFormatOptions): string
 export function sessionProgress(session: ProgramSession): number | null
+export function applyProgramDeclaration(
+  sessions: ProgramSession[],
+  sessionId: string,
+  quantity: number | null
+): ProgramSession[]
 export function programStats(
   sessions: ProgramSession[],
   today: string,
@@ -47,7 +52,9 @@ export function programWeeks(
 export function programAchievements(
   sessions: ProgramSession[],
   today: string,
-  endsOn: string
+  endsOn: string,
+  stats?: ProgramStats,
+  weeks?: ReturnType<typeof programWeeks>
 ): { title: string; detail: string; icon: string; earned: boolean }[]
 export const programColumns: string[]
 export function sessionRow(s: ProgramSessionInput, includeId?: boolean): (string | number)[]

@@ -14,6 +14,7 @@ import {
   dateLabel,
   displayAdherence,
   sessionProgress,
+  applyProgramDeclaration,
   programStats,
   programWeeks,
   programCalendarWeeks,
@@ -40,53 +41,81 @@ export const qty = (n: number | null | undefined) => (n == null ? '—' : quanti
 
 // Discard obsolete reads on navigation and keep mutations independent of page state.
 export function useProgramData(id: string, manager = false) {
-  const [data, setData] = useState<ProgramData | null>(null)
+  const key = id + '|' + manager
+  const scope = useRef(key)
+  scope.current = key
+  const [snapshot, setSnapshot] = useState<{ key: string; data: ProgramData } | null>(null)
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(true)
   const [revision, setRevision] = useState(0)
+  const activeRead = useRef<AbortController | null>(null)
+  const data = snapshot?.key === key ? snapshot.data : null
   const refresh = useCallback(() => {
+    // Cancel a previous read immediately: it may contain data from before a
+    // declaration was committed, even if its response arrives afterwards.
+    activeRead.current?.abort()
     setLoading(true)
     setRevision((n) => n + 1)
   }, [])
   useEffect(() => {
     const controller = new AbortController()
+    activeRead.current = controller
+    const current = () => !controller.signal.aborted && scope.current === key
     setLoading(true)
     setError('')
     if (!db) {
       setError('Supabase non configuré')
       setLoading(false)
+      activeRead.current = null
       return
     }
+    let retainSnapshot = !manager // A network failure or timeout may keep confirmed data.
     void readWithTimeout(
       db.rpc(manager ? 'admin_program_read' : 'program_read', { p_challenge: id }),
       20000,
       controller.signal
     )
-      .then(({ data, error }) => {
-        if (error) throw error
-        if (!data) throw Error('Programme indisponible')
-        if (!controller.signal.aborted) setData(data as ProgramData)
+      .then(({ data, error, status }) => {
+        if (error) {
+          // A network/server outage is different from denied access. Only
+          // retain a previously authorized participant snapshot for the former.
+          retainSnapshot = !manager && (status === 0 || status >= 500)
+          throw error
+        }
+        if (!data) {
+          retainSnapshot = false
+          throw { message: 'Programme indisponible', code: 'P0002' }
+        }
+        if (current()) setSnapshot({ key, data: data as ProgramData })
       })
       .catch((e) => {
-        if (!controller.signal.aborted) {
-          setData(null)
+        if (current()) {
+          // Access errors and missing data must never leave a stale private
+          // program visible. Timeouts/network failure retain confirmed data.
+          if (!retainSnapshot) setSnapshot(null)
           setError(err(e))
         }
       })
       .finally(() => {
-        if (!controller.signal.aborted) setLoading(false)
+        if (current()) setLoading(false)
+        if (activeRead.current === controller) activeRead.current = null
       })
-    return () => controller.abort()
-  }, [id, manager, revision])
-  // Refresh after tab focus so changes and Toronto date transitions become visible.
+    return () => {
+      controller.abort()
+      if (activeRead.current === controller) activeRead.current = null
+    }
+  }, [id, manager, key, revision])
+  // Refresh only while visible, throttle rapid focus events and never restart
+  // a pending automatic read. Explicit reload and confirmed writes can abort it.
   useEffect(() => {
     let last = Date.now()
     const refreshVisible = () => {
-      if (document.visibilityState !== 'visible' || Date.now() - last < 1000) return
+      if (document.visibilityState !== 'visible' || activeRead.current || Date.now() - last < 15000)
+        return
       last = Date.now()
       refresh()
     }
-    const timer = window.setInterval(refreshVisible, 300000)
+    const timer = window.setInterval(refreshVisible, manager ? 300000 : 60000)
     window.addEventListener('focus', refreshVisible)
     document.addEventListener('visibilitychange', refreshVisible)
     return () => {
@@ -94,8 +123,24 @@ export function useProgramData(id: string, manager = false) {
       window.removeEventListener('focus', refreshVisible)
       document.removeEventListener('visibilitychange', refreshVisible)
     }
-  }, [refresh])
-  return { data, error, loading, refresh }
+  }, [refresh, manager, key])
+  const confirmActivity = (sessionId: string, quantity: number | null) => {
+    if (scope.current !== key) return
+    activeRead.current?.abort()
+    setSnapshot((previous) =>
+      previous?.key === key
+        ? {
+            key,
+            data: {
+              ...previous.data,
+              sessions: applyProgramDeclaration(previous.data.sessions, sessionId, quantity)
+            }
+          }
+        : previous
+    )
+    refresh()
+  }
+  return { data, error, loading, refresh, confirmActivity }
 }
 
 export function ProgramReadStatus({ error, retry }: { error: string; retry: () => void }) {
@@ -527,7 +572,7 @@ export default function ProgramParticipant({
     !!data &&
     s.session_date <= data.today
   const chooseActivity = (s: ProgramSession) => {
-    if (busy || read.loading) return
+    if (busy) return
     setActivityId(s.id)
     setQuantity(s.quantity == null ? '' : String(s.quantity))
     setTab('Activités')
@@ -535,7 +580,7 @@ export default function ProgramParticipant({
     setMessage('')
   }
   async function mutate(session: ProgramSession, remove = false) {
-    if (lock.current || read.loading || !canLog(session)) return
+    if (lock.current || !canLog(session)) return
     const amount = Number(quantity.replace(',', '.'))
     if (!remove && (!Number.isFinite(amount) || amount <= 0 || amount > 1000000)) {
       setError('Saisis une quantité valide.')
@@ -554,7 +599,7 @@ export default function ProgramParticipant({
       setMessage(remove ? 'Activité supprimée.' : 'Activité enregistrée.')
       setActivityId('')
       setQuantity('')
-      read.refresh()
+      read.confirmActivity(session.id, remove ? null : amount)
       onChanged()
     } catch (e) {
       setError(err(e))
@@ -570,17 +615,16 @@ export default function ProgramParticipant({
     () => (data ? programCalendarWeeks(data.sessions, event.starts_on, visibleThrough) : []),
     [data, event.starts_on, visibleThrough]
   )
-  const statistics = useMemo(
-    () =>
-      data
-        ? {
-            total: programStats(data.sessions, data.today),
-            weeks: programWeeks(data.sessions, data.today),
-            achievements: programAchievements(data.sessions, data.today, event.ends_on)
-          }
-        : null,
-    [data, event.ends_on]
-  )
+  const statistics = useMemo(() => {
+    if (!data) return null
+    const total = programStats(data.sessions, data.today)
+    const weeks = programWeeks(data.sessions, data.today)
+    return {
+      total,
+      weeks,
+      achievements: programAchievements(data.sessions, data.today, event.ends_on, total, weeks)
+    }
+  }, [data?.sessions, data?.today, event.ends_on])
   if (!data || !statistics) return <ProgramReadStatus error={read.error} retry={read.refresh} />
   const sessions = data.sessions
   const selected = sessions.find((s) => s.id === activityId)
@@ -597,7 +641,7 @@ export default function ProgramParticipant({
     onSelect: setSelectedId,
     canLog,
     onDeclare: chooseActivity,
-    activityBusy: busy || read.loading
+    activityBusy: busy
   }
   const achievements = statistics.achievements
   const currentTab = tab === 'Classements' && !data.ranking_enabled ? 'Accueil' : tab
@@ -651,6 +695,19 @@ export default function ProgramParticipant({
       {message && (
         <p className="notice" role="status">
           {message}
+        </p>
+      )}
+      {read.loading && (
+        <p className="sub" role="status">
+          Actualisation du programme et du classement…
+        </p>
+      )}
+      {read.error && (
+        <p className="admin-error" role="alert">
+          Le programme n’a pas pu être actualisé. {read.error}{' '}
+          <button type="button" className="link" onClick={read.refresh}>
+            Réessayer
+          </button>
         </p>
       )}
       {currentTab === 'Accueil' && (
@@ -764,7 +821,7 @@ export default function ProgramParticipant({
                 <select
                   required
                   value={selected && canLog(selected) ? selected.id : ''}
-                  disabled={busy || read.loading}
+                  disabled={busy}
                   onChange={(e) => {
                     const s = available.find((x) => x.id === e.target.value)
                     if (s) chooseActivity(s)
@@ -799,10 +856,12 @@ export default function ProgramParticipant({
                       onChange={(e) => setQuantity(e.target.value)}
                     />
                   </label>
-                  <button disabled={busy || read.loading}>
-                    {selected.quantity != null
-                      ? 'Enregistrer la modification'
-                      : 'Déclarer l’activité'}
+                  <button disabled={busy}>
+                    {busy
+                      ? 'Enregistrement en cours…'
+                      : selected.quantity != null
+                        ? 'Enregistrer la modification'
+                        : 'Déclarer l’activité'}
                   </button>
                 </>
               )}
@@ -829,7 +888,7 @@ export default function ProgramParticipant({
                       <button
                         type="button"
                         className="outline"
-                        disabled={busy || read.loading}
+                        disabled={busy}
                         onClick={() => chooseActivity(s)}
                       >
                         Modifier
@@ -837,7 +896,7 @@ export default function ProgramParticipant({
                       <button
                         type="button"
                         className="outline danger"
-                        disabled={busy || read.loading}
+                        disabled={busy}
                         onClick={() => {
                           if (confirm('Supprimer cette déclaration?')) void mutate(s, true)
                         }}
