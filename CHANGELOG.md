@@ -4,7 +4,7 @@ Les détails de chaque version et les anciennes procédures de déploiement sont
 
 | Version | Principales évolutions |
 | --- | --- |
-| 0.10.3 | Quotas décimaux fiables, seuils nuls non comptabilisés comme succès, progression des succès individuels et multisports corrigée, déclarations de programme réactives ; migration 089. |
+| 0.10.3 | Quotas décimaux fiables, seuils nuls non comptabilisés comme succès, progression des succès individuels et multisports corrigée, déclarations de programme réactives, préférence de confidentialité restaurée dans l’export personnel ; migration 089. |
 | 0.10.2 | Déclarations immédiatement répercutées dans l’historique, bonus en arrière-plan, classement plus réactif et cache par semaine, calcul des quotas mutualisé et verrou quotidien séparé ; migration 088. |
 | 0.10.1 | Bouton de création isolé des onglets de gestion des événements. Aucune migration supplémentaire. |
 | 0.10.0 | Événements Programme d’entraînement : calendrier commun, déclarations liées à une séance, assiduité, classement facultatif, import/export Excel, calendrier complet et visibilité hebdomadaire ; validation des limites et séparation des données classiques, corrections d’édition, exports et optimisations ; migrations 085 à 087. |

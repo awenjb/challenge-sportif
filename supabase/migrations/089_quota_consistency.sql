@@ -384,6 +384,22 @@ create or replace function event_private.decorate_feed(p_challenge uuid,p_rows j
  from entries e join scored s on s.ordinality=e.ordinality left join counts c on c.entry_id=e.item->>'id'
 $$;
 
+-- Preserve the account privacy setting when exporting program declarations.
+create or replace function public.export_my_data() returns jsonb language sql stable security definer set search_path='' as $$
+ select jsonb_build_object(
+ 'format_version',6,'exported_at',now(),
+ 'account',jsonb_build_object('id',p.id,'display_name',p.display_name,'email',u.email,'created_at',u.created_at,'last_sign_in_at',u.last_sign_in_at,'suspended',p.suspended,'activity_visibility',p.activity_visibility),
+ 'memberships',(select coalesce(jsonb_agg(jsonb_build_object('challenge_id',m.challenge_id,'challenge',c.name,'team',t.name,'custom_display_name',m.display_name,'display_name',coalesce(m.display_name,p.display_name)) order by c.starts_on,c.id),'[]'::jsonb) from public.memberships m join public.challenges c on c.id=m.challenge_id left join public.teams t on t.id=m.team_id where m.user_id=p.id),
+ 'activities',(select coalesce(jsonb_agg(jsonb_build_object('id',a.id,'challenge_id',a.challenge_id,'date',a.activity_date,'submitted_at',a.submitted_at,'sport',r.label,'unit',r.unit,'quantity',a.quantity,'declared_teammates',a.group_member_ids) order by a.activity_date,a.id),'[]'::jsonb) from public.activities a join public.rules r on r.id=a.rule_id where a.user_id=p.id),
+ 'qr_bonus_claims',(select coalesce(jsonb_agg(jsonb_build_object('challenge_id',b.challenge_id,'date',b.activity_date,'title',e.title,'points',b.points,'claimed_at',b.claimed_at) order by b.activity_date,b.id),'[]'::jsonb) from public.bonus_claims b join public.bonus_events e on e.id=b.event_id where b.user_id=p.id),
+ 'computed_bonuses',(select coalesce(jsonb_agg(to_jsonb(x) order by x.activity_date,x.challenge_id,x.title),'[]'::jsonb) from (select m.challenge_id,b.activity_date,'Bonus de groupe'::text title,b.points from public.memberships m cross join lateral public.scoped_group_bonus_days(m.challenge_id,p.id,null)b where m.user_id=p.id union all select m.challenge_id,b.activity_date,b.title,b.points from public.memberships m cross join lateral public.scoped_automatic_bonus_days(m.challenge_id,p.id,null)b where m.user_id=p.id)x),
+ 'successes',(select coalesce(jsonb_agg(to_jsonb(h)||jsonb_build_object('challenge_id',m.challenge_id) order by h.activity_date,m.challenge_id,h.id),'[]'::jsonb) from public.memberships m cross join lateral public.scoped_successes(m.challenge_id,p.id) h where m.user_id=p.id),
+ 'reactions',(select coalesce(jsonb_agg(jsonb_build_object('challenge_id',r.challenge_id,'entry_id',r.entry_id,'reaction',r.reaction) order by r.challenge_id,r.entry_id),'[]'::jsonb) from public.feed_reactions r where r.user_id=p.id),
+ 'program_activities',(select coalesce(jsonb_agg(jsonb_build_object('challenge_id',a.challenge_id,'session_id',a.session_id,'session',s.title,'date',s.session_date,'sport',s.sport,'unit',s.unit,'target',s.target,'quantity',a.quantity,'updated_at',a.updated_at) order by s.session_date,s.id),'[]'::jsonb) from public.program_activities a join public.program_sessions s on s.id=a.session_id where a.user_id=p.id),
+ 'deletion_requested_at',(select d.requested_at from public.account_deletion_requests d where d.user_id=p.id)
+ ) from public.profiles p join auth.users u on u.id=p.id where p.id=auth.uid()
+$$;
+
 -- Invalidate cached totals computed under the old zero-quota interpretation.
 delete from public.ranking_cache;
 create or replace function public.release_schema_version() returns integer language sql stable security invoker set search_path='' as $$ select 89 $$;
