@@ -787,6 +787,7 @@ function App() {
     setTeamDetails(null)
     setDashboard(null)
     setTeamPeers([])
+    setLoadedPeerKey('')
     activeViewRequest.current = null
     setIndividual([])
     setTeams([])
@@ -831,6 +832,7 @@ function App() {
     setTeamDetails(null)
     setDashboard(null)
     setTeamPeers([])
+    setLoadedPeerKey('')
     setIndividual([])
     setTeams([])
     setRefreshError('')
@@ -1531,11 +1533,22 @@ function App() {
             </div>
           </section>
         )}
-        {!flow && notice && (!notice.scope || notice.scope === noticeScope) && (
-          <p className="notice" role="status">
-            {notice.text}
-          </p>
-        )}
+        {!flow &&
+          notice &&
+          (!notice.scope || notice.scope === noticeScope) &&
+          !(
+            participantPage &&
+            tab === 'Activités' &&
+            dataReady &&
+            membership &&
+            canAdd &&
+            notice.scope === noticeScope &&
+            notice.text === 'Activité enregistrée.'
+          ) && (
+            <p className="notice" role="status">
+              {notice.text}
+            </p>
+          )}
         {ready &&
           pendingEvent &&
           !recovery &&
@@ -2176,7 +2189,7 @@ function App() {
                     <button
                       className="link"
                       disabled={loading}
-                      onClick={() => run(() => refresh(challengeId))}
+                      onClick={() => void refresh(challengeId).catch(() => {})}
                     >
                       Réessayer
                     </button>
@@ -2649,6 +2662,12 @@ function App() {
                             <Glyph name="check" size={18} />{' '}
                             {busy ? 'Enregistrement en cours…' : 'Enregistrer l’activité'}
                           </button>
+                          {notice?.scope === noticeScope &&
+                            notice.text === 'Activité enregistrée.' && (
+                              <p className="notice" role="status">
+                                {notice.text}
+                              </p>
+                            )}
                           {editingActivityId && (
                             <button
                               type="button"

@@ -119,7 +119,13 @@ begin
  perform pg_advisory_xact_lock(hashtextextended('zechallenge-daily-reference:'||p_challenge::text,0));
  select jsonb_build_object('individual',r.individual,'teams',r.teams) into result from event_private.daily_rank_reference r where r.challenge_id=p_challenge and r.reference_date=d;
  if found then return result;end if;
- members_json:=public.compute_ranking_members(p_challenge,wk);
+ -- Reuse a still-valid cache row if available, without taking its lock or writing to it.
+ select c.members into members_json from public.ranking_cache c
+ left join public.ranking_revisions r on r.challenge_id=c.challenge_id
+ where c.challenge_id=p_challenge and c.week_start=wk and c.revision=coalesce(r.revision,0)
+ and c.computed_at>clock_timestamp()-interval '30 minutes'
+ and (c.computed_at at time zone 'America/Toronto')::date=d;
+ if not found then members_json:=public.compute_ranking_members(p_challenge,wk);end if;
  with members as (
   select * from jsonb_to_recordset(members_json) m(id uuid,team_id uuid,points numeric,weekly_points numeric)
  ), individuals as (

@@ -11,17 +11,22 @@ insert into public.memberships(challenge_id,user_id) values ('$cid','00000000-00
 update public.challenges set status='published' where id='$cid';
 SQL
 # Hold both the old lock (to catch regressions) and the current lock key.
-PGAPPNAME=activity_cache_lock_ci psql_ci -q <<SQL &
+fifo_dir=$(mktemp -d)
+mkfifo "$fifo_dir/lock.sql"
+# Open the FIFO for reading and writing before starting psql, so neither open blocks.
+exec 3<>"$fifo_dir/lock.sql"
+PGAPPNAME=activity_cache_lock_ci psql_ci -q <"$fifo_dir/lock.sql" 3>&- &
+lock_pid=$!
+cat >&3 <<SQL
 begin;
 select pg_advisory_xact_lock(hashtextextended('zechallenge-ranking:$cid',0));
 select pg_advisory_xact_lock(hashtextextended('zechallenge-ranking:$cid:'||date_trunc('week',(now() at time zone 'America/Toronto'))::date::text,0));
-select pg_sleep(30);
-rollback;
 SQL
-lock_pid=$!
 cleanup() {
-  psql_ci -qAtc "select pg_terminate_backend(pid) from pg_stat_activity where application_name='activity_cache_lock_ci'" >/dev/null || true
+  printf 'rollback;\n\\q\n' >&3 || true
+  exec 3>&-
   wait "$lock_pid" 2>/dev/null || true
+  rm -rf "$fifo_dir"
 }
 trap cleanup EXIT
 for i in {1..50}; do
@@ -32,6 +37,7 @@ done
 [[ "$locks" == 2 ]]
 psql_ci <<SQL
 begin;
+\timing on
 set local lock_timeout='750ms';
 set local statement_timeout='15s';
 set local role authenticated;
@@ -54,4 +60,5 @@ end\$\$;
 rollback;
 SQL
 # No production data. This fixture is in the disposable CI database.
+psql_ci -c "delete from public.activities where challenge_id='$cid'"
 psql_ci -c "delete from public.challenges where id='$cid'"
