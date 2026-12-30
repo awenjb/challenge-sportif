@@ -78,10 +78,45 @@ test('first scheduled tick refreshes after five minutes even if the response too
 })
 
 test('rankings stay fresh while overview, management and finished editions poll less', () => {
-  assert.equal(screenRefreshInterval('Classements'), 300000)
-  assert.equal(screenRefreshInterval('Accueil'), 600000)
-  assert.equal(screenRefreshInterval('Équipe'), 600000)
+  assert.equal(screenRefreshInterval('Classements'), 60000)
+  assert.equal(screenRefreshInterval('Accueil'), 120000)
+  assert.equal(screenRefreshInterval('Équipe'), 120000)
   assert.equal(screenRefreshInterval('Administration'), 300000)
   for (const s of ['Accueil', 'Équipe', 'Classements', 'Timeline'])
     assert.equal(screenRefreshInterval(s, true), 1800000)
+})
+
+test('focus can refresh sooner without duplicating requests', async () => {
+  const document = new EventTarget()
+  document.visibilityState = 'visible'
+  const window = new EventTarget()
+  window.setInterval = () => 1
+  window.clearInterval = () => {}
+  const originalNow = Date.now
+  let now = 0
+  Date.now = () => now
+  let calls = 0
+  let stop
+  try {
+    stop = startVisibleRefresh({
+      document,
+      window,
+      interval: 60000,
+      focusInterval: 15000,
+      refresh: async () => {
+        calls++
+      }
+    })
+    await Promise.resolve()
+    now = 14000
+    window.dispatchEvent(new Event('focus'))
+    assert.equal(calls, 1)
+    now = 15000
+    window.dispatchEvent(new Event('focus'))
+    document.dispatchEvent(new Event('visibilitychange'))
+    assert.equal(calls, 2)
+  } finally {
+    stop?.()
+    Date.now = originalNow
+  }
 })

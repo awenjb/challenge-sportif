@@ -292,4 +292,9 @@ psql -h localhost -U postgres -d challenge_test -v ON_ERROR_STOP=1 \
   -f tests/sql/program-week-visibility.sql \
   -f supabase/migrations/087_program_release_hardening.sql \
   -f tests/sql/training-programs.sql \
-  -f tests/sql/program-release-hardening.sql
+  -f tests/sql/program-release-hardening.sql \
+  -f supabase/migrations/088_activity_responsiveness.sql \
+  -f tests/sql/activity-responsiveness.sql \
+  -f tests/sql/daily-rank-reference.sql \
+  -f tests/sql/training-programs.sql
+bash tests/sql/activity-concurrency.sh
