@@ -25,6 +25,7 @@ import { db, redirectTo, initialAuthCallback } from './supabase'
 import { authRedirect, callbackOutcome, clearAuthCallback } from './auth-flow.mjs'
 import { onboardingScreen } from './onboarding-screen.mjs'
 import { scoreBreakdown, weekStart } from './scoring.mjs'
+import { applyActivityChange } from './activity-history.mjs'
 import { fetchAllRows } from './pagination.mjs'
 import { readWithTimeout } from './read-timeout.mjs'
 import { startVisibleRefresh, screenRefreshInterval } from './visible-refresh.mjs'
@@ -216,6 +217,11 @@ function App() {
   const [loading, setLoading] = useState(false)
   const [refreshError, setRefreshError] = useState('')
   const [dataRevision, setDataRevision] = useState(0)
+  // Les écritures d'activités confirmées ne rendent pas le contexte personnel caduc.
+  const [activityRevision, setActivityRevision] = useState(0)
+  const [bonusLoading, setBonusLoading] = useState(false)
+  const [bonusError, setBonusError] = useState('')
+  const [loadedPeerKey, setLoadedPeerKey] = useState('')
   const [dataError, setDataError] = useState('')
   const [loadedViewKey, setLoadedViewKey] = useState('')
   const scope = useRef('')
@@ -270,7 +276,9 @@ function App() {
     '|' +
     participantPage +
     '|' +
-    dataRevision
+    dataRevision +
+    '|' +
+    (tab === 'Activités' ? '' : activityRevision)
   viewScope.current = viewKey
   const activeViewRequest = useRef<{ key: string; promise: Promise<void> } | null>(null)
   const finished =
@@ -292,6 +300,7 @@ function App() {
   const canAdd = canEdit && !!challenge && challenge.starts_on <= today()
   const dataReady = participantPage && loadedContextKey === key
   const viewReady = loadedViewKey === viewKey
+  const peersReady = loadedPeerKey === viewKey
   const restrictedPreview = !enrolled
   useEffect(() => {
     if (!enrolled && tab !== 'Accueil') setTab('Accueil')
@@ -347,7 +356,7 @@ function App() {
     )
     return () => window.clearTimeout(timer)
   }, [notice, noticeScope])
-  const participantBusy = busy || loading || !dataReady
+  const participantBusy = busy || !dataReady
   const reportError = (e: unknown) => {
     if (userScope.current === (session?.user.id ?? ''))
       showMessage(
@@ -595,14 +604,20 @@ function App() {
               )
           }
         } else if (tab === 'Activités') {
-          const [awards, peers] = await Promise.all([
-            read(db!.rpc('my_activity_bonus_awards', { p_challenge: id })),
-            read(db!.rpc('my_team_peers', { p_challenge: id }))
+          // La sélection des coéquipiers ne doit pas attendre le calcul des récompenses.
+          const results = await Promise.allSettled([
+            read(db!.rpc('my_activity_bonus_awards', { p_challenge: id })).then((awards) => {
+              if (current()) setActivityAwards(unwrapResult(awards) as ActivityBonusAward[])
+            }),
+            read(db!.rpc('my_team_peers', { p_challenge: id })).then((peers) => {
+              if (current()) {
+                setTeamPeers(unwrapResult(peers) as Peer[])
+                setLoadedPeerKey(viewKey)
+              }
+            })
           ])
-          if (current()) {
-            setActivityAwards(unwrapResult(awards) as ActivityBonusAward[])
-            setTeamPeers(unwrapResult(peers) as Peer[])
-          }
+          const failed = results.find((result) => result.status === 'rejected')
+          if (failed?.status === 'rejected') throw failed.reason
         } else if (tab === 'Barèmes') {
           const [offers, collective] = await Promise.all([
             read(db!.rpc('qr_bonus_catalog', { p_challenge: id })),
@@ -642,7 +657,7 @@ function App() {
   // Membership/team are common; personal history is not needed for rankings,
   // team or profile. Changing the selected week never reloads all activities.
   // Charger les informations nécessaires à l’onglet, sans requêtes inutiles.
-  async function refresh(id: string, refreshView = true) {
+  async function refresh(id: string, refreshView = true, bonusesOnly = false) {
     if (!db || !session || !id || !participantPage || scope.current !== key) return
     baseRead.current?.abort()
     const controller = new AbortController()
@@ -652,80 +667,88 @@ function App() {
     const seq = ++request.current
     const current = () =>
       !controller.signal.aborted && scope.current === key && request.current === seq
-    setLoading(true)
-    setDataError('')
+    if (!bonusesOnly) {
+      setLoading(true)
+      setDataError('')
+    }
+    const personal = loadMode === 'personal'
+    setBonusLoading(loadMode !== 'basic')
+    setBonusError('')
     try {
-      const context = unwrapResult(
-        await read(db.rpc('my_edition_context', { p_challenge: id }))
-      ) as {
-        member: Member
-        team: Team | null
-      } | null
-      if (!current()) return
-      const member = context?.member ?? null
-      const team = context?.team ?? null
-      let sports: Rule[] = []
-      let history: Activity[] = []
-      let bonusHistory: BonusActivity[] = []
-      let autoRules: AutomaticBonusRule[] = []
-
-      if ((loadMode === 'rules' && !restrictedPreview) || (loadMode === 'personal' && member)) {
-        const [rr, ab] = await Promise.all([
-          read(db.from('rules').select('*').eq('challenge_id', id).order('sort_order')),
+      let member = membership
+      if (!bonusesOnly) {
+        // Les lectures indépendantes partent ensemble. L'accès reste contrôlé par RLS.
+        const [context, rr, aa] = await Promise.all([
+          read(db.rpc('my_edition_context', { p_challenge: id })),
+          loadMode !== 'basic'
+            ? read(db.from('rules').select('*').eq('challenge_id', id).order('sort_order'))
+            : Promise.resolve({ data: [], error: null }),
+          personal
+            ? fetchAllRows(
+                (from, to) =>
+                  read(
+                    db!
+                      .from('activities')
+                      .select('id,rule_id,activity_date,quantity,group_member_ids')
+                      .eq('challenge_id', id)
+                      .eq('user_id', session.user.id)
+                      .order('activity_date', { ascending: false })
+                      .order('id')
+                      .range(from, to)
+                  ),
+                250,
+                current
+              )
+            : Promise.resolve({ data: [], error: null })
+        ])
+        if (!current()) return
+        const data = unwrapResult(context) as { member: Member; team: Team | null } | null
+        member = data?.member ?? null
+        const sports = orderSports(unwrapResult(rr) as Rule[])
+        const history = unwrapResult(aa) as Activity[]
+        setMembership(member)
+        setTeam(data?.team ?? null)
+        setRules(sports)
+        setRuleId((old) => (sports.some((rule) => rule.id === old) ? old : (sports[0]?.id ?? '')))
+        setActivities(history)
+        setBonusActivities([])
+        setAutomaticRules([])
+        setLoadedContextKey(key)
+        setLoading(false)
+      }
+      // Les données secondaires peuvent être lentes ou indisponibles sans empêcher une déclaration.
+      if ((personal && member) || loadMode === 'rules') {
+        const results = await Promise.allSettled([
           read(
             db.rpc('automatic_bonus_rules', {
               p_challenge: id,
-              p_include_earned: loadMode === 'personal'
+              p_include_earned: personal
             })
-          )
+          ).then((result) => {
+            if (current()) setAutomaticRules(unwrapResult(result) as AutomaticBonusRule[])
+          }),
+          personal
+            ? fetchAllRows(
+                (from, to) =>
+                  read(
+                    db!
+                      .rpc('my_bonus_activities', { p_challenge: id })
+                      .order('activity_date', { ascending: false })
+                      .order('id')
+                      .range(from, to)
+                  ),
+                250,
+                current
+              ).then((result) => {
+                if (current()) setBonusActivities(unwrapResult(result) as BonusActivity[])
+              })
+            : Promise.resolve()
         ])
-        sports = orderSports(unwrapResult(rr) as Rule[])
-        autoRules = unwrapResult(ab) as AutomaticBonusRule[]
+        if (!current()) return
+        if (results.some((result) => result.status === 'rejected'))
+          setBonusError('Les bonus n’ont pas tous pu être actualisés.')
       }
-      if (!current()) return
-      if (loadMode === 'personal' && member) {
-        const [aa, bb] = await Promise.all([
-          fetchAllRows(
-            (from, to) =>
-              read(
-                db!
-                  .from('activities')
-                  .select('id,rule_id,activity_date,quantity,group_member_ids')
-                  .eq('challenge_id', id)
-                  .eq('user_id', session.user.id)
-                  .order('activity_date', { ascending: false })
-                  .order('id')
-                  .range(from, to)
-              ),
-            250,
-            current
-          ),
-          fetchAllRows(
-            (from, to) =>
-              read(
-                db!
-                  .rpc('my_bonus_activities', { p_challenge: id })
-                  .order('activity_date', { ascending: false })
-                  .order('id')
-                  .range(from, to)
-              ),
-            250,
-            current
-          )
-        ])
-        history = unwrapResult(aa) as Activity[]
-        bonusHistory = unwrapResult(bb) as BonusActivity[]
-      }
-      if (!current()) return
-      setMembership(member)
-      setTeam(team)
-      setRules(sports)
-      setRuleId((old) => (sports.some((rule) => rule.id === old) ? old : (sports[0]?.id ?? '')))
-      setActivities(history)
-      setBonusActivities(bonusHistory)
-      setAutomaticRules(autoRules)
-      setLoadedContextKey(key)
-      if (refreshView) await refreshRankings(id, true)
+      if (refreshView && current()) await refreshRankings(id, true)
     } catch (e) {
       if (!current()) return
       setDataError(
@@ -737,7 +760,10 @@ function App() {
       )
       throw e
     } finally {
-      if (current()) setLoading(false)
+      if (current()) {
+        setLoading(false)
+        setBonusLoading(false)
+      }
       controller.abort()
       if (baseRead.current === controller) baseRead.current = null
     }
@@ -818,12 +844,14 @@ function App() {
       setLoading(false)
       return
     }
-    void refresh(challengeId, false).catch(() => {})
+    // Une écriture locale confirmée est déjà dans l'historique : seuls les bonus
+    // dépendant du serveur sont à relire. Un changement de contexte recharge tout.
+    void refresh(challengeId, false, dataReady && loadMode === 'personal').catch(() => {})
     return () => {
       baseRead.current?.abort()
       baseRead.current = null
     }
-  }, [key, participantPage])
+  }, [key, participantPage, activityRevision])
 
   useEffect(() => {
     ++rankRequest.current
@@ -841,7 +869,7 @@ function App() {
     }
     if (tab === 'Activités') {
       setActivityAwards([])
-      setTeamPeers([])
+      if (!peersReady) setTeamPeers([])
     }
     if (tab === 'Barèmes') {
       setQrOffers([])
@@ -852,6 +880,7 @@ function App() {
         document,
         window,
         interval: screenRefreshInterval(tab, finished),
+        focusInterval: finished ? screenRefreshInterval(tab, true) : 15000,
         refresh: () => refreshRankings(challengeId)
       })
       return () => {
@@ -867,7 +896,7 @@ function App() {
       viewRead.current = null
       activeViewRequest.current = null
     }
-  }, [viewKey, participantPage, finished])
+  }, [viewKey, participantPage, finished, activityRevision])
   // Parcours Auth : connexion, création du compte et récupération de mot de passe.
   async function auth(e: React.FormEvent) {
     e.preventDefault()
@@ -923,7 +952,7 @@ function App() {
   const bonusPoints = Number(challenge?.group_bonus_points ?? 0),
     bonusMin = Number(challenge?.group_bonus_min_members ?? 3),
     bonusLimit = Number(challenge?.group_bonus_weekly_limit ?? 1)
-  const peers = viewReady ? teamPeers : []
+  const peers = peersReady ? teamPeers : []
   const bonusTotal = useMemo(
     () => bonusActivities.reduce((s, b) => s + Number(b.points), 0),
     [bonusActivities]
@@ -1055,7 +1084,7 @@ function App() {
   const groupValid =
     groupIds.length <= 50 &&
     groupIds.every(
-      (id) => originalGroupIds.includes(id) || (viewReady && peers.some((p) => p.id === id))
+      (id) => originalGroupIds.includes(id) || (peersReady && peers.some((p) => p.id === id))
     )
   const openProfile = (id: string) => {
     setProfileId(id)
@@ -1207,7 +1236,27 @@ function App() {
         setDataRevision((v) => v + 1)
       }
     })
-  // Envoyer la déclaration, puis recharger les informations validées par la base.
+  // Intégrer uniquement la ligne réellement confirmée par le serveur.
+  // Une lecture ancienne ne peut pas écraser ce résultat ni bloquer la prochaine saisie.
+  const activityCommitted = (id: string, row: Activity | null, message: string) => {
+    if (userScope.current !== session?.user.id) return
+    if (scope.current === key) {
+      baseRead.current?.abort()
+      ++request.current
+      setActivities((old) => applyActivityChange(old, id, row))
+      setBonusLoading(true)
+      if (!row && id === editingActivityId) {
+        setEditingActivityId('')
+        setActivityQuantity('')
+        clearGroup()
+      }
+    } else {
+      setDataRevision((v) => v + 1)
+    }
+    if (currentNoticeScope.current === noticeScope) showSuccess(message)
+    setActivityRevision((v) => v + 1)
+  }
+
   async function save(e: React.FormEvent) {
     e.preventDefault()
     if (
@@ -1223,7 +1272,7 @@ function App() {
       !activeRule
     )
       return
-    await mutate(async () => {
+    await run(async () => {
       const data = {
         challenge_id: challengeId,
         user_id: session.user.id,
@@ -1232,7 +1281,8 @@ function App() {
         quantity: Number(activityQuantity),
         group_member_ids: groupIds
       }
-      unwrapResult(
+      const fields = 'id,rule_id,activity_date,quantity,group_member_ids'
+      const row = unwrapResult(
         editingActivityId
           ? await db!
               .from('activities')
@@ -1240,14 +1290,33 @@ function App() {
               .eq('id', editingActivityId)
               .eq('challenge_id', challengeId)
               .eq('user_id', session.user.id)
-              .select('id')
+              .select(fields)
               .single()
-          : await db!.from('activities').insert(data).select('id').single()
+          : await db!.from('activities').insert(data).select(fields).single()
+      ) as Activity
+      activityCommitted(row.id, row, 'Activité enregistrée.')
+      if (scope.current === key) {
+        setEditingActivityId('')
+        setActivityQuantity('')
+        clearGroup()
+      }
+    })
+  }
+  async function deleteActivity(id: string) {
+    if (!db || !session || participantBusy || !canEdit) return
+    await run(async () => {
+      unwrapResult(
+        await db!
+          .from('activities')
+          .delete()
+          .eq('id', id)
+          .eq('challenge_id', challengeId)
+          .eq('user_id', session.user.id)
+          .select('id')
+          .single()
       )
-      setEditingActivityId('')
-      setActivityQuantity('')
-      clearGroup()
-    }, 'Activité enregistrée.')
+      activityCommitted(id, null, 'Activité supprimée.')
+    })
   }
   useEffect(() => {
     setHistoryLimit(10)
@@ -2422,13 +2491,18 @@ function App() {
                 )}
                 {tab === 'Activités' && dataReady && (
                   <>
+                    {dataError && (
+                      <p role="alert" className="admin-error">
+                        L’historique n’a pas pu être actualisé. {dataError}
+                      </p>
+                    )}
                     {refreshError && (
                       <p role="alert" className="admin-error">
                         {refreshError}{' '}
                         <button
                           type="button"
                           className="link"
-                          onClick={() => run(() => refreshRankings(challengeId, true))}
+                          onClick={() => void refreshRankings(challengeId, true).catch(() => {})}
                         >
                           Réessayer
                         </button>
@@ -2440,7 +2514,7 @@ function App() {
                         {editingActivityId ? 'Modifier une activité' : 'Ajouter une activité'}
                       </h2>
                       {dataReady && membership && (editingActivityId ? canEdit : canAdd) ? (
-                        <form onSubmit={save}>
+                        <form onSubmit={save} aria-busy={busy}>
                           <div className="fields">
                             <label>
                               <span className="sport-name">
@@ -2448,6 +2522,7 @@ function App() {
                               </span>
                               <select
                                 required
+                                disabled={busy}
                                 value={ruleId}
                                 onChange={(e) => setRuleId(e.target.value)}
                               >
@@ -2463,6 +2538,7 @@ function App() {
                               <input
                                 type="date"
                                 required
+                                disabled={busy}
                                 min={challenge.starts_on}
                                 max={today() < challenge.ends_on ? today() : challenge.ends_on}
                                 value={activityDate}
@@ -2477,6 +2553,7 @@ function App() {
                                 max="1000000"
                                 step="any"
                                 required
+                                disabled={busy}
                                 value={activityQuantity}
                                 onChange={(e) => setActivityQuantity(e.target.value)}
                               />
@@ -2492,13 +2569,15 @@ function App() {
                             <fieldset className="group-field">
                               <legend>Activité en groupe</legend>
                               <div className="group-peers">
-                                {!viewReady && <p className="sub">Chargement des coéquipiers…</p>}
+                                {!peersReady && <p className="sub">Chargement des coéquipiers…</p>}
                                 {peers.map((p) => (
                                   <label key={p.id} className="check-label">
                                     <input
                                       type="checkbox"
                                       checked={groupIds.includes(p.id)}
-                                      disabled={!groupIds.includes(p.id) && groupIds.length >= 50}
+                                      disabled={
+                                        busy || (!groupIds.includes(p.id) && groupIds.length >= 50)
+                                      }
                                       onChange={(e) =>
                                         setGroupIds((old) =>
                                           e.target.checked
@@ -2515,6 +2594,7 @@ function App() {
                                     <input
                                       type="checkbox"
                                       checked
+                                      disabled={busy}
                                       onChange={() =>
                                         setGroupIds((old) => old.filter((x) => x !== id))
                                       }
@@ -2522,7 +2602,7 @@ function App() {
                                     Ancien coéquipier {i + 1}
                                   </label>
                                 ))}
-                                {viewReady && !peers.length && !historicalPeers.length && (
+                                {peersReady && !peers.length && !historicalPeers.length && (
                                   <p className="sub">Aucun autre coéquipier disponible.</p>
                                 )}
                               </div>
@@ -2545,6 +2625,7 @@ function App() {
                                   : 'Points supplémentaires'}
                                  : {preview.delta > 0 ? '+' : ''}
                                 {fmt(preview.delta)} pts
+                                {bonusLoading || bonusError ? ' (estimation)' : ''}
                               </strong>
                               {automaticRules.some(
                                 (r) => r.enabled && r.criterion === 'team_points'
@@ -2565,12 +2646,14 @@ function App() {
                               !groupValid
                             }
                           >
-                            <Glyph name="check" size={18} /> Enregistrer l’activité
+                            <Glyph name="check" size={18} />{' '}
+                            {busy ? 'Enregistrement en cours…' : 'Enregistrer l’activité'}
                           </button>
                           {editingActivityId && (
                             <button
                               type="button"
                               className="outline"
+                              disabled={busy}
                               onClick={() => {
                                 setEditingActivityId('')
                                 setActivityQuantity('')
@@ -2679,6 +2762,23 @@ function App() {
                           Total :{' '}
                           <strong>{fmt(activityWeekly + bonusWeekly + automaticWeekly)} pts</strong>
                         </p>
+                        {bonusLoading && (
+                          <p className="sub" role="status">
+                            Actualisation des bonus… Le détail des activités est à jour.
+                          </p>
+                        )}
+                        {bonusError && (
+                          <p className="admin-error" role="alert">
+                            {bonusError} Le total peut être provisoire.{' '}
+                            <button
+                              type="button"
+                              className="link"
+                              onClick={() => void refresh(challengeId, false, true).catch(() => {})}
+                            >
+                              Réessayer
+                            </button>
+                          </p>
+                        )}
                       </section>
                     )}
                     <section>
@@ -2692,6 +2792,14 @@ function App() {
                         <span className="count-chip">
                           {activities.length + bonusActivities.length}
                         </span>
+                        <button
+                          type="button"
+                          className="link"
+                          disabled={busy || loading}
+                          onClick={() => void refresh(challengeId).catch(() => {})}
+                        >
+                          Actualiser
+                        </button>
                       </div>
                       {activities.length > 0 && (
                         <div className="history-filters">
@@ -2796,20 +2904,7 @@ function App() {
                                           disabled={participantBusy}
                                           onClick={() => {
                                             if (confirm('Supprimer cette activité?'))
-                                              mutate(
-                                                async () =>
-                                                  unwrapResult(
-                                                    await db!
-                                                      .from('activities')
-                                                      .delete()
-                                                      .eq('id', a.id)
-                                                      .eq('challenge_id', challengeId)
-                                                      .eq('user_id', session.user.id)
-                                                      .select('id')
-                                                      .single()
-                                                  ),
-                                                'Activité supprimée.'
-                                              )
+                                              void deleteActivity(a.id)
                                           }}
                                         >
                                           Supprimer
@@ -3244,6 +3339,23 @@ function App() {
                       Les semaines commencent le lundi. Les points sont calculés selon les barèmes
                       configurés pour cette édition.
                     </p>
+                    {bonusLoading && (
+                      <p className="sub" role="status">
+                        Chargement des bonus…
+                      </p>
+                    )}
+                    {bonusError && (
+                      <p className="admin-error" role="alert">
+                        {bonusError}{' '}
+                        <button
+                          type="button"
+                          className="link"
+                          onClick={() => void refresh(challengeId, false, true).catch(() => {})}
+                        >
+                          Réessayer
+                        </button>
+                      </p>
+                    )}
                     <BonusCatalog
                       automatic={automaticRules}
                       collective={viewReady ? collectiveOffers : []}
