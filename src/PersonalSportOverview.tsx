@@ -88,14 +88,27 @@ function EventHistory({ events, open }: { events: SportEvent[]; open: (id: strin
   )
 }
 
-function Volumes({ rows, kind }: { rows: SportVolume[]; kind: 'challenge' | 'program' }) {
+function Volumes({
+  rows,
+  kind
+}: {
+  rows: SportVolume[]
+  kind: 'challenge' | 'program' | 'shared'
+}) {
   const [limit, setLimit] = useState(8)
   const volumes = rows.filter((s) => s.kind === kind)
   return (
     <div className="sport-overview-volume">
       <h3>
-        <Glyph name={kind === 'challenge' ? 'trophy' : 'calendar'} size={18} />
-        {kind === 'challenge' ? 'Challenges' : 'Programmes'}
+        <Glyph
+          name={kind === 'challenge' ? 'trophy' : kind === 'program' ? 'calendar' : 'activity'}
+          size={18}
+        />
+        {kind === 'challenge'
+          ? 'Challenges'
+          : kind === 'program'
+            ? 'Programmes'
+            : 'Activités partagées'}
       </h3>
       {volumes.length ? (
         <ul className="sport-overview-list">
@@ -129,7 +142,7 @@ function Volumes({ rows, kind }: { rows: SportVolume[]; kind: 'challenge' | 'pro
 function OverviewContent({ data, onOpen }: { data: SportOverview; onOpen: (id: string) => void }) {
   const [year, setYear] = useState('')
   const { totals, volumes, months } = useMemo(() => overviewPeriod(data, year), [data, year])
-  const max = Math.max(1, ...months.map((m) => m.activities + m.declarations))
+  const max = Math.max(1, ...months.map((m) => m.activities + m.declarations + (m.shared ?? 0)))
   const years = overviewYears(data)
   return (
     <>
@@ -149,8 +162,16 @@ function OverviewContent({ data, onOpen }: { data: SportOverview; onOpen: (id: s
       </div>
       <div className="sport-overview-metrics">
         {[
-          { label: 'Activités en challenge', value: fmt(totals.activities), icon: 'activity' },
-          { label: 'Séances déclarées', value: fmt(totals.declarations), icon: 'calendar' },
+          {
+            label: 'Activités',
+            value: fmt(totals.activities + totals.declarations + totals.shared),
+            icon: 'activity'
+          },
+          {
+            label: 'Séances déclarées',
+            value: fmt(totals.completed + totals.partial),
+            icon: 'calendar'
+          },
           { label: 'Jours actifs', value: fmt(totals.active_days), icon: 'check' },
           { label: 'Succès en challenge', value: fmt(totals.successes), icon: 'trophy' }
         ].map((m) => (
@@ -174,7 +195,7 @@ function OverviewContent({ data, onOpen }: { data: SportOverview; onOpen: (id: s
                   dateLabel(m.month, { month: 'long', year: 'numeric' }) +
                   (m.future
                     ? ' : à venir'
-                    : ': ' + m.activities + ' activités, ' + m.declarations + ' séances')
+                    : ': ' + (m.activities + m.declarations + (m.shared ?? 0)) + ' activités')
                 return (
                   <div
                     className={'sport-overview-bar-item' + (m.future ? ' future' : '')}
@@ -184,11 +205,17 @@ function OverviewContent({ data, onOpen }: { data: SportOverview; onOpen: (id: s
                     title={title}
                   >
                     <div className="sport-overview-bar-space">
-                      {!m.future && <small>{m.activities + m.declarations || '–'}</small>}
+                      {!m.future && (
+                        <small>{m.activities + m.declarations + (m.shared ?? 0) || '–'}</small>
+                      )}
                       <div
                         className="sport-overview-bar"
-                        style={{ height: ((m.activities + m.declarations) / max) * 100 + '%' }}
+                        style={{
+                          height:
+                            ((m.activities + m.declarations + (m.shared ?? 0)) / max) * 100 + '%'
+                        }}
                       >
+                        <div style={{ flex: m.shared ?? 0 }} className="shared-bar" />
                         <div style={{ flex: m.declarations }} className="program-bar" />
                         <div style={{ flex: m.activities }} className="challenge-bar" />
                       </div>
@@ -208,9 +235,15 @@ function OverviewContent({ data, onOpen }: { data: SportOverview; onOpen: (id: s
               <i className="program-bar" />
               Programmes
             </span>
+            {months.some((m) => m.shared > 0) && (
+              <span>
+                <i className="shared-bar" />
+                Partagées
+              </span>
+            )}
           </div>
           <p className="sub">
-            Si tu déclares une activité dans deux événements, elle compte deux fois.
+            Une activité ajoutée à plusieurs événements compte une seule fois ici.
           </p>
         </section>
         <section className="sport-overview-adherence">
@@ -262,6 +295,9 @@ function OverviewContent({ data, onOpen }: { data: SportOverview; onOpen: (id: s
         <div className="sport-overview-volume-grid">
           <Volumes rows={volumes} kind="challenge" key={'challenge' + year} />
           <Volumes rows={volumes} kind="program" key={'program' + year} />
+          {volumes.some((v) => v.kind === 'shared') && (
+            <Volumes rows={volumes} kind="shared" key={'shared' + year} />
+          )}
         </div>
       </section>
       {data.recent_successes.length > 0 && (

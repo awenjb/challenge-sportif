@@ -4,6 +4,7 @@ Les détails de chaque version et les anciennes procédures de déploiement sont
 
 | Version | Principales évolutions |
 | --- | --- |
+| 0.11.2 | Déclaration d’une activité dans plusieurs événements compatibles, choix facultatif des séances, bilan sans doublons pour les nouvelles déclarations liées ; migration 091. |
 | 0.11.1 | Textes du bilan personnel simplifiés et plus naturels. Aucune migration supplémentaire. |
 | 0.11.0 | Bilan sportif personnel privé, historique multi-événement, statistiques annuelles, volumes par sport et assiduité aux programmes ; migration 090. |
 | 0.10.3 | Quotas décimaux fiables, seuils nuls non comptabilisés comme succès, progression des succès individuels et multisports corrigée, déclarations de programme réactives, préférence de confidentialité restaurée dans l’export personnel ; migration 089. |

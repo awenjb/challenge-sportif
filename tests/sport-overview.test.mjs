@@ -92,3 +92,24 @@ test('empty period has no adherence; incomplete sessions never round to 100%', (
   assert.equal(adherence({ planned: 10, completed: 9, earned: 9.9999 }), 99.99)
   assert.equal(adherence({ planned: 10, completed: 10, earned: 10 }), 100)
 })
+test('a shared workout has one count and one physical volume', () => {
+  const shared = {
+    ...data,
+    months: [month('2027-01-01', { activities: 1, declarations: 1, shared: 1 })],
+    sports: [
+      {
+        month: '2027-01-01',
+        kind: 'shared',
+        sport: 'Course',
+        unit: 'km',
+        declarations: 1,
+        quantity: 20
+      }
+    ]
+  }
+  const { totals, volumes, months } = overviewPeriod(shared, '2027')
+  assert.equal(totals.activities + totals.declarations + totals.shared, 3)
+  assert.equal(volumes[0].quantity, 20)
+  assert.equal(volumes[0].declarations, 1)
+  assert.equal(months[0].shared, 1)
+})

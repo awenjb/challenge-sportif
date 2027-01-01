@@ -1,6 +1,7 @@
 export type SportTotals = {
   activities: number
   declarations: number
+  shared: number
   active_days: number
   planned: number
   completed: number
@@ -10,7 +11,7 @@ export type SportTotals = {
 }
 export type SportMonth = SportTotals & { month: string }
 export type SportVolume = {
-  kind: 'challenge' | 'program'
+  kind: 'challenge' | 'program' | 'shared'
   sport: string
   unit: string
   declarations: number

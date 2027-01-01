@@ -16,6 +16,7 @@ export function overviewYears(data) {
 const blank = () => ({
   activities: 0,
   declarations: 0,
+  shared: 0,
   active_days: 0,
   planned: 0,
   completed: 0,
@@ -29,7 +30,7 @@ export function overviewPeriod(data, year = '') {
   const rows = data.months.filter(match)
   const totals = blank()
   for (const row of rows) {
-    for (const key of Object.keys(totals)) totals[key] += Number(row[key])
+    for (const key of Object.keys(totals)) totals[key] += Number(row[key] ?? 0)
   }
   const sports = new Map()
   for (const row of data.sports.filter(match)) {

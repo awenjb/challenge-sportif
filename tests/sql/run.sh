@@ -301,5 +301,7 @@ psql -h localhost -U postgres -d challenge_test -v ON_ERROR_STOP=1 \
   -f tests/sql/quota-consistency.sql \
   -f tests/sql/activity-privacy-success-progress.sql \
   -f supabase/migrations/090_personal_sport_overview.sql \
-  -f tests/sql/personal-sport-overview.sql
+  -f tests/sql/personal-sport-overview.sql \
+  -f supabase/migrations/091_multi_event_declarations.sql \
+  -f tests/sql/multi-event-declarations.sql
 bash tests/sql/activity-concurrency.sh

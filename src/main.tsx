@@ -26,6 +26,8 @@ import { authRedirect, callbackOutcome, clearAuthCallback } from './auth-flow.mj
 import { onboardingScreen } from './onboarding-screen.mjs'
 import { scoreBreakdown, weekStart, quotaState } from './scoring.mjs'
 import { applyActivityChange } from './activity-history.mjs'
+import { DeclarationTargets, useDeclarationTargets } from './DeclarationTargets'
+import { otherActiveEvents } from './declaration-targets.mjs'
 import { fetchAllRows } from './pagination.mjs'
 import { readWithTimeout } from './read-timeout.mjs'
 import { startVisibleRefresh, screenRefreshInterval } from './visible-refresh.mjs'
@@ -1134,6 +1136,22 @@ function App() {
     activityDate >= challenge.starts_on &&
     activityDate <= challenge.ends_on &&
     activityDate <= today()
+  const declarationTargets = useDeclarationTargets({
+    userId: session?.user.id ?? '',
+    eventId: challengeId,
+    targetId: ruleId,
+    kind: 'challenge',
+    date: activityDate,
+    enabled:
+      participantPage &&
+      tab === 'Activités' &&
+      dataReady &&
+      canAdd &&
+      !editingActivityId &&
+      validActivityDate &&
+      !!activeRule &&
+      otherActiveEvents(visibleChallenges, challengeId, activityDate, calendarDate)
+  })
   const candidate = {
     id: editingActivityId || 'preview',
     rule_id: ruleId,
@@ -1285,7 +1303,8 @@ function App() {
       !validQuantity ||
       !validActivityDate ||
       !groupValid ||
-      !activeRule
+      !activeRule ||
+      (!editingActivityId && declarationTargets.loading)
     )
       return
     await run(async () => {
@@ -1298,19 +1317,30 @@ function App() {
         group_member_ids: groupIds
       }
       const fields = 'id,rule_id,activity_date,quantity,group_member_ids'
-      const row = unwrapResult(
-        editingActivityId
-          ? await db!
-              .from('activities')
-              .update(data)
-              .eq('id', editingActivityId)
-              .eq('challenge_id', challengeId)
-              .eq('user_id', session.user.id)
-              .select(fields)
-              .single()
-          : await db!.from('activities').insert(data).select(fields).single()
-      ) as Activity
-      activityCommitted(row.id, row, 'Activité enregistrée.')
+      let row: Activity,
+        count = 1
+      if (editingActivityId) {
+        row = unwrapResult(
+          await db!
+            .from('activities')
+            .update(data)
+            .eq('id', editingActivityId)
+            .eq('challenge_id', challengeId)
+            .eq('user_id', session.user.id)
+            .select(fields)
+            .single()
+        ) as Activity
+      } else {
+        const result = await declarationTargets.declare(Number(activityQuantity), groupIds)
+        if (!result.activity) throw Error('Activité indisponible.')
+        row = result.activity
+        count = result.count
+      }
+      activityCommitted(
+        row.id,
+        row,
+        count > 1 ? 'Activité enregistrée dans ' + count + ' événements.' : 'Activité enregistrée.'
+      )
       if (scope.current === key) {
         setEditingActivityId('')
         setActivityQuantity('')
@@ -1579,7 +1609,7 @@ function App() {
             membership &&
             canAdd &&
             notice.scope === noticeScope &&
-            notice.text === 'Activité enregistrée.'
+            notice.text.startsWith('Activité enregistrée')
           ) && (
             <p className="notice" role="status">
               {notice.text}
@@ -2018,6 +2048,7 @@ function App() {
               key={session.user.id + '|' + challenge.id}
               event={challenge}
               userId={session.user.id}
+              enrolledEvents={visibleChallenges}
               onChanged={() => setDataRevision((v) => v + 1)}
             />
           </Suspense>
@@ -2674,6 +2705,14 @@ function App() {
                               )}
                             </fieldset>
                           )}
+                          {!editingActivityId && (
+                            <DeclarationTargets
+                              selection={declarationTargets}
+                              originName={challenge.name}
+                              disabled={busy}
+                              group={groupIds.length > 0}
+                            />
+                          )}
                           {preview && (
                             <div className="notice">
                               <strong>
@@ -2700,14 +2739,15 @@ function App() {
                               !activeRule ||
                               !validQuantity ||
                               !validActivityDate ||
-                              !groupValid
+                              !groupValid ||
+                              (!editingActivityId && declarationTargets.loading)
                             }
                           >
                             <Glyph name="check" size={18} />{' '}
                             {busy ? 'Enregistrement en cours…' : 'Enregistrer l’activité'}
                           </button>
                           {notice?.scope === noticeScope &&
-                            notice.text === 'Activité enregistrée.' && (
+                            notice.text.startsWith('Activité enregistrée') && (
                               <p className="notice" role="status">
                                 {notice.text}
                               </p>

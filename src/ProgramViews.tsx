@@ -4,6 +4,8 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { db } from './supabase'
 import { rpc, err } from './admin-common'
 import { readWithTimeout } from './read-timeout.mjs'
+import { useDeclarationTargets, DeclarationTargets } from './DeclarationTargets'
+import { otherActiveEvents } from './declaration-targets.mjs'
 import { Glyph, Progress, Status } from './ui'
 import { Medal } from './SuccessMedal'
 import { EventRegulation } from './EventRegulation'
@@ -548,10 +550,12 @@ export function ProgramRankingTable({
 export default function ProgramParticipant({
   event,
   userId,
+  enrolledEvents,
   onChanged
 }: {
   event: EventCard
   userId: string
+  enrolledEvents: EventCard[]
   onChanged: () => void
 }) {
   const read = useProgramData(event.id)
@@ -571,6 +575,20 @@ export default function ProgramParticipant({
     !s.cancelled &&
     !!data &&
     s.session_date <= data.today
+  const selectedSession = data?.sessions.find((s) => s.id === activityId)
+  const declarationTargets = useDeclarationTargets({
+    userId,
+    eventId: event.id,
+    targetId: selectedSession?.id ?? '',
+    kind: 'program',
+    date: selectedSession?.session_date ?? '',
+    enabled:
+      tab === 'Activités' &&
+      !!selectedSession &&
+      selectedSession.quantity == null &&
+      canLog(selectedSession) &&
+      otherActiveEvents(enrolledEvents, event.id, selectedSession.session_date, data?.today ?? '')
+  })
   const chooseActivity = (s: ProgramSession) => {
     if (busy) return
     setActivityId(s.id)
@@ -580,7 +598,12 @@ export default function ProgramParticipant({
     setMessage('')
   }
   async function mutate(session: ProgramSession, remove = false) {
-    if (lock.current || !canLog(session)) return
+    if (
+      lock.current ||
+      !canLog(session) ||
+      (!remove && session.quantity == null && declarationTargets.loading)
+    )
+      return
     const amount = Number(quantity.replace(',', '.'))
     if (!remove && (!Number.isFinite(amount) || amount <= 0 || amount > 1000000)) {
       setError('Saisis une quantité valide.')
@@ -591,12 +614,23 @@ export default function ProgramParticipant({
     setError('')
     setMessage('')
     try {
-      await rpc(remove ? 'program_delete_activity' : 'program_log_activity', {
-        p_challenge: event.id,
-        p_session: session.id,
-        ...(!remove ? { p_quantity: amount } : {})
-      })
-      setMessage(remove ? 'Activité supprimée.' : 'Activité enregistrée.')
+      let count = 1
+      if (!remove && session.quantity == null) {
+        count = (await declarationTargets.declare(amount)).count
+      } else {
+        await rpc(remove ? 'program_delete_activity' : 'program_log_activity', {
+          p_challenge: event.id,
+          p_session: session.id,
+          ...(!remove ? { p_quantity: amount } : {})
+        })
+      }
+      setMessage(
+        remove
+          ? 'Activité supprimée.'
+          : count > 1
+            ? 'Activité enregistrée dans ' + count + ' événements.'
+            : 'Activité enregistrée.'
+      )
       setActivityId('')
       setQuantity('')
       read.confirmActivity(session.id, remove ? null : amount)
@@ -856,7 +890,16 @@ export default function ProgramParticipant({
                       onChange={(e) => setQuantity(e.target.value)}
                     />
                   </label>
-                  <button disabled={busy}>
+                  {selected.quantity == null && (
+                    <DeclarationTargets
+                      selection={declarationTargets}
+                      originName={event.name}
+                      disabled={busy}
+                    />
+                  )}
+                  <button
+                    disabled={busy || (selected.quantity == null && declarationTargets.loading)}
+                  >
                     {busy
                       ? 'Enregistrement en cours…'
                       : selected.quantity != null

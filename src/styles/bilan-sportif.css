@@ -305,3 +305,7 @@
     flex-wrap: wrap;
   }
 }
+
+.shared-bar {
+  background: var(--focus);
+}

@@ -4,7 +4,7 @@
 
 Utiliser un projet Supabase distinct pour chaque environnement (DEV et PROD). Dans le tableau de bord Supabase, ouvrir SQL Editor.
 
-- Base neuve : exécuter une fois [schema.sql](../supabase/schema.sql), puis tous les fichiers de [migrations/](../supabase/migrations/) dans l’ordre numérique, de 002 à 090 pour la V0.11.1.
+- Base neuve : exécuter une fois [schema.sql](../supabase/schema.sql), puis tous les fichiers de [migrations/](../supabase/migrations/) dans l’ordre numérique, de 002 à 091 pour la V0.11.2.
 - Base existante : vérifier la dernière migration effectivement appliquée, sauvegarder données et schéma, puis appliquer seulement les migrations manquantes dans l’ordre. Ne pas rejouer schema.sql ni une ancienne migration isolément.
 - Les migrations 039 et 077 doivent être dans leur version finale du dépôt. Ne jamais supprimer/modifier une migration déjà publiée : créer un nouveau fichier numéroté pour toute évolution.
 - Arrêter en cas d’erreur avant la migration suivante. Les fichiers contenant une transaction gèrent leur propre commit. Ne jamais exécuter les fixtures ou les tests de tests/sql/ sur DEV contenant des données importantes ou sur PROD.
@@ -12,7 +12,7 @@ Utiliser un projet Supabase distinct pour chaque environnement (DEV et PROD). Da
 Vérifier les indicateurs de compatibilité après application (SQL Editor) :
 
 ~~~sql
-select public.release_schema_version(); -- 90 pour V0.11.1
+select public.release_schema_version(); -- 91 pour V0.11.2
 select public.release_096_ready();     -- true
 ~~~
 
@@ -89,4 +89,8 @@ Sur DEV après la migration 089, vérifier un quota de 30 km avec les déclarati
 
 ### Test du bilan sportif V0.11.0
 
-Après la migration 090, ouvrir Mon bilan depuis un compte inscrit à des challenges et programmes. Vérifier les années, les déclarations, les unités, les succès, les points par challenge et l’assiduité pondérée aux séances dues. Un compte neuf ne doit rien voir et un utilisateur ne doit jamais recevoir le bilan d’un autre compte. Les activités déclarées dans plusieurs événements sont comptées séparément.
+Après la migration 090, ouvrir Mon bilan depuis un compte inscrit à des challenges et programmes. Vérifier les années, les déclarations, les unités, les succès, les points par challenge et l’assiduité pondérée aux séances dues. Un compte neuf ne doit rien voir et un utilisateur ne doit jamais recevoir le bilan d’un autre compte. Les anciennes déclarations non liées restent comptées séparément.
+
+### Test des déclarations multi-événements V0.11.2
+
+Après la migration 091, inscrire un compte à deux challenges compatibles et à un programme. Vérifier la présélection des challenges, le choix facultatif d’une séance compatible, les quotas et points distincts, et le comptage unique dans Mon bilan. Tester un compte avec un seul événement, une séance déjà déclarée, deux séances possibles du même programme, une activité dépassant un quota et une modification/suppression indépendante. Une déclaration partagée est atomique ; la répétition de la même requête ne doit pas créer de doublons.

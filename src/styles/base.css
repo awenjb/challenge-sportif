@@ -2690,3 +2690,11 @@ footer {
     margin-left: 0;
   }
 }
+
+.declaration-targets .check-label span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.declaration-targets .check-label small {
+  color: var(--muted);
+}
