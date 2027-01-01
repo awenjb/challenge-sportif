@@ -34,12 +34,12 @@ begin
   union all
   select challenge_id,session_date,sport,unit,quantity,'program' from due where quantity is not null
  ), monthly_activity as (
-  select date_trunc('month',d::timestamp)::date month,
+  select date_trunc('month',d::timestamp)::date as "month",
    count(*) filter(where kind='challenge') activities,
    count(*) filter(where kind='program') declarations,count(distinct d) active_days
   from declarations group by 1
  ), monthly_program as (
-  select date_trunc('month',session_date::timestamp)::date month,
+  select date_trunc('month',session_date::timestamp)::date as "month",
    count(*) planned,count(*) filter(where progress=1) completed,
    count(*) filter(where progress>0 and progress<1) partial,sum(progress) earned
   from due group by 1
@@ -48,20 +48,20 @@ begin
   from classic c cross join lateral public.scoped_successes(c.id,uid) h
   where h.activity_date<=day
  ), monthly_honors as (
-  select date_trunc('month',activity_date::timestamp)::date month,count(*) successes from honors group by 1
+  select date_trunc('month',activity_date::timestamp)::date as "month",count(*) successes from honors group by 1
  ), months as (
-  select month from monthly_activity union select month from monthly_program union select month from monthly_honors
+  select "month" from monthly_activity union select "month" from monthly_program union select "month" from monthly_honors
  ), monthly as (
-  select m.month,coalesce(a.activities,0) activities,coalesce(a.declarations,0) declarations,
+  select m."month",coalesce(a.activities,0) activities,coalesce(a.declarations,0) declarations,
    coalesce(a.active_days,0) active_days,coalesce(p.planned,0) planned,
    coalesce(p.completed,0) completed,coalesce(p.partial,0) partial,coalesce(p.earned,0) earned,
    coalesce(h.successes,0) successes
-  from months m left join monthly_activity a using(month)
-  left join monthly_program p using(month) left join monthly_honors h using(month)
+  from months m left join monthly_activity a using("month")
+  left join monthly_program p using("month") left join monthly_honors h using("month")
  ), sports as (
   -- Group matching labels/units only; never add minutes to kilometres or
   -- assume one declaration across two events represents a unique workout.
-  select date_trunc('month',d::timestamp)::date month,kind,
+  select date_trunc('month',d::timestamp)::date as "month",kind,
    min(btrim(sport)) sport,min(btrim(unit)) unit,count(*) declarations,sum(quantity) quantity
   from declarations group by 1,kind,lower(btrim(sport)),lower(btrim(unit))
  ), quantities as (
@@ -94,8 +94,8 @@ begin
  )
  select jsonb_build_object(
   'today',day,
-  'months',coalesce((select jsonb_agg(to_jsonb(m) order by m.month) from monthly m),'[]'::jsonb),
-  'sports',coalesce((select jsonb_agg(to_jsonb(s) order by s.month,s.kind,s.sport,s.unit) from sports s),'[]'::jsonb),
+  'months',coalesce((select jsonb_agg(to_jsonb(m) order by m."month") from monthly m),'[]'::jsonb),
+  'sports',coalesce((select jsonb_agg(to_jsonb(s) order by s."month",s.kind,s.sport,s.unit) from sports s),'[]'::jsonb),
   'events',coalesce((select jsonb_agg(to_jsonb(e) order by e.starts_on desc,e.id) from event_stats e),'[]'::jsonb),
   'recent_successes',coalesce((select jsonb_agg(to_jsonb(h) order by h.activity_date desc,h.challenge_id,h.id)
    from (select * from honors order by activity_date desc,challenge_id,id limit 8) h),'[]'::jsonb)
