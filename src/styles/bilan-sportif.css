@@ -1,0 +1,307 @@
+/* Private personal overview, using the active site palette. */
+.sport-overview {
+  --overview-program: var(--reward);
+  --overview-challenge: var(--brand);
+}
+.sport-overview h1 {
+  margin: 10px 0 2px;
+}
+.sport-overview h2 {
+  font-size: 1.15rem;
+  margin: 0 0 12px;
+}
+.sport-overview h3 {
+  font-size: 1rem;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.sport-overview .sub {
+  margin: 10px 0 0;
+}
+.sport-overview-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.sport-overview-heading h2 {
+  margin: 0;
+}
+.sport-overview-heading label {
+  margin: 0;
+}
+.sport-overview-heading select {
+  width: auto;
+  max-width: 100%;
+}
+.sport-overview-period {
+  margin-top: 20px;
+}
+.sport-overview-metrics {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 12px;
+}
+.sport-overview-metric {
+  position: relative;
+  margin: 0;
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  gap: 7px;
+}
+.sport-overview-metric small {
+  color: var(--muted);
+  font-weight: 600;
+}
+.sport-overview-metric strong {
+  font-size: clamp(1.6rem, 3vw, 2.4rem);
+  line-height: 1.2;
+  color: var(--brand);
+  font-variant-numeric: tabular-nums;
+}
+.sport-overview-metric svg {
+  position: absolute;
+  right: 14px;
+  bottom: 17px;
+  color: var(--brand);
+  opacity: 0.8;
+}
+.sport-overview-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr);
+  gap: 14px;
+}
+.sport-overview-grid section {
+  min-width: 0;
+  margin-bottom: 0;
+}
+.sport-overview-chart-scroll {
+  overflow-x: auto;
+}
+.sport-overview-chart {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(25px, 1fr));
+  gap: 5px;
+  min-width: 350px;
+  margin: 14px 0 6px;
+}
+.sport-overview-bar-item {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  text-align: center;
+  gap: 4px;
+  font-size: 0.77rem;
+}
+.sport-overview-bar-item.future {
+  opacity: 0.45;
+}
+.sport-overview-bar-space {
+  height: 145px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: center;
+  padding-top: 18px;
+  border-bottom: 1px solid var(--line);
+}
+.sport-overview-bar-space small {
+  font-size: 0.7rem;
+  font-variant-numeric: tabular-nums;
+}
+.sport-overview-bar {
+  width: 74%;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border-radius: 4px 4px 0 0;
+  flex-shrink: 1;
+}
+.challenge-bar {
+  background: var(--overview-challenge);
+}
+.program-bar {
+  background: var(--overview-program);
+}
+.sport-overview-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 15px;
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+.sport-overview-legend span {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+.sport-overview-legend i {
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+}
+.sport-overview-adherence-value {
+  display: block;
+  font-size: 2.5rem;
+  color: var(--brand);
+  line-height: 1.2;
+  margin: 18px 0 14px;
+  font-variant-numeric: tabular-nums;
+}
+.sport-overview-progress {
+  display: flex;
+  overflow: hidden;
+  height: 12px;
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+  border-radius: 20px;
+}
+.sport-overview-session-counts {
+  margin: 10px 0;
+  display: grid;
+  gap: 5px;
+}
+.sport-overview-session-counts div {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+.sport-overview-session-counts dd {
+  margin: 0;
+  font-weight: 700;
+}
+.sport-overview-volume-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px;
+}
+.sport-overview-volume h3,
+.sport-overview-kind {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--brand);
+}
+.sport-overview-list {
+  list-style: none;
+  padding: 0;
+  margin: 8px 0;
+}
+.sport-overview-list li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 0;
+  border-bottom: 1px solid var(--line);
+}
+.sport-overview-list li div {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.sport-overview-list li div small,
+.sport-overview-event small,
+.sport-overview-honors small {
+  display: block;
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+.sport-overview-quantity {
+  text-align: right;
+  overflow-wrap: anywhere;
+  max-width: 45%;
+  font-variant-numeric: tabular-nums;
+}
+.sport-overview-events {
+  display: grid;
+  margin-top: 10px;
+}
+.sport-overview-event {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 165px) auto;
+  gap: 14px;
+  align-items: center;
+  padding: 13px 0;
+  border-bottom: 1px solid var(--line);
+}
+.sport-overview-event .status-chip {
+  margin-top: 6px;
+}
+.sport-overview-event .sport-overview-kind {
+  display: flex;
+  font-weight: 600;
+  color: var(--brand);
+}
+.sport-overview-event-result strong {
+  display: block;
+  font-size: 1.15rem;
+  color: var(--brand);
+}
+.sport-overview-more {
+  margin-top: 12px;
+}
+.sport-overview-honors {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 12px;
+}
+.sport-overview-honors article {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px;
+  background: var(--surface-2);
+  border-radius: 10px;
+  min-width: 0;
+}
+.sport-overview-honors article div {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.sport-overview .sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+@media (max-width: 800px) {
+  .sport-overview-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+  .sport-overview-metrics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .sport-overview-volume-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 18px;
+  }
+}
+@media (max-width: 480px) {
+  .sport-overview-metric {
+    padding: 12px;
+  }
+  .sport-overview-metric svg {
+    right: 9px;
+    bottom: 10px;
+    width: 17px;
+  }
+  .sport-overview-event {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .sport-overview-event-info {
+    grid-column: 1/-1;
+  }
+  .header-actions .personal-overview-link {
+    font-size: 0.77rem;
+    padding: 7px 8px;
+  }
+  .header-actions {
+    flex-wrap: wrap;
+  }
+}

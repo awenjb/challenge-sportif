@@ -299,5 +299,7 @@ psql -h localhost -U postgres -d challenge_test -v ON_ERROR_STOP=1 \
   -f tests/sql/training-programs.sql \
   -f supabase/migrations/089_quota_consistency.sql \
   -f tests/sql/quota-consistency.sql \
-  -f tests/sql/activity-privacy-success-progress.sql
+  -f tests/sql/activity-privacy-success-progress.sql \
+  -f supabase/migrations/090_personal_sport_overview.sql \
+  -f tests/sql/personal-sport-overview.sql
 bash tests/sql/activity-concurrency.sh

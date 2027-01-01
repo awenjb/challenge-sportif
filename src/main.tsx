@@ -74,13 +74,22 @@ import {
   useTheme
 } from './ui'
 declare const __APP_VERSION__: string
-type Page = 'home' | 'challenge' | 'privacy' | 'account' | 'help' | 'site-admin' | 'event-admin'
+type Page =
+  | 'home'
+  | 'challenge'
+  | 'privacy'
+  | 'account'
+  | 'sport-overview'
+  | 'help'
+  | 'site-admin'
+  | 'event-admin'
 // Les interfaces plus lourdes sont chargées seulement quand leur onglet est ouvert.
 const AdminPanel = lazy(() => import('./AdminPanel'))
 const SiteAdminPanel = lazy(() => import('./SiteAdminPanel'))
 const ProgramParticipant = lazy(() => import('./ProgramViews'))
 const ParticipantProfile = lazy(() => import('./ParticipantProfile'))
 const TeamProfile = lazy(() => import('./TeamProfile'))
+const PersonalSportOverview = lazy(() => import('./PersonalSportOverview'))
 // Composant racine : session, édition active, navigation et coordination des vues.
 function App() {
   const { theme, toggle } = useTheme()
@@ -1389,33 +1398,38 @@ function App() {
             >
               <Brand />
             </button>
-            {session && !recovery && !flow && page !== 'home' && !managementPage && (
-              <label className="edition-picker header-edition">
-                <span>Édition</span>
-                <select
-                  aria-label="Édition"
-                  value={challengeId}
-                  onChange={(e) => {
-                    setChallengeId(e.target.value)
-                    setTab('Accueil')
-                    setPage('challenge')
-                  }}
-                >
-                  <option value="" disabled>
-                    Sélectionner
-                  </option>
-                  {groupEventKinds(visibleChallenges).map((group) => (
-                    <optgroup key={group.type} label={group.label}>
-                      {group.events.map((c) => (
-                        <option key={c.id} value={c.id}>
-                          {editionOptionLabel(c, isAdmin || managedIds.includes(c.id))}
-                        </option>
-                      ))}
-                    </optgroup>
-                  ))}
-                </select>
-              </label>
-            )}
+            {session &&
+              !recovery &&
+              !flow &&
+              page !== 'home' &&
+              page !== 'sport-overview' &&
+              !managementPage && (
+                <label className="edition-picker header-edition">
+                  <span>Édition</span>
+                  <select
+                    aria-label="Édition"
+                    value={challengeId}
+                    onChange={(e) => {
+                      setChallengeId(e.target.value)
+                      setTab('Accueil')
+                      setPage('challenge')
+                    }}
+                  >
+                    <option value="" disabled>
+                      Sélectionner
+                    </option>
+                    {groupEventKinds(visibleChallenges).map((group) => (
+                      <optgroup key={group.type} label={group.label}>
+                        {group.events.map((c) => (
+                          <option key={c.id} value={c.id}>
+                            {editionOptionLabel(c, isAdmin || managedIds.includes(c.id))}
+                          </option>
+                        ))}
+                      </optgroup>
+                    ))}
+                  </select>
+                </label>
+              )}
           </div>
           <div className="header-actions">
             <button
@@ -1427,6 +1441,23 @@ function App() {
             >
               <Glyph name={theme === 'dark' ? 'sun' : 'moon'} />
             </button>
+            {session && !flow && !recovery && !suspended && (
+              <button
+                type="button"
+                className={
+                  page === 'sport-overview'
+                    ? 'personal-overview-link'
+                    : 'outline personal-overview-link'
+                }
+                aria-current={page === 'sport-overview' ? 'page' : undefined}
+                onClick={() => {
+                  setPage('sport-overview')
+                  window.scrollTo(0, 0)
+                }}
+              >
+                Mon bilan
+              </button>
+            )}
             {session && !flow && (
               <button type="button" className="outline" onClick={() => setPage('account')}>
                 Mon compte
@@ -1750,6 +1781,14 @@ function App() {
               </button>
             </section>
           )
+        ) : page === 'sport-overview' && session && !recovery ? (
+          <Suspense fallback={<p role="status">Chargement du bilan…</p>}>
+            <PersonalSportOverview
+              key={session.user.id}
+              onOpen={openEvent}
+              onBack={() => setPage('home')}
+            />
+          </Suspense>
         ) : page === 'account' && session && !recovery ? (
           <AccountPrivacy
             key={session.user.id}
