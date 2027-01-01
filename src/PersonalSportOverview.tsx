@@ -24,7 +24,7 @@ function EventHistory({ events, open }: { events: SportEvent[]; open: (id: strin
   return (
     <section>
       <div className="sport-overview-heading">
-        <h2>Mon historique d’événements</h2>
+        <h2>Mes événements</h2>
         <label>
           <span className="sr-only">Type d’événement</span>
           <select
@@ -77,17 +77,13 @@ function EventHistory({ events, open }: { events: SportEvent[]; open: (id: strin
           ))}
         </div>
       ) : (
-        <p className="sub">Aucun événement de ce type dans tes inscriptions.</p>
+        <p className="sub">Tu n’as pas encore rejoint d’événement de ce type.</p>
       )}
       {visible.length > limit && (
         <button className="outline sport-overview-more" onClick={() => setLimit((n) => n + 8)}>
           Afficher plus d’événements
         </button>
       )}
-      <p className="sub">
-        Résultats complets par événement, indépendamment de la période sélectionnée. Les points ne
-        sont pas cumulés entre challenges.
-      </p>
     </section>
   )
 }
@@ -119,7 +115,7 @@ function Volumes({ rows, kind }: { rows: SportVolume[]; kind: 'challenge' | 'pro
           ))}
         </ul>
       ) : (
-        <p className="sub">Aucune déclaration sur cette période.</p>
+        <p className="sub">Pas encore d’activité sur cette période.</p>
       )}
       {volumes.length > limit && (
         <button className="link" onClick={() => setLimit((n) => n + 8)}>
@@ -153,10 +149,10 @@ function OverviewContent({ data, onOpen }: { data: SportOverview; onOpen: (id: s
       </div>
       <div className="sport-overview-metrics">
         {[
-          { label: 'Activités de challenge', value: fmt(totals.activities), icon: 'activity' },
+          { label: 'Activités en challenge', value: fmt(totals.activities), icon: 'activity' },
           { label: 'Séances déclarées', value: fmt(totals.declarations), icon: 'calendar' },
           { label: 'Jours actifs', value: fmt(totals.active_days), icon: 'check' },
-          { label: 'Succès de challenge', value: fmt(totals.successes), icon: 'trophy' }
+          { label: 'Succès en challenge', value: fmt(totals.successes), icon: 'trophy' }
         ].map((m) => (
           <section className="sport-overview-metric" key={m.label}>
             <small>{m.label}</small>
@@ -214,7 +210,7 @@ function OverviewContent({ data, onOpen }: { data: SportOverview; onOpen: (id: s
             </span>
           </div>
           <p className="sub">
-            Les déclarations d’une même activité dans plusieurs événements sont comptées séparément.
+            Si tu déclares une activité dans deux événements, elle compte deux fois.
           </p>
         </section>
         <section className="sport-overview-adherence">
@@ -252,12 +248,12 @@ function OverviewContent({ data, onOpen }: { data: SportOverview; onOpen: (id: s
                 </div>
               </dl>
               <p className="sub">
-                Moyenne des objectifs réalisés sur les séances prévues jusqu’à aujourd’hui. Les
-                séances futures, de repos et annulées sont exclues.
+                Tes objectifs réalisés jusqu’à aujourd’hui, sans compter les jours de repos ni les
+                séances annulées.
               </p>
             </>
           ) : (
-            <p className="sub">Aucune séance à réaliser sur cette période.</p>
+            <p className="sub">Pas de séance prévue sur cette période.</p>
           )}
         </section>
       </div>
@@ -267,10 +263,6 @@ function OverviewContent({ data, onOpen }: { data: SportOverview; onOpen: (id: s
           <Volumes rows={volumes} kind="challenge" key={'challenge' + year} />
           <Volumes rows={volumes} kind="program" key={'program' + year} />
         </div>
-        <p className="sub">
-          Les volumes ne sont additionnés que pour un même sport et une même unité, séparément par
-          type d’événement.
-        </p>
       </section>
       {data.recent_successes.length > 0 && (
         <section>
@@ -345,9 +337,7 @@ export default function PersonalSportOverview({
             ← Accueil du site
           </button>
           <h1>Mon bilan sportif</h1>
-          <p className="sub">
-            Tes statistiques sur l’ensemble de tes challenges et programmes. Ce bilan est privé.
-          </p>
+          <p className="sub">Tes challenges et tes entraînements, au fil des mois.</p>
         </div>
         <button
           type="button"
@@ -368,7 +358,7 @@ export default function PersonalSportOverview({
       ) : data ? (
         <OverviewContent data={data} onOpen={onOpen} />
       ) : (
-        <section role="status">Chargement de ton bilan…</section>
+        <section role="status">On prépare ton bilan…</section>
       )}
     </div>
   )

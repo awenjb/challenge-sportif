@@ -4,6 +4,7 @@ Les détails de chaque version et les anciennes procédures de déploiement sont
 
 | Version | Principales évolutions |
 | --- | --- |
+| 0.11.1 | Textes du bilan personnel simplifiés et plus naturels. Aucune migration supplémentaire. |
 | 0.11.0 | Bilan sportif personnel privé, historique multi-événement, statistiques annuelles, volumes par sport et assiduité aux programmes ; migration 090. |
 | 0.10.3 | Quotas décimaux fiables, seuils nuls non comptabilisés comme succès, progression des succès individuels et multisports corrigée, déclarations de programme réactives, préférence de confidentialité restaurée dans l’export personnel ; migration 089. |
 | 0.10.2 | Déclarations immédiatement répercutées dans l’historique, bonus en arrière-plan, classement plus réactif et cache par semaine, calcul des quotas mutualisé et verrou quotidien séparé ; migration 088. |
